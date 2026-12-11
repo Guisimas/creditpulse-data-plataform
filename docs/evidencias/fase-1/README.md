@@ -8,6 +8,7 @@ registrado num arquivo desta pasta depois da validação no Azure, seguindo o qu
 |---|---|
 | ✅ | evidência registrada |
 | ⏳ | pendente |
+| — | retirado do escopo |
 
 ## Critérios do PRD (seção 10, fase 1)
 
@@ -26,14 +27,14 @@ registrado num arquivo desta pasta depois da validação no Azure, seguindo o qu
 |---|---|---|---|
 | SC-001 | Criação e remoção em até 30 min cada, com 0 recursos restantes | [US1-ambiente.md](US1-ambiente.md): criação em cerca de 15 min, remoção em 7 min 31 s, 0 recursos restantes | ✅ |
 | SC-002 | Segunda criação seguida reporta 0 alterações | [US1-ambiente.md](US1-ambiente.md) | ✅ |
-| SC-003 | 0 segredos no repositório e nos logs | `make segredos` (CI, job `segredos`) e [US1-ambiente.md](US1-ambiente.md) | ✅ |
+| SC-003 | 0 segredos no repositório e nos logs | `make segredos`, [US1-ambiente.md](US1-ambiente.md) e o 1º CI no GitHub (run 48872410742: jobs `python`, `segredos` e `terraform` nas 3 raízes verdes; o push protection do GitHub também não bloqueou nada) | ✅ |
 | SC-004 | 100% das regras com teste de recusa e aceite | `db/tests/test_constraints.py`: 191 testes passando em 2026-12-11, com o meta-teste que compara o catálogo de casos ao `pg_constraint` | ✅ |
 | SC-005 | Carga histórica em até 60 minutos | [US3-historico.md](US3-historico.md) | ✅ |
 | SC-006 | Duas cargas com a mesma semente idênticas | `simulator/tests/test_determinismo.py` e [US3-historico.md](US3-historico.md) | ✅ |
 | SC-007 | Ordem por modalidade e safra piorada | `simulator/tests/test_padroes.py` e [US3-historico.md](US3-historico.md) | ✅ |
 | SC-008 | 10 dias em 10 minutos e ritmo a ±20% | `simulator/tests/test_ao_vivo.py` e [US4-ao-vivo.md](US4-ao-vivo.md) | ✅ |
 | SC-009 | Custo abaixo do alerta de US$ 5 | [custo.md](custo.md): R$ 0,0005 no mês em 2026-12-11 (valor do dia aceito como evidência) | ✅ |
-| SC-010 | Outra pessoa sobe a fase só com o README | [readme-walkthrough.md](readme-walkthrough.md) | ⏳ |
+| SC-010 | Outra pessoa sobe a fase só com o README | Retirado do escopo da fase 1 em 2026-12-11, por decisão do responsável (sem verificação) | — |
 
 ## Medições locais (sem nuvem, referência)
 
