@@ -1,0 +1,22 @@
+{
+  "execucoes": [
+    {
+      "numero": 1,
+      "inicio": "2026-12-10T20:22:36Z",
+      "fim": "2026-12-10T20:22:36Z",
+      "conta_verificada": true,
+      "postgres": {
+        "dns": true,
+        "tcp": true,
+        "ms": 136,
+        "erro": null
+      },
+      "adls": {
+        "dns": true,
+        "tcp": true,
+        "ms": 133,
+        "erro": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Varredura de segredos (SC-003). Usa as regras padrão do gitleaks; só os placeholders vazios do
+# .env.example e as evidências já higienizadas da fase 0 ficam fora.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Arquivos sem segredos reais"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)uv\.lock$''',
+  '''(^|/)\.terraform\.lock\.hcl$''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.terraform/''',
+  '''(^|/)\.git/''',
+]

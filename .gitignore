@@ -1,0 +1,33 @@
+# Terraform: state e variáveis locais guardam senhas
+*.tfstate
+*.tfstate.*
+.terraform/
+spikes/terraform/terraform.auto.tfvars.json
+
+# Credenciais locais
+.env
+
+# Evidências brutas (só a versão higienizada é versionada)
+spikes/evidencias/bruto/
+
+# Parquet de teste gerado com semente fixa (make seed-spike)
+spikes/dados/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Fase 1: configuração do backend (gerada pelo `make bootstrap`), state local do bootstrap
+# antes da migração e logs de apply/destroy
+infra/terraform/backend.hcl
+infra/bootstrap/backend.hcl
+infra/bootstrap/terraform.tfstate*
+infra/logs/
+infra/bootstrap/backend_override.tf
+
+# CA local de inspeção TLS (proxy/antivírus), só para o build das imagens nesta máquina
+docker/ca-extra/*
+!docker/ca-extra/.gitkeep

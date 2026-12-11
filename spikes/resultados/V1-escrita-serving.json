@@ -1,0 +1,52 @@
+{
+  "verificacao_id": "V1-escrita-serving",
+  "veredito": "aprovado",
+  "metodo_adotado": "python-psycopg",
+  "execucoes": [
+    {
+      "metodo": "spark-jdbc",
+      "inicio": "2026-12-10T20:27:20Z",
+      "fim": "2026-12-10T20:27:34Z",
+      "sucesso": false,
+      "erro": "AnalysisException: [UNSUPPORTED_DATA_SOURCE_WRITE] The input query contains unsupported data source(s). Only csv, json, avro, delta, kafka, parquet, orc, text, unity_catalog, binaryFile, xml, excel, simplescan, iceberg, file, mysql, postgresql, sqlserver, snowflake, redshift data sources are allowed to run DML on serverless compute. SQLSTATE: 0A000;\nSaveIntoDataSourceCommand org.apache.spark.sql.execution.datasources.jdbc.JdbcRelationProvider@3538e0b8, HashMap(url -> *********(redacted), driver -> org.postgresql.Driver, dbtable -> spike.teste_escrita, user -> *********(redacted), password -> *********(redacted)), Append\n   +- LocalRelation [id#10127, valor#10128, origem#10129, criado_em#10130]\n\n\nJVM stacktrace:\norg.apache.spark.sql.catalyst.ExtendedAnalysisException\n\tat com.databricks.sql.execution.datasources.DataSourceGateway$.checkUnsupportedDataSource(DataSourceGateway.scala:84)\n\tat com.databricks.sqlgateway.SQLGatewayDataSourceCheck.apply(SQLGatewayEdgeCheck.scala:420)\n\tat com.databricks.sqlgateway.SQLGatewayDataSourceCheck.apply(SQLGatewayEdgeCheck.scala:407)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis0$69(CheckAnalysis.scala:1437)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis0$69$adapted(CheckAnalysis.scala:1437)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis0(CheckAnalysis.scala:1437)\n\tat org.apache.spark.sql.catalys",
+      "classe_erro": "plataforma",
+      "evidencias": [
+        "spikes/evidencias/V1-exec1-saida-notebook.json"
+      ],
+      "numero": 1,
+      "descartada": false
+    },
+    {
+      "metodo": "python-psycopg",
+      "inicio": "2026-12-10T20:27:34Z",
+      "fim": "2026-12-10T20:27:35Z",
+      "sucesso": true,
+      "metricas": {
+        "linhas_inseridas": 1,
+        "linhas_encontradas": 1
+      },
+      "evidencias": [
+        "spikes/evidencias/V1-exec1-saida-notebook.json",
+        "spikes/evidencias/V1-exec2-consulta.json"
+      ],
+      "numero": 2,
+      "descartada": false
+    },
+    {
+      "metodo": "python-psycopg",
+      "inicio": "2026-12-10T20:28:23Z",
+      "fim": "2026-12-10T20:28:24Z",
+      "sucesso": true,
+      "metricas": {
+        "linhas_inseridas": 0,
+        "linhas_encontradas": 1
+      },
+      "evidencias": [
+        "spikes/evidencias/V1-exec3-saida-notebook.json",
+        "spikes/evidencias/V1-exec3-consulta.json"
+      ],
+      "numero": 3,
+      "descartada": false
+    }
+  ]
+}

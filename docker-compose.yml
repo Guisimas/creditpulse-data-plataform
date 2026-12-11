@@ -1,0 +1,113 @@
+# Stack local da fase 0 (research R7). Cada serviço tem limite de memória e imagem com versão
+# fixada; a soma dos limites fica abaixo de 8 GB (SC-006). Portas expostas só em localhost.
+name: creditpulse
+
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v25.1.9
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --kafka-addr=internal://0.0.0.0:9092,externo://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,externo://localhost:19092
+      - --schema-registry-addr=internal://0.0.0.0:8081,externo://0.0.0.0:18081
+      - --rpc-addr=redpanda:33145
+      - --advertise-rpc-addr=redpanda:33145
+    ports:
+      - "127.0.0.1:19092:19092"
+      - "127.0.0.1:18081:18081"
+      - "127.0.0.1:9644:9644"
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  connect:
+    build: ./docker/connect
+    image: creditpulse/connect:3.1.3
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      BOOTSTRAP_SERVERS: redpanda:9092
+      GROUP_ID: creditpulse-connect
+      CONFIG_STORAGE_TOPIC: _connect_configs
+      OFFSET_STORAGE_TOPIC: _connect_offsets
+      STATUS_STORAGE_TOPIC: _connect_status
+      HEAP_OPTS: -Xms512m -Xmx1g
+      KAFKA_OPTS: -javaagent:/kafka/jmx/jmx_prometheus_javaagent.jar=9404:/kafka/jmx/config.yml
+    ports:
+      - "127.0.0.1:8083:8083"
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8083/connectors > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  jobmanager:
+    image: flink:1.20.2-scala_2.12-java17
+    command: jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 1600m
+        metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+        metrics.reporter.prom.port: 9249
+    ports:
+      - "127.0.0.1:8081:8081"
+    mem_limit: 1792m
+
+  taskmanager:
+    image: flink:1.20.2-scala_2.12-java17
+    command: taskmanager
+    depends_on:
+      - jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.memory.process.size: 1600m
+        taskmanager.numberOfTaskSlots: 2
+        metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+        metrics.reporter.prom.port: 9249
+    mem_limit: 1792m
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 512m
+
+  # Simulador da fase 1 (research R18). Só sobe com o perfil, via `make seed` / `make live`.
+  simulator:
+    profiles: ["simulador"]
+    build:
+      context: .
+      dockerfile: simulator/Dockerfile
+    image: creditpulse/simulator:0.2.0
+    env_file: .env
+    # Sobrescritas opcionais vindas do terminal (contracts/configuracao-simulador.md).
+    environment:
+      SIM_SEMENTE: ${SIM_SEMENTE:-}
+      SIM_RITMO: ${SIM_RITMO:-}
+      SIM_MAX_MINUTOS: ${SIM_MAX_MINUTOS:-}
+    mem_limit: 512m
+    stop_signal: SIGINT
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./observability/grafana:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 256m

@@ -1,0 +1,41 @@
+[project]
+name = "creditpulse"
+version = "0.2.0"
+description = "CreditPulse: core de crédito simulado, CDC e serving da carteira"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "psycopg[binary]>=3.2",
+    "azure-identity>=1.17",
+    "azure-keyvault-secrets>=4.8",
+    # Fase 0 (spikes/)
+    "pyarrow>=17",
+    "azure-storage-file-datalake>=12.16",
+    "jsonschema>=4.23",
+    "confluent-kafka[avro]>=2.5",
+    "truststore>=0.10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "testcontainers[postgres]>=4.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["spikes/tests", "db/tests", "simulator/tests", "infra/tests"]
+markers = ["lento: testes de integração com cargas maiores"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks do Databricks usam `spark` e `dbutils`, injetados pela plataforma.
+"spikes/databricks/*" = ["F821", "E402"]

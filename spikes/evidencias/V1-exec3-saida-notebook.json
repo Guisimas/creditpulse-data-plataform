@@ -1,0 +1,13 @@
+{
+  "tentativas": [
+    {
+      "metodo": "python-psycopg",
+      "inicio": "2026-12-10T20:28:23Z",
+      "fim": "2026-12-10T20:28:24Z",
+      "sucesso": true,
+      "metricas": {
+        "linhas_inseridas": 0
+      }
+    }
+  ]
+}

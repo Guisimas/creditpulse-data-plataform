@@ -1,0 +1,24 @@
+{
+  "tentativas": [
+    {
+      "metodo": "sp+spark",
+      "inicio": "2026-12-10T20:32:09Z",
+      "fim": "2026-12-10T20:32:09Z",
+      "sucesso": false,
+      "erro": "AnalysisException: [CONFIG_NOT_AVAILABLE.WITHOUT_SUGGESTION] Configuration fs.azure.account.auth.type.[REDACTED].dfs.core.windows.net is not available.  SQLSTATE: 42K0I\n\nJVM stacktrace:\norg.apache.spark.sql.AnalysisException\n\tat com.databricks.sql.connect.SparkConnectConfig$.assertConfigAllowed(SparkConnectConfig.scala:682)\n\tat org.apache.spark.sql.connect.service.SparkConnectConfigHandler$RuntimeConfigWrapper.set(SparkConnectConfigHandler.scala:160)\n\tat org.apache.spark.sql.connect.service.SparkConnectConfigHandler.$anonfun$handleSet$1(SparkConnectConfigHandler.scala:341)\n\tat org.apache.spark.sql.connect.service.SparkConnectConfigHandler.$anonfun$handleSet$1$adapted(SparkConnectConfigHandler.scala:333)\n\tat scala.collection.IterableOnceOps.foreach(IterableOnce.scala:630)\n\tat scala.collection.IterableOnceOps.foreach$(IterableOnce.scala:628)\n\tat scala.collection.AbstractIterator.foreach(Iterator.scala:1313)\n\tat org.apache.spark.sql.connect.service.SparkConnectConfigHandler.handleSet(SparkConnectConfigHandler.scala:333)\n\tat org.apache.spark.sql.connect.service.SparkConnectConfigHandler.$anonfun$doHandle$1(SparkConnectConfigHandler.scala:303)\n\tat org.apache.spark.sql.connect.service.SparkConnectConfigHandler.$anonfun$doHandle$1$adapted(SparkConnectConfigHandler.scala:276)\n\tat org.apache.spark.sql.connect.service.SessionHolder.$anonfun$withSession$2(SessionHolder.scala:1004)\n\tat org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:871)\n\tat org.apache.spark.sql.connec",
+      "classe_erro": "plataforma"
+    },
+    {
+      "metodo": "sp+python",
+      "inicio": "2026-12-10T20:32:09Z",
+      "fim": "2026-12-10T20:32:11Z",
+      "sucesso": true,
+      "metricas": {
+        "linhas_lidas": 1000,
+        "soma_valor": "25705064.51",
+        "linhas_particao_ok": 1000
+      }
+    }
+  ],
+  "credencial_invalida": "autorizacao"
+}

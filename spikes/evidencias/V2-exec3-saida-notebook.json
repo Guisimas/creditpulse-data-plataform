@@ -1,0 +1,16 @@
+{
+  "tentativas": [
+    {
+      "metodo": "sp+python",
+      "inicio": "2026-12-10T20:34:35Z",
+      "fim": "2026-12-10T20:34:37Z",
+      "sucesso": true,
+      "metricas": {
+        "linhas_lidas": 1000,
+        "soma_valor": "25705064.51",
+        "linhas_particao_ok": 1000
+      }
+    }
+  ],
+  "credencial_invalida": "autorizacao"
+}

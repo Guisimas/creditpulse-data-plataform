@@ -1,0 +1,8 @@
+{
+  "linhas_esperadas": 1000,
+  "linhas_lidas": 1000,
+  "soma_esperada": "25705064.51",
+  "soma_lida": "25705064.51",
+  "linhas_particao_ok": 1000,
+  "igual": true
+}

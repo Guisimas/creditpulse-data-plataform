@@ -1,0 +1,58 @@
+"""Monta as conexões do banco `oltp` a partir do `.env` (gerado por `make env`)."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from pathlib import Path
+
+from psycopg.conninfo import make_conninfo
+
+RAIZ = Path(__file__).resolve().parent.parent
+HOSTS_LOCAIS = {"localhost", "127.0.0.1", "::1"}
+
+
+class PreCondicao(Exception):
+    """Configuração ausente: o operador precisa rodar `make env` (saída 2)."""
+
+
+def ler_env(caminho: Path | None = None) -> dict[str, str]:
+    """Variáveis do processo, completadas pelo `.env` da raiz (o processo tem prioridade)."""
+    caminho = caminho or RAIZ / ".env"
+    valores: dict[str, str] = {}
+    if caminho.exists():
+        for linha in caminho.read_text(encoding="utf-8").splitlines():
+            linha = linha.strip()
+            if linha and not linha.startswith("#") and "=" in linha:
+                chave, valor = linha.split("=", 1)
+                valores[chave.strip()] = valor.strip()
+    valores.update({k: v for k, v in os.environ.items() if k.startswith(("PG_", "SIM_"))})
+    return valores
+
+
+def _dsn(valores: Mapping[str, str], usuario: str, senha_chave: str) -> str:
+    host = valores.get("PG_HOST")
+    senha = valores.get(senha_chave)
+    if not host or not senha:
+        raise PreCondicao(f"PG_HOST e {senha_chave} ausentes: rode `make env`")
+    return make_conninfo(
+        host=host,
+        port=valores.get("PG_PORTA", "5432"),
+        dbname=valores.get("PG_BANCO_OLTP", "oltp"),
+        user=usuario,
+        password=senha,
+        # Fora da máquina local o TLS é obrigatório; PG_SSLMODE só sobrescreve em testes.
+        sslmode=valores.get("PG_SSLMODE") or ("prefer" if host in HOSTS_LOCAIS else "require"),
+        application_name="creditpulse",
+        connect_timeout="15",
+    )
+
+
+def dsn_admin(valores: Mapping[str, str] | None = None) -> str:
+    valores = valores if valores is not None else ler_env()
+    return _dsn(valores, valores.get("PG_ADMIN_USUARIO", "cpadmin"), "PG_ADMIN_SENHA")
+
+
+def dsn_simulador(valores: Mapping[str, str] | None = None) -> str:
+    valores = valores if valores is not None else ler_env()
+    return _dsn(valores, "simulador", "PG_SIMULADOR_SENHA")

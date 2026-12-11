@@ -1,0 +1,35 @@
+{
+  "verificacao_id": "P3-gratuidade-azure",
+  "veredito": "aprovado",
+  "metodo_adotado": "conferencia-portal",
+  "execucoes": [
+    {
+      "inicio": "2026-12-10T19:48:46Z",
+      "fim": "2026-12-10T19:48:46Z",
+      "metodo": "conferencia-portal",
+      "sucesso": true,
+      "metricas": {
+        "coberto": 1
+      },
+      "evidencias": [
+        "spikes/evidencias/P3-exec1-portal.png"
+      ],
+      "numero": 1,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-10T19:48:53Z",
+      "fim": "2026-12-10T19:48:53Z",
+      "metodo": "conferencia-portal",
+      "sucesso": true,
+      "metricas": {
+        "coberto": 1
+      },
+      "evidencias": [
+        "spikes/evidencias/P3-exec2-portal.png"
+      ],
+      "numero": 2,
+      "descartada": false
+    }
+  ]
+}

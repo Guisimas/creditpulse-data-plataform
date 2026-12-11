@@ -1,0 +1,61 @@
+# Configuração padrão do simulador. Com a semente, determina exatamente os dados do histórico
+# (FR-020). Só [ao_vivo] e a semente aceitam sobrescrita por variável de ambiente ou opção.
+
+semente = 20261211
+
+[historico]
+data_inicio = 2025-01-01      # fixa; nunca relativa ao dia real
+dias = 365
+clientes = 20000
+contratos_alvo = 30000        # critério: 27.000 a 33.000
+taxa_aprovacao = 0.67
+
+# Prazos e taxas sorteados por modalidade; a carga do banco vem da migração V004.
+# `peso` é a participação da modalidade nas propostas. Prazo médio ≈ 20 parcelas por contrato.
+[produtos.consignado]
+peso = 0.25
+prazo_meses = [12, 48]
+taxa_mensal = [0.0160, 0.0210]
+valor = [2000, 30000]
+
+[produtos.pessoal]
+peso = 0.40
+prazo_meses = [6, 36]
+taxa_mensal = [0.0350, 0.0650]
+valor = [1000, 20000]
+
+[produtos.cartao]
+peso = 0.35
+prazo_meses = [3, 18]
+taxa_mensal = [0.0600, 0.1200]
+valor = [300, 5000]
+
+[atraso]
+# Probabilidade de o contrato entrar em inadimplência, antes dos fatores.
+base = { cartao = 0.12, pessoal = 0.07, consignado = 0.02 }
+fator_regiao = { N = 1.3, NE = 1.3, CO = 1.1, SE = 0.9, S = 0.9 }
+fator_score = [[0, 400, 1.8], [400, 700, 1.0], [700, 1001, 0.6]]   # [mín, máx), fator
+safra_piorada = "2025-04"
+fator_safra_piorada = 2.0
+dias_baixa_prejuizo = 180
+# Parcelas de contratos adimplentes: fração paga com atraso e atraso máximo, em dias.
+fracao_paga_com_atraso = 0.10
+atraso_maximo_dias = 45
+
+[rajadas]
+por_mes = 8
+propostas = [5, 8]
+janela_minutos_simulados = 10
+tipos = ["cpf", "dispositivo"]
+
+[concentracao]
+modalidade = "pessoal"
+uf = "BA"
+inicio = 2025-09-01
+fim = 2025-09-21
+multiplicador = 3.0
+
+[ao_vivo]
+ritmo_originacao = 20         # linhas por segundo, 5 a 50 (FR-025)
+segundos_por_dia = 60
+max_minutos = 120

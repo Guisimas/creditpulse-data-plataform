@@ -1,0 +1,198 @@
+{
+  "verificacao_id": "V3-cdc-debezium",
+  "veredito": "aprovado",
+  "metodo_adotado": "debezium-pgoutput",
+  "execucoes": [
+    {
+      "inicio": "2026-12-10T20:40:16Z",
+      "metodo": "debezium-pgoutput",
+      "sucesso": false,
+      "erro": "ConsumeError: KafkaError{code=_MAX_POLL_EXCEEDED,val=-147,str=\"Application maximum poll interval (300000ms) exceeded by 327ms\"}",
+      "classe_erro": "outro",
+      "fim": "2026-12-10T20:45:45Z",
+      "numero": 1,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-10T20:46:28Z",
+      "metodo": "debezium-pgoutput",
+      "metricas": {
+        "eventos_esperados": 33,
+        "eventos_recebidos": 33,
+        "latencia_max_s": 0.716,
+        "latencia_p95_s": 0.709,
+        "updates_com_before_completo": 5,
+        "slot_antes_bytes": 16781536,
+        "slot_max_pausa_bytes": 16788480,
+        "slot_depois_bytes": 16776744,
+        "pausa_s": 300
+      },
+      "evidencias": [
+        "spikes/evidencias/V3-exec2-eventos.json",
+        "spikes/evidencias/V3-exec2-slot.csv"
+      ],
+      "sucesso": true,
+      "fim": "2026-12-10T20:53:06Z",
+      "numero": 2,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-10T20:53:07Z",
+      "metodo": "debezium-pgoutput",
+      "metricas": {
+        "eventos_esperados": 35,
+        "eventos_recebidos": 35,
+        "latencia_max_s": 0.669,
+        "latencia_p95_s": 0.662,
+        "updates_com_before_completo": 5,
+        "slot_antes_bytes": 16769224,
+        "slot_max_pausa_bytes": 33544864,
+        "slot_depois_bytes": 33544864,
+        "pausa_s": 300
+      },
+      "evidencias": [
+        "spikes/evidencias/V3-exec3-eventos.json",
+        "spikes/evidencias/V3-exec3-slot.csv"
+      ],
+      "sucesso": true,
+      "fim": "2026-12-10T20:58:53Z",
+      "numero": 3,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-10T21:11:13Z",
+      "metodo": "debezium-pgoutput",
+      "metricas": {
+        "eventos_esperados": 35,
+        "eventos_recebidos": 35,
+        "latencia_max_s": 0.946,
+        "latencia_p95_s": 0.938,
+        "updates_com_before_completo": 5,
+        "slot_antes_bytes": 67106392,
+        "slot_max_pausa_bytes": 67106592,
+        "slot_depois_bytes": 67099248,
+        "pausa_s": 300
+      },
+      "evidencias": [
+        "spikes/evidencias/V3-exec4-eventos.json",
+        "spikes/evidencias/V3-exec4-slot.csv"
+      ],
+      "sucesso": true,
+      "fim": "2026-12-10T21:16:31Z",
+      "numero": 4,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-10T21:16:32Z",
+      "metodo": "debezium-pgoutput",
+      "sucesso": false,
+      "erro": "ConsumeError: KafkaError{code=_MAX_POLL_EXCEEDED,val=-147,str=\"Application maximum poll interval (600000ms) exceeded by 2295221ms\"}",
+      "classe_erro": "outro",
+      "fim": "2026-12-10T22:05:03Z",
+      "numero": 5,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-11T13:21:27Z",
+      "metodo": "debezium-pgoutput",
+      "sucesso": false,
+      "erro": "InsufficientPrivilege: must be superuser or replication role to use replication slots",
+      "classe_erro": "outro",
+      "fim": "2026-12-11T13:22:16Z",
+      "numero": 6,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-11T13:54:28Z",
+      "metodo": "debezium-pgoutput",
+      "metricas": {
+        "eventos_esperados": 35,
+        "eventos_recebidos": 35,
+        "latencia_max_s": 0.46,
+        "latencia_p95_s": 0.451,
+        "updates_com_before_completo": 5,
+        "slot_antes_bytes": 25752,
+        "slot_max_pausa_bytes": 16769264,
+        "slot_depois_bytes": 16769264,
+        "pausa_s": 300
+      },
+      "evidencias": [
+        "spikes/evidencias/V3-exec7-eventos.json",
+        "spikes/evidencias/V3-exec7-slot.csv"
+      ],
+      "sucesso": true,
+      "fim": "2026-12-11T13:59:56Z",
+      "numero": 7,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-11T13:59:56Z",
+      "metodo": "debezium-pgoutput",
+      "metricas": {
+        "eventos_esperados": 35,
+        "eventos_recebidos": 35,
+        "latencia_max_s": 0.612,
+        "latencia_p95_s": 0.605,
+        "updates_com_before_completo": 5,
+        "slot_antes_bytes": 5776,
+        "slot_max_pausa_bytes": 16781056,
+        "slot_depois_bytes": 16781056,
+        "pausa_s": 300
+      },
+      "evidencias": [
+        "spikes/evidencias/V3-exec8-eventos.json",
+        "spikes/evidencias/V3-exec8-slot.csv"
+      ],
+      "sucesso": true,
+      "fim": "2026-12-11T14:05:34Z",
+      "numero": 8,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-11T14:06:14Z",
+      "metodo": "debezium-pgoutput",
+      "metricas": {
+        "eventos_esperados": 35,
+        "eventos_recebidos": 35,
+        "latencia_max_s": 0.774,
+        "latencia_p95_s": 0.767,
+        "updates_com_before_completo": 5,
+        "slot_antes_bytes": 16776984,
+        "slot_max_pausa_bytes": 33540952,
+        "slot_depois_bytes": 33540952,
+        "pausa_s": 300
+      },
+      "evidencias": [
+        "spikes/evidencias/V3-exec9-eventos.json",
+        "spikes/evidencias/V3-exec9-slot.csv"
+      ],
+      "sucesso": true,
+      "fim": "2026-12-11T14:11:44Z",
+      "numero": 9,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-11T14:11:45Z",
+      "metodo": "debezium-pgoutput",
+      "metricas": {
+        "eventos_esperados": 35,
+        "eventos_recebidos": 35,
+        "latencia_max_s": 0.984,
+        "latencia_p95_s": 0.978,
+        "updates_com_before_completo": 5,
+        "slot_antes_bytes": 5336,
+        "slot_max_pausa_bytes": 16777672,
+        "slot_depois_bytes": 16777672,
+        "pausa_s": 300
+      },
+      "evidencias": [
+        "spikes/evidencias/V3-exec10-eventos.json",
+        "spikes/evidencias/V3-exec10-slot.csv"
+      ],
+      "sucesso": true,
+      "fim": "2026-12-11T14:17:12Z",
+      "numero": 10,
+      "descartada": false
+    }
+  ]
+}

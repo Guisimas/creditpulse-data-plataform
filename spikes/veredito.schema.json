@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spikes/veredito.schema.json",
+  "title": "Registro de verificação de viabilidade",
+  "description": "Saída de cada script de verificação da fase 0. Um arquivo por verificação, atualizado a cada execução.",
+  "type": "object",
+  "required": [
+    "verificacao_id",
+    "veredito",
+    "execucoes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "verificacao_id": {
+      "enum": [
+        "V1-escrita-serving",
+        "V2-leitura-adls",
+        "V3-cdc-debezium",
+        "V4-memoria-stack",
+        "P3-gratuidade-azure"
+      ]
+    },
+    "veredito": {
+      "enum": [
+        "pendente",
+        "aprovado_parcial",
+        "aprovado",
+        "aprovado_com_excecao",
+        "falhou",
+        "reprovado"
+      ]
+    },
+    "metodo_adotado": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "execucoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "numero",
+          "inicio",
+          "fim",
+          "metodo",
+          "sucesso"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metodo": {
+            "type": "string"
+          },
+          "sucesso": {
+            "type": "boolean"
+          },
+          "descartada": {
+            "type": "boolean",
+            "default": false,
+            "description": "Interrupção por cota da plataforma; não conta para o veredito."
+          },
+          "metricas": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "erro": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classe_erro": {
+            "enum": [
+              "rede",
+              "autorizacao",
+              "plataforma",
+              "dados",
+              "outro",
+              null
+            ]
+          },
+          "evidencias": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^spikes/evidencias/(?!bruto/).+"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "sucesso": {
+                  "const": false
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "erro",
+                "classe_erro"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "excecoes": {
+      "type": "array",
+      "description": "Só V3: exceções de privilégio concedidas (FR-011).",
+      "items": {
+        "type": "object",
+        "required": [
+          "permissao",
+          "erro_original"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "permissao": {
+            "type": "string"
+          },
+          "erro_original": {
+            "type": "string"
+          },
+          "concedida_em": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revogada_em": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "veredito": {
+            "const": "aprovado_com_excecao"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verificacao_id": {
+            "const": "V3-cdc-debezium"
+          },
+          "excecoes": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "excecoes"
+        ]
+      }
+    }
+  ]
+}

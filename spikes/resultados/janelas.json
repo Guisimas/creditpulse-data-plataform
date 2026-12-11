@@ -1,0 +1,18 @@
+{
+  "janelas": [
+    {
+      "aberta_em": "2026-12-10T20:19:07Z",
+      "fechada_em": "2026-12-10T20:24:59Z",
+      "motivo": "sonda-banco",
+      "duracao_min": 5.9,
+      "violacao": false
+    },
+    {
+      "aberta_em": "2026-12-10T20:25:09Z",
+      "fechada_em": "2026-12-10T20:31:25Z",
+      "motivo": "V1-escrita-serving",
+      "duracao_min": 6.3,
+      "violacao": false
+    }
+  ]
+}

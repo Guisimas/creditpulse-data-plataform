@@ -1,0 +1,198 @@
+{
+  "regiao": "brazilsouth",
+  "recursos": [
+    {
+      "nome": "azurerm_resource_group.spike",
+      "tipo": "azurerm_resource_group",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "random_string.sufixo",
+      "tipo": "random_string",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.budget.azurerm_consumption_budget_resource_group.this",
+      "tipo": "azurerm_consumption_budget_resource_group",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.identidade_spike.azuread_application.this",
+      "tipo": "azuread_application",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.identidade_spike.azuread_application_password.this",
+      "tipo": "azuread_application_password",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.identidade_spike.azuread_service_principal.this",
+      "tipo": "azuread_service_principal",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.identidade_spike.azurerm_role_assignment.leitura",
+      "tipo": "azurerm_role_assignment",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server.this",
+      "tipo": "azurerm_postgresql_flexible_server",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_configuration.this[\"max_replication_slots\"]",
+      "tipo": "azurerm_postgresql_flexible_server_configuration",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_configuration.this[\"max_wal_senders\"]",
+      "tipo": "azurerm_postgresql_flexible_server_configuration",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_configuration.this[\"require_secure_transport\"]",
+      "tipo": "azurerm_postgresql_flexible_server_configuration",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_configuration.this[\"wal_level\"]",
+      "tipo": "azurerm_postgresql_flexible_server_configuration",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_database.this[\"oltp\"]",
+      "tipo": "azurerm_postgresql_flexible_server_database",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_database.this[\"serving\"]",
+      "tipo": "azurerm_postgresql_flexible_server_database",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_firewall_rule.ip_local",
+      "tipo": "azurerm_postgresql_flexible_server_firewall_rule",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].random_password.admin",
+      "tipo": "random_password",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].random_password.databricks_spike",
+      "tipo": "random_password",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].random_password.debezium_spike",
+      "tipo": "random_password",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.storage.azurerm_role_assignment.operador",
+      "tipo": "azurerm_role_assignment",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.storage.azurerm_storage_account.this",
+      "tipo": "azurerm_storage_account",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.storage.azurerm_storage_container.spike",
+      "tipo": "azurerm_storage_container",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:16:34Z",
+      "removido_em": "2026-12-11T14:32:20Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "databricks_secret_scope.spike",
+      "tipo": "databricks_secret_scope",
+      "origem": "externo",
+      "criado_em": "2026-12-10T20:18:00Z",
+      "removido_em": "2026-12-11T14:25:26Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_firewall_rule.acesso_amplo[0]",
+      "tipo": "azurerm_postgresql_flexible_server_firewall_rule",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:20:44Z",
+      "removido_em": "2026-12-10T20:24:59Z",
+      "custo_usd": 0.0
+    },
+    {
+      "nome": "module.postgres[0].azurerm_postgresql_flexible_server_firewall_rule.acesso_amplo[0]",
+      "tipo": "azurerm_postgresql_flexible_server_firewall_rule",
+      "origem": "terraform",
+      "criado_em": "2026-12-10T20:26:40Z",
+      "removido_em": "2026-12-10T20:31:25Z",
+      "custo_usd": 0.0
+    }
+  ],
+  "eventos": []
+}

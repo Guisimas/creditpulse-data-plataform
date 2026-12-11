@@ -1,0 +1,167 @@
+"""Executor das migrações versionadas do banco `oltp` (FR-012, FR-013; research R9).
+
+Uso: `python -m db.migrar [--dsn DSN] [--pasta db/migrations] [--status]`
+
+- Arquivos `V###__descricao.sql`, aplicados em ordem de versão.
+- Cada arquivo roda numa transação própria: ou entra inteiro, ou nada muda.
+- `public.migracao_aplicada` registra versão, nome, checksum e duração.
+- Uma migração já aplicada cujo arquivo mudou interrompe a execução (saída 1).
+- Um advisory lock serializa execuções simultâneas.
+
+Códigos de saída: 0 sucesso, 1 falha, 2 pré-condição (DSN ausente).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import psycopg
+
+from db.conexao import PreCondicao, dsn_admin
+from db.log_json import Log
+
+PASTA_PADRAO = Path(__file__).resolve().parent / "migrations"
+PADRAO_ARQUIVO = re.compile(r"^V(\d{3,})__([a-z0-9_]+)\.sql$")
+CHAVE_LOCK = 20261211  # advisory lock exclusivo do executor
+
+REGISTRO_DDL = """
+CREATE TABLE IF NOT EXISTS public.migracao_aplicada (
+    versao          INTEGER     NOT NULL PRIMARY KEY,
+    nome            TEXT        NOT NULL,
+    checksum_sha256 CHAR(64)    NOT NULL,
+    aplicada_em     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    duracao_ms      INTEGER     NOT NULL
+)
+"""
+
+log = Log()
+
+
+class ChecksumDivergente(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Migracao:
+    versao: int
+    nome: str
+    caminho: Path
+    checksum: str
+
+    @property
+    def sql(self) -> str:
+        return self.caminho.read_text(encoding="utf-8")
+
+
+def descobrir(pasta: Path) -> list[Migracao]:
+    migracoes: dict[int, Migracao] = {}
+    for caminho in sorted(pasta.glob("*.sql")):
+        achado = PADRAO_ARQUIVO.match(caminho.name)
+        if not achado:
+            raise ValueError(f"nome de migração fora do padrão V###__descricao.sql: {caminho.name}")
+        versao = int(achado.group(1))
+        if versao in migracoes:
+            raise ValueError(f"versão {versao} repetida: {caminho.name}")
+        checksum = hashlib.sha256(caminho.read_bytes()).hexdigest()
+        migracoes[versao] = Migracao(versao, achado.group(2), caminho, checksum)
+    return [migracoes[v] for v in sorted(migracoes)]
+
+
+def _aplicadas(conn: psycopg.Connection) -> dict[int, str]:
+    linhas = conn.execute("SELECT versao, checksum_sha256 FROM public.migracao_aplicada").fetchall()
+    return {versao: checksum for versao, checksum in linhas}
+
+
+def migrar(dsn: str, pasta: Path = PASTA_PADRAO) -> list[int]:
+    """Aplica as migrações pendentes; devolve as versões aplicadas nesta execução."""
+    migracoes = descobrir(pasta)
+    aplicadas_agora: list[int] = []
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute("SELECT pg_advisory_lock(%s)", (CHAVE_LOCK,))
+        try:
+            conn.execute(REGISTRO_DDL)
+            ja_aplicadas = _aplicadas(conn)
+            for migracao in migracoes:
+                if migracao.versao in ja_aplicadas:
+                    if ja_aplicadas[migracao.versao] != migracao.checksum:
+                        raise ChecksumDivergente(
+                            f"V{migracao.versao:03d} já aplicada, mas o arquivo mudou; "
+                            "crie uma migração nova em vez de editar a antiga"
+                        )
+                    continue
+                inicio = time.monotonic()
+                with conn.transaction():
+                    conn.execute(migracao.sql)
+                    duracao = int((time.monotonic() - inicio) * 1000)
+                    conn.execute(
+                        "INSERT INTO public.migracao_aplicada "
+                        "(versao, nome, checksum_sha256, duracao_ms) VALUES (%s, %s, %s, %s)",
+                        (migracao.versao, migracao.nome, migracao.checksum, duracao),
+                    )
+                aplicadas_agora.append(migracao.versao)
+                log.info(
+                    "migracao_aplicada",
+                    versao=migracao.versao,
+                    nome=migracao.nome,
+                    duracao_ms=duracao,
+                )
+        finally:
+            conn.execute("SELECT pg_advisory_unlock(%s)", (CHAVE_LOCK,))
+    log.info("migracoes_concluidas", aplicadas=len(aplicadas_agora), versoes=aplicadas_agora)
+    return aplicadas_agora
+
+
+def status(dsn: str, pasta: Path = PASTA_PADRAO) -> list[dict[str, object]]:
+    migracoes = descobrir(pasta)
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        existe = conn.execute("SELECT to_regclass('public.migracao_aplicada')").fetchone()[0]
+        aplicadas = _aplicadas(conn) if existe else {}
+    linhas = []
+    for migracao in migracoes:
+        if migracao.versao not in aplicadas:
+            situacao = "pendente"
+        elif aplicadas[migracao.versao] == migracao.checksum:
+            situacao = "aplicada"
+        else:
+            situacao = "checksum_divergente"
+        linhas.append(
+            {
+                "versao": migracao.versao,
+                "nome": migracao.nome,
+                "situacao": situacao,
+                "checksum": migracao.checksum[:12],
+            }
+        )
+    return linhas
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m db.migrar")
+    parser.add_argument("--dsn", help="conexão do administrador (padrão: montada do .env)")
+    parser.add_argument("--pasta", type=Path, default=PASTA_PADRAO)
+    parser.add_argument("--status", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        dsn = args.dsn or dsn_admin()
+        if args.status:
+            for linha in status(dsn, args.pasta):
+                log.info("migracao_status", **linha)
+        else:
+            migrar(dsn, args.pasta)
+        return 0
+    except PreCondicao as erro:
+        log.erro("pre_condicao", str(erro))
+        return 2
+    except (ChecksumDivergente, ValueError, psycopg.Error) as erro:
+        log.erro("migracao_falhou", str(erro).strip().splitlines()[0])
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

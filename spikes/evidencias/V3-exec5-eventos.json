@@ -1,0 +1,31 @@
+[
+  {
+    "op": "c",
+    "before": null,
+    "after": {
+      "id": 119,
+      "valor": "100.25",
+      "status": "aberta",
+      "atualizado_em": "2026-12-10T21:16:40.200019Z"
+    },
+    "commit_ms": 1796937400201,
+    "topico_ms": 1796937400690
+  },
+  {
+    "op": "u",
+    "before": {
+      "id": 119,
+      "valor": "100.25",
+      "status": "aberta",
+      "atualizado_em": "2026-12-10T21:16:40.200019Z"
+    },
+    "after": {
+      "id": 119,
+      "valor": "100.25",
+      "status": "paga",
+      "atualizado_em": "2026-12-10T21:16:40.347270Z"
+    },
+    "commit_ms": 1796937400348,
+    "topico_ms": 1796937400694
+  }
+]

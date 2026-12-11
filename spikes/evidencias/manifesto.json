@@ -1,0 +1,233 @@
+[
+  {
+    "arquivo": "spikes/evidencias/P3-exec1-portal.png",
+    "tipo": "captura",
+    "execucao": "P3-gratuidade-azure#1",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/P3-exec2-portal.png",
+    "tipo": "captura",
+    "execucao": "P3-gratuidade-azure#2",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V1-exec1-saida-notebook.json",
+    "tipo": "saida_teste",
+    "execucao": "V1-escrita-serving#1",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V1-exec2-consulta.json",
+    "tipo": "saida_teste",
+    "execucao": "V1-escrita-serving#2",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V1-exec3-consulta.json",
+    "tipo": "saida_teste",
+    "execucao": "V1-escrita-serving#3",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V1-exec3-saida-notebook.json",
+    "tipo": "saida_teste",
+    "execucao": "V1-escrita-serving#3",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V2-exec1-saida-notebook.json",
+    "tipo": "saida_teste",
+    "execucao": "V2-leitura-adls#1",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V2-exec2-comparacao.json",
+    "tipo": "saida_teste",
+    "execucao": "V2-leitura-adls#2",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V2-exec3-comparacao.json",
+    "tipo": "saida_teste",
+    "execucao": "V2-leitura-adls#3",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V2-exec3-saida-notebook.json",
+    "tipo": "saida_teste",
+    "execucao": "V2-leitura-adls#3",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec1-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#1",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec10-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#10",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec10-slot.csv",
+    "tipo": "csv",
+    "execucao": "V3-cdc-debezium#10",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec2-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#2",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec2-slot.csv",
+    "tipo": "csv",
+    "execucao": "V3-cdc-debezium#2",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec3-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#3",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec3-slot.csv",
+    "tipo": "csv",
+    "execucao": "V3-cdc-debezium#3",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec4-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#4",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec4-slot.csv",
+    "tipo": "csv",
+    "execucao": "V3-cdc-debezium#4",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec5-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#5",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec6-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#6",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec7-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#7",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec7-slot.csv",
+    "tipo": "csv",
+    "execucao": "V3-cdc-debezium#7",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec8-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#8",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec8-slot.csv",
+    "tipo": "csv",
+    "execucao": "V3-cdc-debezium#8",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec9-eventos.json",
+    "tipo": "saida_teste",
+    "execucao": "V3-cdc-debezium#9",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V3-exec9-slot.csv",
+    "tipo": "csv",
+    "execucao": "V3-cdc-debezium#9",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V4-exec1-memoria.csv",
+    "tipo": "csv",
+    "execucao": "V4-memoria-stack#1",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V4-exec1-picos.json",
+    "tipo": "saida_teste",
+    "execucao": "V4-memoria-stack#1",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V4-exec2-memoria.csv",
+    "tipo": "csv",
+    "execucao": "V4-memoria-stack#2",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V4-exec2-picos.json",
+    "tipo": "saida_teste",
+    "execucao": "V4-memoria-stack#2",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V4-exec3-memoria.csv",
+    "tipo": "csv",
+    "execucao": "V4-memoria-stack#3",
+    "higienizada": true,
+    "revisado_em": null
+  },
+  {
+    "arquivo": "spikes/evidencias/V4-exec3-picos.json",
+    "tipo": "saida_teste",
+    "execucao": "V4-memoria-stack#3",
+    "higienizada": true,
+    "revisado_em": null
+  }
+]

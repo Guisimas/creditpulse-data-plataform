@@ -1,0 +1,16 @@
+{
+  "picos_mib": {
+    "creditpulse-connect-1": 834.8,
+    "creditpulse-taskmanager-1": 414.9,
+    "creditpulse-jobmanager-1": 344.9,
+    "creditpulse-prometheus-1": 106.7,
+    "creditpulse-grafana-1": 187.6,
+    "creditpulse-redpanda-1": 357.0
+  },
+  "soma_picos_mib": 2245.9,
+  "limite_mib": 8192,
+  "memoria_vm_mib": 7787,
+  "conteineres_parados_ou_oom": [],
+  "v3_em_paralelo": false,
+  "amostras": 828
+}

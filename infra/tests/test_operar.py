@@ -1,0 +1,194 @@
+"""Testes da operação do ambiente, sem nuvem: Terraform, `az` e Key Vault são simulados."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from infra import operar
+
+SAIDAS = {
+    "pg_host": "psql-creditpulse-abc123.postgres.database.azure.com",
+    "pg_admin_usuario": "cpadmin",
+    "key_vault_uri": "https://kv-creditpulse-abc123.vault.azure.net/",
+    "adls_conta": "stcpdlabc123",
+    "eventgrid_topico_endpoint": "https://evgt.example/api/events",
+    "function_app_nome": "func-creditpulse-abc123",
+    "resource_group": "rg-creditpulse",
+    "key_vault_nome": "kv-creditpulse-abc123",
+}
+SEGREDOS = {
+    "pg-admin-senha": "Adm1n-segredo_XYZ",
+    "pg-simulador-senha": "S1mul-segredo_XYZ",
+    "pg-debezium-senha": "Deb3z-segredo_XYZ",
+}
+
+
+def _segredo(_uri: str, nome: str) -> str:
+    return SEGREDOS[nome]
+
+
+# ---------------------------------------------------------------- variáveis do Terraform
+
+
+def test_variaveis_terraform_obrigatorias_e_opcionais():
+    variaveis = operar.variaveis_terraform(
+        {
+            "SUBSCRIPTION_ID": "sub",
+            "IP_LOCAL": "203.0.113.10",
+            "EMAIL_ALERTA": "a@example.com",
+            "REGIAO": "eastus2",
+            "ORCAMENTO_USD": "5",
+        }
+    )
+    assert variaveis == {
+        "TF_VAR_subscription_id": "sub",
+        "TF_VAR_ip_local": "203.0.113.10",
+        "TF_VAR_email_alerta": "a@example.com",
+        "TF_VAR_regiao": "eastus2",
+        "TF_VAR_orcamento_usd": "5",
+    }
+
+
+@pytest.mark.parametrize("faltando", operar.OBRIGATORIAS_UP)
+def test_variavel_obrigatoria_faltando_e_pre_condicao(faltando):
+    valores = {"SUBSCRIPTION_ID": "sub", "IP_LOCAL": "203.0.113.10", "EMAIL_ALERTA": "a@b.com"}
+    valores[faltando] = ""
+    with pytest.raises(operar.PreCondicao, match=faltando):
+        operar.variaveis_terraform(valores)
+
+
+def test_up_sem_bootstrap_sai_com_codigo_2(monkeypatch, tmp_path):
+    monkeypatch.setattr(operar, "TF_DIR", tmp_path)
+    assert operar.main(["up"]) == 2
+
+
+# ---------------------------------------------------------------- resumo do Terraform
+
+
+def test_resumo_apply_com_alteracoes():
+    texto = "...\nApply complete! Resources: 31 added, 0 changed, 0 destroyed.\n"
+    assert operar.resumo_apply(texto) == {"adicionados": 31, "alterados": 0, "removidos": 0}
+
+
+def test_resumo_apply_sem_mudancas():
+    texto = "No changes. Your infrastructure matches the configuration.\n"
+    assert operar.resumo_apply(texto) == {"adicionados": 0, "alterados": 0, "removidos": 0}
+
+
+def test_resumo_apply_ilegivel_e_falha():
+    with pytest.raises(operar.Falha):
+        operar.resumo_apply("Error: algo deu errado")
+
+
+def test_resumo_destroy():
+    assert operar.resumo_destroy("Destroy complete! Resources: 31 destroyed.") == 31
+
+
+# ---------------------------------------------------------------- .env
+
+
+def test_env_preserva_operador_e_grava_gerados(tmp_path: Path):
+    arquivo = tmp_path / ".env"
+    arquivo.write_text(
+        "# meu comentário\nIP_LOCAL=203.0.113.10\nEMAIL_ALERTA=a@example.com\n"
+        "PG_HOST=antigo.example\n",
+        encoding="utf-8",
+    )
+    escritas = operar.escrever_env(operar.montar_env(SAIDAS, _segredo), arquivo)
+
+    texto = arquivo.read_text(encoding="utf-8")
+    valores = operar.ler_env(arquivo)
+    assert "# meu comentário" in texto
+    assert valores["IP_LOCAL"] == "203.0.113.10"
+    assert valores["EMAIL_ALERTA"] == "a@example.com"
+    assert valores["PG_HOST"] == SAIDAS["pg_host"]
+    assert valores["PG_SIMULADOR_SENHA"] == SEGREDOS["pg-simulador-senha"]
+    assert valores["PG_BANCO_OLTP"] == "oltp"
+    assert texto.count("PG_HOST=") == 1
+    assert set(escritas) == set(operar.CHAVES_GERADAS)
+
+
+def test_env_reescrito_duas_vezes_fica_igual(tmp_path: Path):
+    arquivo = tmp_path / ".env"
+    arquivo.write_text("IP_LOCAL=203.0.113.10\n", encoding="utf-8")
+    operar.escrever_env(operar.montar_env(SAIDAS, _segredo), arquivo)
+    primeiro = arquivo.read_text(encoding="utf-8")
+    operar.escrever_env(operar.montar_env(SAIDAS, _segredo), arquivo)
+    assert arquivo.read_text(encoding="utf-8") == primeiro
+
+
+def test_env_sem_ambiente_criado_e_pre_condicao():
+    with pytest.raises(operar.PreCondicao):
+        operar.montar_env({}, _segredo)
+
+
+def test_comando_env_nao_imprime_segredos(monkeypatch, tmp_path, capsys):
+    (tmp_path / "backend.hcl").write_text("", encoding="utf-8")
+    monkeypatch.setattr(operar, "TF_DIR", tmp_path)
+    monkeypatch.setattr(operar, "ENV", tmp_path / ".env")
+    monkeypatch.setattr(operar, "_init_remoto", lambda *a, **k: None)
+    monkeypatch.setattr(operar, "saidas_terraform", lambda: SAIDAS)
+    monkeypatch.setattr(operar, "ler_segredo", _segredo)
+
+    assert operar.main(["env"]) == 0
+
+    saida = capsys.readouterr()
+    for valor in SEGREDOS.values():
+        assert valor not in saida.out
+        assert valor not in saida.err
+    linha = json.loads(saida.err.strip().splitlines()[-1])
+    assert linha["evento"] == "env_escrito"
+
+
+# ---------------------------------------------------------------- saídas do Terraform
+
+
+def test_nenhuma_saida_do_terraform_expoe_segredo():
+    """FR-005: senhas só no cofre; as saídas trazem nomes e endereços."""
+    texto = (operar.TF_DIR / "outputs.tf").read_text(encoding="utf-8")
+    nomes = re.findall(r'output\s+"([^"]+)"', texto)
+    assert nomes, "nenhuma saída encontrada"
+    for nome in nomes:
+        assert not any(p in nome for p in ("senha", "password", "secret", "chave")), nome
+    assert "sensitive" not in texto
+    assert "random_password" not in texto
+
+
+# ---------------------------------------------------------------- IP novo no cofre
+
+
+class _Resultado:
+    def __init__(self, codigo: int, saida: str) -> None:
+        self.returncode, self.stdout = codigo, saida
+
+
+def _env_tf(ip="203.0.113.7"):
+    return {"TF_VAR_ip_local": ip, "TF_VAR_subscription_id": "00000000-0000-0000-0000-000000000000"}
+
+
+def test_ip_novo_e_incluido_no_cofre_antes_do_apply(monkeypatch):
+    chamadas = []
+    monkeypatch.setattr(operar, "rodar", lambda *a, **k: _Resultado(0, "kv-teste"))
+    monkeypatch.setattr(
+        operar, "az", lambda *a: chamadas.append(a) or ("198.51.100.1/32" if "list" in a else "")
+    )
+    assert operar.liberar_ip_no_cofre(_env_tf(), espera_s=0) is True
+    assert any("add" in c and "203.0.113.7/32" in c for c in chamadas)
+
+
+def test_ip_ja_liberado_nao_mexe_no_cofre(monkeypatch):
+    chamadas = []
+    monkeypatch.setattr(operar, "rodar", lambda *a, **k: _Resultado(0, "kv-teste"))
+    monkeypatch.setattr(operar, "az", lambda *a: chamadas.append(a) or "203.0.113.7/32")
+    assert operar.liberar_ip_no_cofre(_env_tf(), espera_s=0) is False
+    assert not any("add" in c for c in chamadas)
+
+
+def test_sem_ambiente_criado_nao_consulta_o_cofre(monkeypatch):
+    monkeypatch.setattr(operar, "rodar", lambda *a, **k: _Resultado(1, ""))
+    monkeypatch.setattr(operar, "az", lambda *a: pytest.fail("não deveria chamar o az"))
+    assert operar.liberar_ip_no_cofre(_env_tf(), espera_s=0) is False

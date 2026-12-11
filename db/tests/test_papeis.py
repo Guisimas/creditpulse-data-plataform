@@ -1,0 +1,53 @@
+"""Senhas e LOGIN dos papéis a partir do .env, sem segredo em log (research R10)."""
+
+from __future__ import annotations
+
+import psycopg
+import pytest
+from psycopg.conninfo import conninfo_to_dict
+
+from db import papeis
+from db.migrar import migrar
+from db.tests.fixtures import trocar_banco
+
+
+@pytest.fixture
+def migrado(banco_vazio):
+    migrar(banco_vazio)
+    return banco_vazio
+
+
+def test_define_senhas_ativa_login_e_e_idempotente(migrado):
+    senhas = {"simulador": "senha-um-teste", "debezium": "senha-dois-teste"}
+    assert papeis.definir_senhas(migrado, senhas) == ["simulador", "debezium"]
+    assert papeis.definir_senhas(migrado, senhas) == ["simulador", "debezium"]
+    banco = conninfo_to_dict(migrado)["dbname"]
+    for papel, senha in senhas.items():
+        dsn = trocar_banco(migrado, banco, user=papel, password=senha)
+        with psycopg.connect(dsn) as conn:
+            assert conn.execute("SELECT current_user").fetchone()[0] == papel
+
+
+def test_main_le_o_env_e_nao_loga_senha(migrado, monkeypatch, capsys):
+    partes = conninfo_to_dict(migrado)
+    monkeypatch.setattr("db.conexao.RAIZ", __import__("pathlib").Path("/nao-existe"))
+    monkeypatch.setenv("PG_HOST", partes["host"])
+    monkeypatch.setenv("PG_PORTA", str(partes["port"]))
+    monkeypatch.setenv("PG_BANCO_OLTP", partes["dbname"])
+    monkeypatch.setenv("PG_ADMIN_USUARIO", partes["user"])
+    monkeypatch.setenv("PG_ADMIN_SENHA", partes["password"])
+    monkeypatch.setenv("PG_SIMULADOR_SENHA", "senha-secreta-simulador")
+    monkeypatch.setenv("PG_DEBEZIUM_SENHA", "senha-secreta-debezium")
+
+    assert papeis.main([]) == 0
+
+    saida = capsys.readouterr()
+    for senha in ("senha-secreta-simulador", "senha-secreta-debezium", partes["password"]):
+        assert senha not in saida.out + saida.err
+
+
+def test_main_sem_senhas_sai_com_2(monkeypatch):
+    monkeypatch.setattr("db.conexao.RAIZ", __import__("pathlib").Path("/nao-existe"))
+    monkeypatch.delenv("PG_SIMULADOR_SENHA", raising=False)
+    monkeypatch.delenv("PG_DEBEZIUM_SENHA", raising=False)
+    assert papeis.main([]) == 2

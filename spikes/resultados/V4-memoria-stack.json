@@ -1,0 +1,84 @@
+{
+  "verificacao_id": "V4-memoria-stack",
+  "veredito": "aprovado",
+  "metodo_adotado": "docker-stats",
+  "execucoes": [
+    {
+      "inicio": "2026-12-10T20:39:53Z",
+      "fim": "2026-12-10T21:09:58Z",
+      "metodo": "docker-stats",
+      "sucesso": true,
+      "metricas": {
+        "pico_connect_1_mib": 834.8,
+        "pico_taskmanager_1_mib": 414.9,
+        "pico_jobmanager_1_mib": 344.9,
+        "pico_prometheus_1_mib": 106.7,
+        "pico_grafana_1_mib": 187.6,
+        "pico_redpanda_1_mib": 357.0,
+        "soma_picos_mib": 2245.9,
+        "memoria_vm_mib": 7787,
+        "conteineres_encerrados": 0,
+        "v3_em_paralelo": 0,
+        "amostras": 828
+      },
+      "evidencias": [
+        "spikes/evidencias/V4-exec1-memoria.csv",
+        "spikes/evidencias/V4-exec1-picos.json"
+      ],
+      "numero": 1,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-11T13:21:14Z",
+      "fim": "2026-12-11T13:51:20Z",
+      "metodo": "docker-stats",
+      "sucesso": true,
+      "metricas": {
+        "pico_taskmanager_1_mib": 391.1,
+        "pico_jobmanager_1_mib": 344.0,
+        "pico_connect_1_mib": 710.6,
+        "pico_prometheus_1_mib": 28.5,
+        "pico_grafana_1_mib": 92.8,
+        "pico_redpanda_1_mib": 216.6,
+        "soma_picos_mib": 1783.6,
+        "memoria_vm_mib": 7787,
+        "conteineres_encerrados": 0,
+        "rodadas_com_v3": 4,
+        "rodadas": 93,
+        "amostras": 558
+      },
+      "evidencias": [
+        "spikes/evidencias/V4-exec2-memoria.csv",
+        "spikes/evidencias/V4-exec2-picos.json"
+      ],
+      "numero": 2,
+      "descartada": false
+    },
+    {
+      "inicio": "2026-12-11T13:54:26Z",
+      "fim": "2026-12-11T14:24:31Z",
+      "metodo": "docker-stats",
+      "sucesso": true,
+      "metricas": {
+        "pico_taskmanager_1_mib": 478.4,
+        "pico_jobmanager_1_mib": 390.3,
+        "pico_connect_1_mib": 742.6,
+        "pico_prometheus_1_mib": 31.2,
+        "pico_grafana_1_mib": 87.8,
+        "pico_redpanda_1_mib": 213.6,
+        "soma_picos_mib": 1943.9,
+        "memoria_vm_mib": 7787,
+        "conteineres_encerrados": 0,
+        "rodadas_com_v3": 91,
+        "rodadas": 128,
+        "amostras": 768
+      },
+      "evidencias": [
+        "spikes/evidencias/V4-exec3-memoria.csv",
+        "spikes/evidencias/V4-exec3-picos.json"
+      ],
+      "numero": 3,
+      "descartada": false
+    }
+  ]
+}
