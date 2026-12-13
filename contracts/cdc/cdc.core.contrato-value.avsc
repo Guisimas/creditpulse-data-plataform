@@ -75,21 +75,6 @@
               }
             },
             {
-              "name": "saldo_devedor",
-              "type": {
-                "connect.name": "org.apache.kafka.connect.data.Decimal",
-                "connect.parameters": {
-                  "connect.decimal.precision": "12",
-                  "scale": "2"
-                },
-                "connect.version": 1,
-                "logicalType": "decimal",
-                "precision": 12,
-                "scale": 2,
-                "type": "bytes"
-              }
-            },
-            {
               "name": "status",
               "type": "string"
             },
