@@ -1,0 +1,12 @@
+{
+  "connect.name": "cdc.monitoramento.sonda_latencia.Key",
+  "fields": [
+    {
+      "name": "sonda_id",
+      "type": "long"
+    }
+  ],
+  "name": "Key",
+  "namespace": "cdc.monitoramento.sonda_latencia",
+  "type": "record"
+}

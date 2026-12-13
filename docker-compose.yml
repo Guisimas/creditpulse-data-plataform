@@ -1,5 +1,11 @@
-# Stack local da fase 0 (research R7). Cada serviço tem limite de memória e imagem com versão
-# fixada; a soma dos limites fica abaixo de 8 GB (SC-006). Portas expostas só em localhost.
+# Stack local (fase 0, research R7; fase 2, research C14). Cada serviço tem limite de memória e
+# imagem com versão fixada; portas expostas só em localhost.
+#
+# Memória (soma dos limites): fase 2 (`make up`) ~4,4 GiB, com o simulador ligado. O Flink
+# (jobmanager, taskmanager, ~3,5 GiB) só sobe com o perfil `streaming`, a partir da fase 3:
+#   docker compose --profile streaming up -d
+# A verificação V4 da fase 0 (`make spike-v4`) mediu a stack completa: para reproduzi-la, suba
+# com `--profile streaming`.
 name: creditpulse
 
 services:
@@ -11,8 +17,11 @@ services:
       - --mode=dev-container
       - --smp=1
       - --memory=1G
+      # Fase 2: nenhum tópico nasce fora de connect/topicos.toml (FR-017).
+      - --set
+      - redpanda.auto_create_topics_enabled=false
       - --kafka-addr=internal://0.0.0.0:9092,externo://0.0.0.0:19092
-      - --advertise-kafka-addr=internal://redpanda:9092,externo://localhost:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,externo://127.0.0.1:19092
       - --schema-registry-addr=internal://0.0.0.0:8081,externo://0.0.0.0:18081
       - --rpc-addr=redpanda:33145
       - --advertise-rpc-addr=redpanda:33145
@@ -41,8 +50,20 @@ services:
       STATUS_STORAGE_TOPIC: _connect_status
       HEAP_OPTS: -Xms512m -Xmx1g
       KAFKA_OPTS: -javaagent:/kafka/jmx/jmx_prometheus_javaagent.jar=9404:/kafka/jmx/config.yml
+      # Fase 2 (research C1): a senha chega por variável e é resolvida pelo worker
+      # (`${env:...}` em connect/creditpulse-cdc.json); nunca vai para a API REST nem para
+      # `_connect_configs`. Só estas duas variáveis do .env entram no contêiner.
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      CONNECT_CONFIG_PROVIDERS_ENV_PARAM_ALLOWLIST_PATTERN: ^(PG_HOST|PG_DEBEZIUM_SENHA)$$
+      CONNECT_TOPIC_CREATION_ENABLE: "false"
+      OFFSET_FLUSH_INTERVAL_MS: "10000"
+      PG_HOST: ${PG_HOST:-}
+      PG_DEBEZIUM_SENHA: ${PG_DEBEZIUM_SENHA:-}
     ports:
       - "127.0.0.1:8083:8083"
+      # Fase 2: métricas JMX (fim do retrato em `make cdc-up ESPERAR=1`, `make cdc-status`).
+      - "127.0.0.1:9404:9404"
     mem_limit: 1536m
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:8083/connectors > /dev/null || exit 1"]
@@ -52,6 +73,7 @@ services:
 
   jobmanager:
     image: flink:1.20.2-scala_2.12-java17
+    profiles: ["streaming"]
     command: jobmanager
     environment:
       FLINK_PROPERTIES: |
@@ -65,6 +87,7 @@ services:
 
   taskmanager:
     image: flink:1.20.2-scala_2.12-java17
+    profiles: ["streaming"]
     command: taskmanager
     depends_on:
       - jobmanager
@@ -100,6 +123,26 @@ services:
       SIM_MAX_MINUTOS: ${SIM_MAX_MINUTOS:-}
     mem_limit: 512m
     stop_signal: SIGINT
+
+  # Fase 2 (research C7): mede o slot de replicação a cada 30 s, avisa a partir de 768 MiB e
+  # expõe /metrics e /health. Só as credenciais do papel debezium entram no contêiner.
+  monitor-slot:
+    build:
+      context: .
+      dockerfile: docker/ops/Dockerfile
+    image: creditpulse/ops:0.3.0
+    environment:
+      PG_HOST: ${PG_HOST:-}
+      PG_DEBEZIUM_SENHA: ${PG_DEBEZIUM_SENHA:-}
+    ports:
+      - "127.0.0.1:9405:9405"
+    mem_limit: 128m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9405/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   grafana:
     image: grafana/grafana:12.1.1

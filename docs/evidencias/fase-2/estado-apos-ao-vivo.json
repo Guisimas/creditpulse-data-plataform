@@ -1,0 +1,88 @@
+{
+  "modo": "estado",
+  "lsn_estavel": "0/30009038",
+  "tabelas": [
+    {
+      "tabela": "cliente",
+      "linhas_banco": 21677,
+      "linhas_topico": 21677,
+      "somas": {
+        "renda_mensal": {
+          "banco": "107299005.70",
+          "topico": "107299005.70"
+        }
+      },
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "proposta",
+      "linhas_banco": 48231,
+      "linhas_topico": 48231,
+      "somas": {
+        "valor_solicitado": {
+          "banco": "439687750.00",
+          "topico": "439687750.00"
+        }
+      },
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "contrato",
+      "linhas_banco": 31579,
+      "linhas_topico": 31579,
+      "somas": {
+        "valor_principal": {
+          "banco": "287156400.00",
+          "topico": "287156400.00"
+        },
+        "saldo_devedor": {
+          "banco": "211251063.29",
+          "topico": "211251063.29"
+        }
+      },
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "parcela",
+      "linhas_banco": 616971,
+      "linhas_topico": 616971,
+      "somas": {
+        "valor_parcela": {
+          "banco": "418942124.56",
+          "topico": "418942124.56"
+        },
+        "valor_pago": {
+          "banco": "126330975.91",
+          "topico": "126330975.91"
+        }
+      },
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "pagamento",
+      "linhas_banco": 174329,
+      "linhas_topico": 174329,
+      "somas": {
+        "valor": {
+          "banco": "126330975.91",
+          "topico": "126330975.91"
+        }
+      },
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "calendario_operacional",
+      "linhas_banco": 400,
+      "linhas_topico": 400,
+      "somas": {},
+      "repetidos": 0,
+      "ok": true
+    }
+  ],
+  "ok": true
+}

@@ -1,0 +1,15 @@
+{
+  "execucao_id": "627f8c65-4314-43ab-8a2a-8d28869a6b34",
+  "inicio": "2026-12-13T02:50:50+00:00",
+  "fim": "2026-12-13T03:20:51+00:00",
+  "duracao_s": 1800.0,
+  "intervalo_s": 2.0,
+  "amostras": 900,
+  "perdidas": 0,
+  "pendentes": 0,
+  "p50_ms": 125.0,
+  "p95_ms": 188.0,
+  "p99_ms": 219.0,
+  "max_ms": 1047.0,
+  "ok": true
+}

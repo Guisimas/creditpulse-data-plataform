@@ -1,0 +1,12 @@
+{
+  "connect.name": "cdc.core.parcela.Key",
+  "fields": [
+    {
+      "name": "parcela_id",
+      "type": "long"
+    }
+  ],
+  "name": "Key",
+  "namespace": "cdc.core.parcela",
+  "type": "record"
+}

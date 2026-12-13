@@ -1,0 +1,16 @@
+{
+  "connect.name": "cdc.core.calendario_operacional.Key",
+  "fields": [
+    {
+      "name": "data_referencia",
+      "type": {
+        "connect.name": "io.debezium.time.Date",
+        "connect.version": 1,
+        "type": "int"
+      }
+    }
+  ],
+  "name": "Key",
+  "namespace": "cdc.core.calendario_operacional",
+  "type": "record"
+}

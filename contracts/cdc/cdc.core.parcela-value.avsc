@@ -1,0 +1,262 @@
+{
+  "connect.name": "cdc.core.parcela.Envelope",
+  "connect.version": 2,
+  "fields": [
+    {
+      "default": null,
+      "name": "before",
+      "type": [
+        "null",
+        {
+          "connect.name": "cdc.core.parcela.Value",
+          "fields": [
+            {
+              "name": "parcela_id",
+              "type": "long"
+            },
+            {
+              "name": "contrato_id",
+              "type": "long"
+            },
+            {
+              "name": "numero",
+              "type": {
+                "connect.type": "int16",
+                "type": "int"
+              }
+            },
+            {
+              "name": "data_vencimento",
+              "type": {
+                "connect.name": "io.debezium.time.Date",
+                "connect.version": 1,
+                "type": "int"
+              }
+            },
+            {
+              "name": "valor_parcela",
+              "type": {
+                "connect.name": "org.apache.kafka.connect.data.Decimal",
+                "connect.parameters": {
+                  "connect.decimal.precision": "12",
+                  "scale": "2"
+                },
+                "connect.version": 1,
+                "logicalType": "decimal",
+                "precision": 12,
+                "scale": 2,
+                "type": "bytes"
+              }
+            },
+            {
+              "default": "\u0000",
+              "name": "valor_pago",
+              "type": {
+                "connect.default": "\u0000",
+                "connect.name": "org.apache.kafka.connect.data.Decimal",
+                "connect.parameters": {
+                  "connect.decimal.precision": "12",
+                  "scale": "2"
+                },
+                "connect.version": 1,
+                "logicalType": "decimal",
+                "precision": 12,
+                "scale": 2,
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "default": null,
+              "name": "data_pagamento",
+              "type": [
+                "null",
+                {
+                  "connect.name": "io.debezium.time.Date",
+                  "connect.version": 1,
+                  "type": "int"
+                }
+              ]
+            }
+          ],
+          "name": "Value",
+          "type": "record"
+        }
+      ]
+    },
+    {
+      "default": null,
+      "name": "after",
+      "type": [
+        "null",
+        "Value"
+      ]
+    },
+    {
+      "name": "source",
+      "type": {
+        "connect.name": "io.debezium.connector.postgresql.Source",
+        "connect.version": 1,
+        "fields": [
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "connector",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "ts_ms",
+            "type": "long"
+          },
+          {
+            "default": "false",
+            "name": "snapshot",
+            "type": [
+              {
+                "connect.default": "false",
+                "connect.name": "io.debezium.data.Enum",
+                "connect.parameters": {
+                  "allowed": "true,first,first_in_data_collection,last_in_data_collection,last,false,incremental"
+                },
+                "connect.version": 1,
+                "type": "string"
+              },
+              "null"
+            ]
+          },
+          {
+            "name": "db",
+            "type": "string"
+          },
+          {
+            "default": null,
+            "name": "sequence",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "ts_us",
+            "type": [
+              "null",
+              "long"
+            ]
+          },
+          {
+            "default": null,
+            "name": "ts_ns",
+            "type": [
+              "null",
+              "long"
+            ]
+          },
+          {
+            "name": "schema",
+            "type": "string"
+          },
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "default": null,
+            "name": "txId",
+            "type": [
+              "null",
+              "long"
+            ]
+          },
+          {
+            "default": null,
+            "name": "lsn",
+            "type": [
+              "null",
+              "long"
+            ]
+          },
+          {
+            "default": null,
+            "name": "xmin",
+            "type": [
+              "null",
+              "long"
+            ]
+          }
+        ],
+        "name": "Source",
+        "namespace": "io.debezium.connector.postgresql",
+        "type": "record"
+      }
+    },
+    {
+      "default": null,
+      "name": "transaction",
+      "type": [
+        "null",
+        {
+          "connect.name": "event.block",
+          "connect.version": 1,
+          "fields": [
+            {
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "name": "total_order",
+              "type": "long"
+            },
+            {
+              "name": "data_collection_order",
+              "type": "long"
+            }
+          ],
+          "name": "block",
+          "namespace": "event",
+          "type": "record"
+        }
+      ]
+    },
+    {
+      "name": "op",
+      "type": "string"
+    },
+    {
+      "default": null,
+      "name": "ts_ms",
+      "type": [
+        "null",
+        "long"
+      ]
+    },
+    {
+      "default": null,
+      "name": "ts_us",
+      "type": [
+        "null",
+        "long"
+      ]
+    },
+    {
+      "default": null,
+      "name": "ts_ns",
+      "type": [
+        "null",
+        "long"
+      ]
+    }
+  ],
+  "name": "Envelope",
+  "namespace": "cdc.core.parcela",
+  "type": "record"
+}

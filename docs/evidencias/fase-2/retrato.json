@@ -1,0 +1,48 @@
+{
+  "modo": "retrato",
+  "tabelas": [
+    {
+      "tabela": "cliente",
+      "linhas_banco": 20456,
+      "linhas_topico": 20456,
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "proposta",
+      "linhas_banco": 45555,
+      "linhas_topico": 45555,
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "contrato",
+      "linhas_banco": 29843,
+      "linhas_topico": 29843,
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "parcela",
+      "linhas_banco": 582840,
+      "linhas_topico": 582840,
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "pagamento",
+      "linhas_banco": 145943,
+      "linhas_topico": 145943,
+      "repetidos": 0,
+      "ok": true
+    },
+    {
+      "tabela": "calendario_operacional",
+      "linhas_banco": 365,
+      "linhas_topico": 365,
+      "repetidos": 0,
+      "ok": true
+    }
+  ],
+  "ok": true
+}

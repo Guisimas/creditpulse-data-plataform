@@ -1,0 +1,12 @@
+{
+  "connect.name": "cdc.core.cliente.Key",
+  "fields": [
+    {
+      "name": "cliente_id",
+      "type": "long"
+    }
+  ],
+  "name": "Key",
+  "namespace": "cdc.core.cliente",
+  "type": "record"
+}

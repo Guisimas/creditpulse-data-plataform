@@ -1,0 +1,13 @@
+{
+  "connect.name": "io.debezium.connector.common.ServerNameKey",
+  "connect.version": 1,
+  "fields": [
+    {
+      "name": "serverName",
+      "type": "string"
+    }
+  ],
+  "name": "ServerNameKey",
+  "namespace": "io.debezium.connector.common",
+  "type": "record"
+}

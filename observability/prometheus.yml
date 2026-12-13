@@ -11,6 +11,13 @@ scrape_configs:
     static_configs:
       - targets: ["connect:9404"]
 
+  # Os alvos do Flink só existem com o perfil `streaming` (fase 3 em diante); na fase 2 é
+  # esperado que apareçam fora do ar.
   - job_name: flink
     static_configs:
       - targets: ["jobmanager:9249", "taskmanager:9249"]
+
+  # Fase 2: slot de replicação (research C7).
+  - job_name: monitor-slot
+    static_configs:
+      - targets: ["monitor-slot:9405"]

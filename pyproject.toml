@@ -5,6 +5,9 @@ description = "CreditPulse: core de crédito simulado, CDC e serving da carteira
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "psycopg[binary]>=3.2",
+    # Fase 2: validação de .avsc e métricas do monitor do slot
+    "fastavro>=1.9",
+    "prometheus-client>=0.20",
     "azure-identity>=1.17",
     "azure-keyvault-secrets>=4.8",
     # Fase 0 (spikes/)
@@ -19,14 +22,16 @@ dependencies = [
 dev = [
     "pytest>=8.3",
     "ruff>=0.6",
-    "testcontainers[postgres]>=4.8",
+    "testcontainers[postgres,kafka]>=4.8",
 ]
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["spikes/tests", "db/tests", "simulator/tests", "infra/tests"]
+testpaths = [
+    "spikes/tests", "db/tests", "simulator/tests", "infra/tests", "connect/tests", "contracts/tests",
+]
 markers = ["lento: testes de integração com cargas maiores"]
 
 [tool.ruff]

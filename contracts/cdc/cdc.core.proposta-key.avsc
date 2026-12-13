@@ -1,0 +1,12 @@
+{
+  "connect.name": "cdc.core.proposta.Key",
+  "fields": [
+    {
+      "name": "proposta_id",
+      "type": "long"
+    }
+  ],
+  "name": "Key",
+  "namespace": "cdc.core.proposta",
+  "type": "record"
+}

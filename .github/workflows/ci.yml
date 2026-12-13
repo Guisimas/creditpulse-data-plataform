@@ -43,3 +43,31 @@ jobs:
         run: >-
           docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0
           dir /repo --config /repo/.gitleaks.toml --redact --no-banner
+
+  # Fase 2 (research C9): cada .avsc alterado é checado contra toda a sua história na branch base,
+  # num registro de schemas descartável; incompatível = vermelho. Sem nuvem e sem a stack local.
+  contratos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - name: registro de schemas descartável
+        run: |
+          docker run -d --name registro -p 18081:8081 \
+            docker.redpanda.com/redpandadata/redpanda:v25.1.9 \
+            redpanda start --mode=dev-container --smp=1 --memory=1G \
+            --schema-registry-addr=0.0.0.0:8081
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:18081/subjects > /dev/null && exit 0
+            sleep 2
+          done
+          docker logs registro
+          exit 1
+      - name: checagem de compatibilidade
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          CONTRATOS_REGISTRO: http://localhost:18081
+        run: uv run python -m contracts checar --base "$BASE"
