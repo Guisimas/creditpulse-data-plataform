@@ -99,6 +99,15 @@
         "logicalType": "timestamp-millis",
         "type": "long"
       }
+    },
+    {
+      "default": null,
+      "doc": "Teste de evolução compatível: campo opcional novo.",
+      "name": "canal_notificacao",
+      "type": [
+        "null",
+        "string"
+      ]
     }
   ],
   "name": "Alerta",
