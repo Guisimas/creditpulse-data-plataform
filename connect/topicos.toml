@@ -1,0 +1,68 @@
+# Tópicos do Redpanda como código (research C4; data-model.md, seção 2.1).
+# `python -m connect.topicos` cria os que faltam e corrige retenção e política; partições
+# divergentes num tópico existente são erro (não dá para reduzir partições).
+# `schema = false` só nas DLQs (bytes + cabeçalhos, sem contrato).
+
+[padrao]
+cleanup_policy = "delete"
+
+[[topico]]
+nome = "cdc.core.cliente"
+particoes = 3
+retencao_dias = 7
+schema = true  # PRD, seção 5
+[[topico]]
+nome = "cdc.core.proposta"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "cdc.core.contrato"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "cdc.core.parcela"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "cdc.core.pagamento"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "cdc.core.calendario_operacional"
+particoes = 1
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "credito.contrato.faixa_atraso.v1"
+particoes = 3
+retencao_dias = 7
+schema = true  # produtor: Flink (fase 3)
+[[topico]]
+nome = "credito.alerta.v1"
+particoes = 3
+retencao_dias = 7
+schema = true  # produtor: Flink (fase 3)
+[[topico]]
+nome = "dlq.cdc"
+particoes = 1
+retencao_dias = 30
+schema = false  # validador do Flink (fase 3)
+[[topico]]
+nome = "dlq.dominio"
+particoes = 1
+retencao_dias = 30
+schema = false  # Flink (fase 3)
+[[topico]]
+nome = "cdc.monitoramento.sonda_latencia"
+particoes = 1
+retencao_dias = 1
+schema = true  # operacional: sonda de latência (research C5)
+[[topico]]
+nome = "__debezium-heartbeat.cdc"
+particoes = 1
+retencao_dias = 1
+schema = true  # operacional: batimento do Debezium

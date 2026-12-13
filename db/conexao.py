@@ -56,3 +56,9 @@ def dsn_admin(valores: Mapping[str, str] | None = None) -> str:
 def dsn_simulador(valores: Mapping[str, str] | None = None) -> str:
     valores = valores if valores is not None else ler_env()
     return _dsn(valores, "simulador", "PG_SIMULADOR_SENHA")
+
+
+def dsn_debezium(valores: Mapping[str, str] | None = None) -> str:
+    """Papel de captura: lê o `core`, mede e remove o slot (fase 2, research C3 e C7)."""
+    valores = valores if valores is not None else ler_env()
+    return _dsn(valores, "debezium", "PG_DEBEZIUM_SENHA")

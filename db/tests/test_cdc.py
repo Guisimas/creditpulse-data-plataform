@@ -26,13 +26,18 @@ def _um(dsn: str, consulta: str, *params):
         return conn.execute(consulta, params).fetchall()
 
 
-def test_publicacao_cobre_exatamente_as_sete_tabelas(banco_migrado):
+TABELAS_MONITORAMENTO = {"sonda_latencia", "batimento"}
+
+
+def test_publicacao_cobre_o_core_e_o_monitoramento(banco_migrado):
+    """7 tabelas do core (fase 1) + sonda e batimento (V007, fase 2)."""
     linhas = _um(
         banco_migrado,
         "SELECT schemaname, tablename FROM pg_publication_tables WHERE pubname = 'creditpulse_pub'",
     )
-    assert {schema for schema, _ in linhas} == {"core"}
-    assert {tabela for _, tabela in linhas} == TABELAS_CORE
+    assert {t for s, t in linhas if s == "core"} == TABELAS_CORE
+    assert {t for s, t in linhas if s == "monitoramento"} == TABELAS_MONITORAMENTO
+    assert {s for s, _ in linhas} == {"core", "monitoramento"}
 
 
 def test_replica_identity_full_em_contrato_e_parcela(banco_migrado):
@@ -132,4 +137,57 @@ def test_proposta_exige_criado_em_explicito(banco_migrado):
         linha.pop("criado_em")
         with pytest.raises(psycopg.errors.NotNullViolation):
             inserir(conn, "proposta", linha)
+        conn.rollback()
+
+
+def test_monitoramento_privilegios_do_debezium(banco_migrado):
+    """O debezium lê a sonda e grava só no batimento (FR-003, research C6)."""
+    dsn = dsn_papel(banco_migrado, "debezium")
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute("SELECT count(*) FROM monitoramento.sonda_latencia")
+        conn.execute(
+            "INSERT INTO monitoramento.batimento (id, batido_em) VALUES (1, now()) "
+            "ON CONFLICT (id) DO UPDATE SET batido_em = EXCLUDED.batido_em"
+        )
+        conn.execute(
+            "INSERT INTO monitoramento.batimento (id, batido_em) VALUES (1, now()) "
+            "ON CONFLICT (id) DO UPDATE SET batido_em = EXCLUDED.batido_em"
+        )
+        assert conn.execute("SELECT count(*) FROM monitoramento.batimento").fetchone()[0] == 1
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("INSERT INTO monitoramento.sonda_latencia (execucao_id) "
+                         "VALUES (gen_random_uuid())")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("DELETE FROM monitoramento.batimento")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("UPDATE core.contrato SET saldo_devedor = 0")
+
+
+def test_monitoramento_privilegios_do_simulador(banco_migrado):
+    """O simulador só insere na sonda: sem leitura, alteração nem remoção (research C5)."""
+    dsn = dsn_papel(banco_migrado, "simulador")
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute(
+            "INSERT INTO monitoramento.sonda_latencia (execucao_id) VALUES (gen_random_uuid())"
+        )
+        for comando in (
+            "SELECT 1 FROM monitoramento.sonda_latencia",
+            "UPDATE monitoramento.sonda_latencia SET enviada_em = now()",
+            "DELETE FROM monitoramento.sonda_latencia",
+            "INSERT INTO monitoramento.batimento (id, batido_em) VALUES (1, now())",
+        ):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(comando)
+
+
+def test_batimento_tem_uma_linha_so(banco_migrado):
+    with psycopg.connect(banco_migrado) as conn:
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("INSERT INTO monitoramento.batimento (id, batido_em) VALUES (2, now())")
+        conn.rollback()
+        with pytest.raises(psycopg.errors.NotNullViolation):
+            conn.execute("INSERT INTO monitoramento.batimento (id) VALUES (1)")
+        conn.rollback()
+        with pytest.raises(psycopg.errors.NotNullViolation):
+            conn.execute("INSERT INTO monitoramento.sonda_latencia (execucao_id) VALUES (NULL)")
         conn.rollback()

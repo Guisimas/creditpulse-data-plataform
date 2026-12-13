@@ -9,6 +9,14 @@ PY := uv run python -m
 TF_RAIZES := infra/bootstrap infra/terraform spikes/terraform
 GITLEAKS := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0
 
+# Fase 2
+ATE ?=
+ESPERAR ?=
+RETRATO ?=
+SAIDA ?=
+DURACAO_MIN ?= 30
+INTERVALO_S ?= 2
+
 # Fase 1
 LIMPAR ?=
 RITMO ?=
@@ -24,6 +32,8 @@ PAUSA_S ?= 300
 DURACAO_S ?= 1800
 
 .PHONY: bootstrap infra-up infra-down env migrate migrate-status seed live up down lint test \
+	cdc-up cdc-status cdc-down slot slot-remover topicos reconciliar latencia \
+	contratos-checar contratos-registrar contratos-exportar contratos-conferir \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -44,7 +54,7 @@ env:
 
 ## ---------------------------------------------------------------- Fase 1: banco
 migrate:
-	$(PY) db.migrar
+	$(PY) db.migrar $(if $(ATE),--ate $(ATE),)
 	$(PY) db.papeis
 
 migrate-status:
@@ -62,8 +72,50 @@ live:
 up:
 	docker compose up -d --build
 
+# Fase 2: remove o conector e o slot antes de derrubar a stack (política de sessão; research
+# C3). Uma falha na remoção do slot só avisa (`make slot-remover` depois).
 down:
+	-$(PY) connect.operar down --tolerante
 	docker compose down
+
+## ---------------------------------------------------------------- Fase 2: captura
+cdc-up:
+	$(PY) connect.operar up $(if $(ESPERAR),--esperar-retrato,)
+
+cdc-status:
+	$(PY) connect.operar status
+
+cdc-down:
+	$(PY) connect.operar down
+
+slot:
+	$(PY) connect.operar slot
+
+slot-remover:
+	$(PY) connect.operar slot --remover
+
+topicos:
+	$(PY) connect.topicos
+
+reconciliar:
+	$(PY) connect.reconciliar $(if $(RETRATO),--retrato,) $(if $(SAIDA),--saida $(SAIDA),)
+
+latencia:
+	$(PY) connect.latencia --duracao-min $(DURACAO_MIN) --intervalo-s $(INTERVALO_S) \
+		$(if $(SAIDA),--saida $(SAIDA),)
+
+## ---------------------------------------------------------------- Fase 2: contratos
+contratos-checar:
+	$(PY) contracts checar --base origin/main
+
+contratos-registrar:
+	$(PY) contracts registrar
+
+contratos-exportar:
+	$(PY) contracts exportar
+
+contratos-conferir:
+	$(PY) contracts conferir
 
 ## ---------------------------------------------------------------- Qualidade
 lint:

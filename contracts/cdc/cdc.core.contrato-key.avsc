@@ -1,0 +1,12 @@
+{
+  "connect.name": "cdc.core.contrato.Key",
+  "fields": [
+    {
+      "name": "contrato_id",
+      "type": "long"
+    }
+  ],
+  "name": "Key",
+  "namespace": "cdc.core.contrato",
+  "type": "record"
+}

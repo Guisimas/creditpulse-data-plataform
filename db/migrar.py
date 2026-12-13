@@ -1,12 +1,13 @@
 """Executor das migrações versionadas do banco `oltp` (FR-012, FR-013; research R9).
 
-Uso: `python -m db.migrar [--dsn DSN] [--pasta db/migrations] [--status]`
+Uso: `python -m db.migrar [--dsn DSN] [--pasta db/migrations] [--ate N] [--status]`
 
 - Arquivos `V###__descricao.sql`, aplicados em ordem de versão.
 - Cada arquivo roda numa transação própria: ou entra inteiro, ou nada muda.
 - `public.migracao_aplicada` registra versão, nome, checksum e duração.
 - Uma migração já aplicada cujo arquivo mudou interrompe a execução (saída 1).
 - Um advisory lock serializa execuções simultâneas.
+- `--ate N` aplica só as pendentes com versão ≤ N (fase 2, research C12).
 
 Códigos de saída: 0 sucesso, 1 falha, 2 pré-condição (DSN ausente).
 """
@@ -78,9 +79,9 @@ def _aplicadas(conn: psycopg.Connection) -> dict[int, str]:
     return {versao: checksum for versao, checksum in linhas}
 
 
-def migrar(dsn: str, pasta: Path = PASTA_PADRAO) -> list[int]:
-    """Aplica as migrações pendentes; devolve as versões aplicadas nesta execução."""
-    migracoes = descobrir(pasta)
+def migrar(dsn: str, pasta: Path = PASTA_PADRAO, ate: int | None = None) -> list[int]:
+    """Aplica as migrações pendentes (até a versão `ate`, se dada); devolve as aplicadas agora."""
+    migracoes = [m for m in descobrir(pasta) if ate is None or m.versao <= ate]
     aplicadas_agora: list[int] = []
     with psycopg.connect(dsn, autocommit=True) as conn:
         conn.execute("SELECT pg_advisory_lock(%s)", (CHAVE_LOCK,))
@@ -146,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dsn", help="conexão do administrador (padrão: montada do .env)")
     parser.add_argument("--pasta", type=Path, default=PASTA_PADRAO)
     parser.add_argument("--status", action="store_true")
+    parser.add_argument("--ate", type=int, help="aplica só as versões ≤ N")
     args = parser.parse_args(argv)
     try:
         dsn = args.dsn or dsn_admin()
@@ -153,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
             for linha in status(dsn, args.pasta):
                 log.info("migracao_status", **linha)
         else:
-            migrar(dsn, args.pasta)
+            migrar(dsn, args.pasta, ate=args.ate)
         return 0
     except PreCondicao as erro:
         log.erro("pre_condicao", str(erro))

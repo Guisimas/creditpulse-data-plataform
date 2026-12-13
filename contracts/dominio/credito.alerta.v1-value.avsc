@@ -1,0 +1,107 @@
+{
+  "doc": "Alerta de crédito (PRD, seção 5). Produtor: Flink (fase 3). O CPF aparece sempre mascarado (***.456.789-**).",
+  "fields": [
+    {
+      "doc": "UUIDv5 determinístico de tipo + entidade + janela (princípio II).",
+      "name": "alerta_id",
+      "type": {
+        "logicalType": "uuid",
+        "type": "string"
+      }
+    },
+    {
+      "name": "tipo",
+      "type": {
+        "name": "TipoAlerta",
+        "symbols": [
+          "FAIXA_ATRASO",
+          "VELOCITY_CHECK",
+          "CONCENTRACAO"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "name": "severidade",
+      "type": {
+        "name": "Severidade",
+        "symbols": [
+          "INFO",
+          "ATENCAO",
+          "CRITICO"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "name": "entidade_tipo",
+      "type": {
+        "name": "EntidadeTipo",
+        "symbols": [
+          "contrato",
+          "cpf",
+          "dispositivo",
+          "segmento"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "doc": "Ex.: 123 (contrato), ***.456.789-** (CPF mascarado), SP/cartao (segmento). Nunca o CPF completo.",
+      "name": "entidade_id",
+      "type": "string"
+    },
+    {
+      "doc": "Texto curto para o e-mail ou o Teams.",
+      "name": "descricao",
+      "type": "string"
+    },
+    {
+      "doc": "Valores que dispararam a regra.",
+      "name": "metricas",
+      "type": {
+        "type": "map",
+        "values": "string"
+      }
+    },
+    {
+      "doc": "Ex.: velocity-v1.",
+      "name": "versao_regra",
+      "type": "string"
+    },
+    {
+      "default": null,
+      "doc": "Nulo quando a regra não usa janela.",
+      "name": "janela_inicio",
+      "type": [
+        "null",
+        {
+          "logicalType": "timestamp-millis",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "default": null,
+      "doc": "Nulo quando a regra não usa janela.",
+      "name": "janela_fim",
+      "type": [
+        "null",
+        {
+          "logicalType": "timestamp-millis",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "name": "detectado_em",
+      "type": {
+        "logicalType": "timestamp-millis",
+        "type": "long"
+      }
+    }
+  ],
+  "name": "Alerta",
+  "namespace": "br.com.creditpulse.credito",
+  "type": "record"
+}

@@ -1,0 +1,12 @@
+{
+  "connect.name": "cdc.core.pagamento.Key",
+  "fields": [
+    {
+      "name": "pagamento_id",
+      "type": "long"
+    }
+  ],
+  "name": "Key",
+  "namespace": "cdc.core.pagamento",
+  "type": "record"
+}

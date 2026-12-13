@@ -1,0 +1,17 @@
+{
+  "tabelas": {
+    "contrato": {
+      "alteracoes": 29450,
+      "before_completo": 29450,
+      "divergentes_na_amostra": 0,
+      "amostra": 200
+    },
+    "parcela": {
+      "alteracoes": 33154,
+      "before_completo": 33154,
+      "divergentes_na_amostra": 0,
+      "amostra": 200
+    }
+  },
+  "ok": true
+}

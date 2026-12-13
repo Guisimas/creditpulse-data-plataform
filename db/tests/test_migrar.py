@@ -109,3 +109,32 @@ def test_nome_fora_do_padrao_e_recusado(tmp_path: Path):
     (tmp_path / "001_sem_padrao.sql").write_text("SELECT 1;", encoding="utf-8")
     with pytest.raises(ValueError, match="padrão"):
         descobrir(tmp_path)
+
+
+def test_ate_aplica_so_ate_a_versao_pedida(banco_vazio):
+    """`--ate`: a preparação aplica a V007 e deixa a V008 para o teste da US4 (research C12)."""
+    todas = [m.versao for m in descobrir(PASTA_PADRAO)]
+    alvo = 7
+    assert migrar(banco_vazio, ate=alvo) == [v for v in todas if v <= alvo]
+    assert max(_versoes_registradas(banco_vazio)) == alvo
+    # Uma segunda execução sem limite aplica o restante.
+    assert migrar(banco_vazio) == [v for v in todas if v > alvo]
+
+
+def test_ate_menor_que_a_ultima_aplicada_nao_desfaz_nada(banco_vazio):
+    migrar(banco_vazio)
+    antes = _versoes_registradas(banco_vazio)
+    assert migrar(banco_vazio, ate=3) == []
+    assert _versoes_registradas(banco_vazio) == antes
+
+
+def test_main_aceita_ate(monkeypatch):
+    chamadas = {}
+
+    def falso(dsn, pasta, ate=None):
+        chamadas.update(dsn=dsn, ate=ate)
+        return []
+
+    monkeypatch.setattr(executor, "migrar", falso)
+    assert executor.main(["--dsn", "host=x", "--ate", "7"]) == 0
+    assert chamadas == {"dsn": "host=x", "ate": 7}

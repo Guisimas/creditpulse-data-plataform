@@ -1,0 +1,95 @@
+{
+  "doc": "Mudança de faixa de atraso de um contrato (PRD, seção 5). Produtor: Flink, job faixa_atraso (fase 3).",
+  "fields": [
+    {
+      "doc": "UUIDv5 determinístico de contrato_id + data_referencia + faixa_nova (princípio II).",
+      "name": "evento_id",
+      "type": {
+        "logicalType": "uuid",
+        "type": "string"
+      }
+    },
+    {
+      "name": "contrato_id",
+      "type": "long"
+    },
+    {
+      "name": "cliente_id",
+      "type": "long"
+    },
+    {
+      "name": "modalidade",
+      "type": {
+        "name": "Modalidade",
+        "symbols": [
+          "pessoal",
+          "consignado",
+          "cartao"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "doc": "Sigla da UF do cliente (2 letras).",
+      "name": "uf",
+      "type": "string"
+    },
+    {
+      "doc": "AAAA-MM da data de contratação.",
+      "name": "safra",
+      "type": "string"
+    },
+    {
+      "name": "faixa_anterior",
+      "type": {
+        "doc": "Rótulos do PRD: em_dia, 1_30, 31_60, 61_90, mais_90. O Avro não aceita símbolo começando com dígito, por isso o prefixo atraso_ (ADR 011).",
+        "name": "Faixa",
+        "symbols": [
+          "em_dia",
+          "atraso_1_30",
+          "atraso_31_60",
+          "atraso_61_90",
+          "mais_90"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "name": "faixa_nova",
+      "type": "Faixa"
+    },
+    {
+      "doc": "Dias desde a parcela vencida mais antiga (≥ 0).",
+      "name": "dias_atraso",
+      "type": "int"
+    },
+    {
+      "doc": "Saldo devedor do contrato na data_referencia.",
+      "name": "saldo_devedor",
+      "type": {
+        "logicalType": "decimal",
+        "precision": 12,
+        "scale": 2,
+        "type": "bytes"
+      }
+    },
+    {
+      "doc": "Dia simulado do cálculo (calendario_operacional).",
+      "name": "data_referencia",
+      "type": {
+        "logicalType": "date",
+        "type": "int"
+      }
+    },
+    {
+      "name": "processado_em",
+      "type": {
+        "logicalType": "timestamp-millis",
+        "type": "long"
+      }
+    }
+  ],
+  "name": "FaixaAtraso",
+  "namespace": "br.com.creditpulse.credito",
+  "type": "record"
+}

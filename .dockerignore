@@ -1,4 +1,4 @@
-# Contexto mínimo das imagens: só o que o simulador executa. Tudo o mais (inclusive .env,
+# Contexto mínimo das imagens: só o que o simulador e o monitor do slot executam. Tudo o mais (inclusive .env,
 # estados do Terraform e logs) fica fora da imagem.
 *
 !pyproject.toml
@@ -6,7 +6,9 @@
 !.python-version
 !db/
 !simulator/
+!connect/
 !docker/ca-extra/
 db/tests/
 simulator/tests/
+connect/tests/
 **/__pycache__/
