@@ -126,7 +126,8 @@ def up(
     log.info("conector_rodando", conector=CONECTOR, estado=rodando["conector"])
     if esperar:
         duracao = esperar_retrato(metricas_url)
-        log.info("retrato_concluido", duracao_s=round(duracao, 1))
+        log.info("retrato_concluido", duracao_s=round(duracao, 1),
+                 confirmed_flush_lsn=slot_mod.medir(dsn).confirmed_flush_lsn)
     return 0
 
 

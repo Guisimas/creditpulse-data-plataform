@@ -46,7 +46,8 @@ class Monitor:
         self.ativo.set(1 if estado.ativo else 0)
         self.existe.set(1 if estado.existe else 0)
         log.info("slot_medido", retido_bytes=estado.retido_bytes, ativo=estado.ativo,
-                 existe=estado.existe, limite_aviso_bytes=slot_mod.LIMITE_AVISO,
+                 existe=estado.existe, confirmed_flush_lsn=estado.confirmed_flush_lsn,
+                 limite_aviso_bytes=slot_mod.LIMITE_AVISO,
                  limite_erro_bytes=slot_mod.LIMITE_ERRO)
         nivel = slot_mod.classificar(estado.retido_bytes)
         if nivel == "aviso":

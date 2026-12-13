@@ -34,6 +34,20 @@ def higienizar(texto: str, segredos: tuple[str, ...] = ()) -> str:
     return texto
 
 
+def resumir_trace(trace: str, limite: int = 2000) -> str:
+    """Primeira linha e cada `Caused by:` de um stack trace Java, sem as linhas `at ...`.
+
+    O motivo real de uma falha (por exemplo, o schema recusado pelo registro) costuma estar no
+    último `Caused by:`, depois de dezenas de linhas de pilha; cortar o trace bruto o perderia.
+    """
+    linhas = [linha.strip() for linha in trace.splitlines() if linha.strip()]
+    if not linhas:
+        return ""
+    causas = [linhas[0]] + [linha for linha in linhas[1:] if linha.startswith("Caused by:")]
+    # Cada causa vai cortada: algumas trazem o schema Avro inteiro e esconderiam as seguintes.
+    return "\n".join(c if len(c) <= 300 else c[:300] + " …" for c in causas)[:limite]
+
+
 def _segredos_do_ambiente() -> tuple[str, ...]:
     return tuple(v for k, v in os.environ.items() if k.endswith("_SENHA") or k == "PG_HOST")
 
@@ -120,7 +134,7 @@ class Connect:
             falha = bruto["connector"]
         motivo = None
         if falha:
-            motivo = higienizar(falha.get("trace", ""), _segredos_do_ambiente())[:1500]
+            motivo = higienizar(resumir_trace(falha.get("trace", "")), _segredos_do_ambiente())
         return {
             "conector": bruto["connector"].get("state"),
             "tarefas": [t.get("state") for t in tarefas],

@@ -374,3 +374,54 @@ def test_v008_com_conector_ligado_gera_versao_nova(captura):
     assert estado["conector"] == "RUNNING" and estado["motivo"] is None
     assert all(t == "RUNNING" for t in estado["tarefas"])
     _sem_diferenca(_reconciliar(captura))
+
+
+# ====================================================================== caso de borda
+
+def test_mudanca_de_tipo_no_banco_derruba_o_conector_de_forma_visivel(captura):
+    """Edge case "Contrato incompatível pelo caminho de origem": mudar o tipo de uma coluna
+    capturada gera um schema que o registro recusa (BACKWARD); o conector falha e o motivo
+    aparece no estado, higienizado. Último teste do arquivo: deixa o conector falho.
+
+    Remover uma coluna, ao contrário, gera versão aceita pelo BACKWARD em tempo de execução: só
+    a política do CI (`contracts/checar.py`) barra essa mudança, no PR.
+    """
+    from contracts.registro import Registro
+    from db.migrar import migrar
+    from db.tests.fixtures import SENHA_TESTE
+
+    migrar(captura.dsn_admin)  # garante a V008 também quando este teste roda sozinho
+    api = captura.api()
+    api.esperar_rodando()
+    # Primeiro um evento com `versao_politica` ainda texto, para o registro ter essa versão;
+    # sem isso, a primeira versão já nasceria com o tipo novo e não haveria conflito.
+    executar_sql(captura.dsn_admin,
+                 "UPDATE core.proposta SET versao_politica = NULL "
+                 "WHERE proposta_id = (SELECT min(proposta_id) FROM core.proposta)")
+    registro = Registro(captura.registro)
+
+    def tem_versao_texto() -> bool:
+        if not registro.versoes("cdc.core.proposta-value"):
+            return False
+        campos = {c["name"]: c for c in registro.ultimo("cdc.core.proposta-value")["fields"]}
+        valor = next(t for t in campos["before"]["type"] if isinstance(t, dict))
+        return any(f["name"] == "versao_politica" for f in valor["fields"])
+
+    esperar_ate(tem_versao_texto, timeout_s=60)
+    # `versao_politica` (V008) aceita nulo e está toda nula: a troca de tipo não perde dado.
+    executar_sql(captura.dsn_admin,
+                 "ALTER TABLE core.proposta ALTER COLUMN versao_politica TYPE INTEGER "
+                 "USING versao_politica::integer")
+    executar_sql(captura.dsn_admin,
+                 "UPDATE core.proposta SET versao_politica = 1 "
+                 "WHERE proposta_id = (SELECT min(proposta_id) FROM core.proposta)")
+
+    def falhou():
+        estado = api.estado()
+        return bool(estado and estado["motivo"])
+
+    esperar_ate(falhou, timeout_s=120)
+    estado = api.estado()
+    assert "FAILED" in [estado["conector"], *estado["tarefas"]]
+    assert "incompatible" in estado["motivo"].lower()
+    assert SENHA_TESTE["debezium"] not in estado["motivo"]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from connect.connect_api import higienizar
+from connect.connect_api import higienizar, resumir_trace
 from connect.operar import carregar_config, retrato_concluido
 
 METRICAS = """# HELP debezium_metrics_snapshotcompleted
@@ -32,3 +32,34 @@ def test_higienizar_trace():
     assert "abc123" not in limpo
     assert "srv-cp.postgres.database.azure.com" not in limpo
     assert "postgresql://" not in limpo
+
+
+def test_resumo_do_trace_mantem_as_causas():
+    trace = (
+        "org.apache.kafka.connect.errors.ConnectException: Tolerance exceeded in error handler\n"
+        + "\tat org.apache.kafka.Foo.bar(Foo.java:1)\n" * 40
+        + "Caused by: org.apache.kafka.connect.errors.DataException: Failed to serialize Avro\n"
+        + "\tat io.confluent.X.y(X.java:2)\n" * 20
+        + "Caused by: RestClientException: Schema being registered is incompatible with an "
+        "earlier schema; error code: 409\n"
+    )
+    resumo = resumir_trace(trace)
+    assert resumo.splitlines() == [
+        "org.apache.kafka.connect.errors.ConnectException: Tolerance exceeded in error handler",
+        "Caused by: org.apache.kafka.connect.errors.DataException: Failed to serialize Avro",
+        "Caused by: RestClientException: Schema being registered is incompatible with an "
+        "earlier schema; error code: 409",
+    ]
+    assert "\tat " not in resumo
+
+
+def test_resumo_corta_causa_longa_sem_esconder_as_seguintes():
+    schema = '{"type":"record","fields":[' + '{"name":"x","type":"long"},' * 200 + ']}'
+    trace = (
+        "ConnectException: falhou\n"
+        f"Caused by: SerializationException: Error registering Avro schema{schema}\n"
+        "Caused by: RestClientException: Schema being registered is incompatible\n"
+    )
+    resumo = resumir_trace(trace).splitlines()
+    assert len(resumo[1]) <= 302
+    assert resumo[-1] == "Caused by: RestClientException: Schema being registered is incompatible"

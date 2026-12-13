@@ -48,6 +48,13 @@ def test_metricas_e_aviso(logs):
     assert _eventos(logs) == ["slot_medido", "slot_perto_do_limite"]
 
 
+def test_slot_medido_traz_a_posicao_confirmada(logs):
+    Monitor("dsn").registrar(EstadoSlot(existe=True, ativo=True, retido_bytes=1,
+                                        confirmed_flush_lsn="0/ABC"))
+    evento = json.loads(logs.getvalue().splitlines()[0])
+    assert evento["confirmed_flush_lsn"] == "0/ABC"
+
+
 def test_erro_acima_de_1_gib(logs):
     Monitor("dsn").registrar(EstadoSlot(existe=True, ativo=True, retido_bytes=2 * 1024 * MIB))
     assert _eventos(logs)[-1] == "slot_acima_do_limite"

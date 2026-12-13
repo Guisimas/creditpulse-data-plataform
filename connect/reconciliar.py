@@ -392,6 +392,9 @@ def main(argv: list[str] | None = None) -> int:
         args.saida.write_text(texto + "\n", encoding="utf-8")
     log.info(
         "reconciliacao_concluida",
+        # Chave de rastreio da captura (Constitution VI): até a fase 3 não há `evento_id`; o
+        # estado reconciliado vale até esta posição no log do banco.
+        lsn_estavel=relatorio.get("lsn_estavel"),
         modo=relatorio["modo"],
         ok=relatorio["ok"],
         tabelas_com_diferenca=[t["tabela"] for t in relatorio["tabelas"] if not t["ok"]],

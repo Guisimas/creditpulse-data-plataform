@@ -135,6 +135,24 @@ def test_simulador_parado_passa(monkeypatch):
     reconciliar.conferir_simulador_parado("dsn", 30, dormir=lambda s: None)
 
 
+def test_log_da_reconciliacao_traz_o_lsn_estavel(monkeypatch, capsys):
+    """Constitution VI: o log carrega a chave de rastreio da captura (posição no WAL)."""
+    import io
+    import json
+
+    from connect import log_json, reconciliar
+
+    saida = io.StringIO()
+    monkeypatch.setattr(reconciliar, "log", log_json.Log("connect", saida))
+    monkeypatch.setattr("db.conexao.dsn_debezium", lambda: "dsn")
+    relatorio = {"modo": "estado", "lsn_estavel": "0/1A2B3C4D", "ok": True, "tabelas": []}
+    monkeypatch.setattr(reconciliar, "reconciliar_estado", lambda *a, **k: relatorio)
+    assert reconciliar.main([]) == 0
+    evento = json.loads(saida.getvalue().splitlines()[-1])
+    assert evento["evento"] == "reconciliacao_concluida"
+    assert evento["lsn_estavel"] == "0/1A2B3C4D"
+
+
 def test_main_devolve_2_com_simulador_ligado(monkeypatch):
     from connect import reconciliar
 

@@ -147,6 +147,24 @@ registrado no Complexity Tracking do plano.
 - A sonda grava a própria marca (UUIDv5 da rodada + número da amostra) em vez de usar
   `RETURNING`, que exigiria `SELECT` do papel `simulador`.
 
+### 12. Mudança incompatível vinda do banco
+
+Mudar o tipo de uma coluna capturada gera um schema que o registro recusa (`BACKWARD`), e o
+conector falha com o motivo visível no estado (teste
+`test_mudanca_de_tipo_no_banco_derruba_o_conector_de_forma_visivel`). Remover uma coluna, ao
+contrário, gera uma versão aceita pelo `BACKWARD` em tempo de execução: a política do projeto
+que trata a remoção como incompatível só é aplicada pelo CI, no PR que traz a migração junto com
+os contratos exportados. A spec previa a recusa pelo registro nos dois casos; a diferença fica
+registrada aqui e no `contracts/README.md`.
+
+### 13. Rastreio nos logs pela posição no log do banco
+
+O princípio VI pede logs com `evento_id` ou `alerta_id`. Esses identificadores nascem com os
+eventos de domínio da fase 3. Na captura, a chave de rastreio de ponta a ponta é a posição no log
+do banco: cada evento traz `source.lsn` e `source.txId`, e os logs dos comandos carregam a mesma
+posição (`lsn_estavel` em `reconciliacao_concluida`, `confirmed_flush_lsn` em `slot_medido` e
+`retrato_concluido`). A sonda de latência usa `execucao_id`.
+
 ## Consequências
 
 - **Fase 3**: lê os tópicos `cdc.core.*` sabendo que cada sessão recomeça com um retrato

@@ -69,7 +69,13 @@ O registro de schemas não persiste entre sessões da stack (`make down` apaga t
 - **Mudança incompatível** (remover ou renomear campo obrigatório, mudar tipo): cria um tópico
   `.v2`, com escrita nos dois tópicos durante a migração dos consumidores e um ADR registrando a
   decisão. O contrato antigo só sai depois que nenhum consumidor o usa.
-- **Mudança incompatível vinda do banco** (por exemplo, `DROP COLUMN` numa tabela capturada): o
-  registro de schemas recusa a nova versão, e o conector falha de forma visível
-  (`make cdc-status`). A correção segue a mesma política: tópico `.v2`, ADR, e só depois a
-  migração no banco.
+- **Mudança incompatível vinda do banco**:
+  - **mudança de tipo** de uma coluna capturada: o registro de schemas recusa a nova versão e o
+    conector falha de forma visível (`make cdc-status`, motivo higienizado);
+  - **remoção de coluna** (`DROP COLUMN`): no `BACKWARD`, a versão sem o campo é **aceita** pelo
+    registro em tempo de execução, e a captura segue. Só a política do CI barra essa mudança, no
+    PR que atualiza o contrato exportado. Por isso toda migração que mexe numa tabela capturada
+    vai no mesmo PR que os `.avsc` exportados (fluxo acima).
+
+  Nos dois casos, a correção segue a mesma política: tópico `.v2`, escrita dupla e ADR, e só
+  depois a migração no banco.
