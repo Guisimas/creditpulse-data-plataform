@@ -1,0 +1,22 @@
+E501 Line too long (101 > 100)
+   --> flink/tests/conftest.py:215:101
+    |
+214 | def _diagnostico_dos_vertices(api) -> None:
+215 |     """Por job ativo: métricas de cada vértice, checkpoints e as threads de tarefa do taskmanager."""
+    |                                                                                                     ^
+216 |     for j in api.jobs():
+217 |         if j.get("state") != "RUNNING":
+    |
+
+E501 Line too long (105 > 100)
+   --> flink/tests/conftest.py:228:101
+    |
+226 |         cps = api._pedir("GET", f"/jobs/{j['jid']}/checkpoints") or {}
+227 |         print(f"DIAGNOSTICO checkpoints job={j.get('name')} {cps.get('counts')} "
+228 |               f"ultimo={((cps.get('latest') or {}).get('completed') or {}).get('latest_ack_timestamp')}")
+    |                                                                                                     ^^^^^
+229 |     for tm in (api._pedir("GET", "/taskmanagers") or {}).get("taskmanagers", []):
+230 |         dump = api._pedir("GET", f"/taskmanagers/{tm['id']}/thread-dump") or {}
+    |
+
+Found 2 errors.

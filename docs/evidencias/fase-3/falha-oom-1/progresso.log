@@ -1,0 +1,32 @@
+2026-12-15T16:58:32Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-15T16:58:32Z inicio up
+2026-12-15T17:00:12Z fim up rc=0
+2026-12-15T17:00:28Z inicio cdc-up
+2026-12-15T17:00:58Z fim cdc-up rc=0
+2026-12-15T17:00:58Z inicio streaming-up
+2026-12-15T17:04:14Z fim streaming-up rc=0
+2026-12-15T17:04:14Z inicio streaming-status
+2026-12-15T17:04:14Z fim streaming-status rc=0
+2026-12-15T17:04:14Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T17:19:48Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=2
+2026-12-15T17:19:48Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+2026-12-15T17:19:48Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T17:30:51Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=2
+2026-12-15T17:30:51Z reconciliar_tentativa_falhou t=2 saida=docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+2026-12-15T17:30:51Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T17:31:25Z retomada com SP do Flink para o ADLS
+2026-12-15T17:31:25Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-15T17:31:25Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T17:32:43Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=0
+2026-12-15T17:32:43Z == passo 3/4: ao vivo por 2 h, com injeção de falhas aos 60 min
+2026-12-15T17:32:43Z inicio live
+2026-12-15T17:32:43Z inicio memoria
+2026-12-15T17:32:43Z inicio latencia
+2026-12-15T18:32:43Z inicio injetar
+2026-12-15T18:32:44Z fim injetar rc=0
+2026-12-15T18:32:44Z inicio conferir-dlq
+2026-12-15T18:38:00Z fim conferir-dlq rc=0
+2026-12-15T18:38:00Z inicio reprocessar-lista
+2026-12-15T18:38:01Z fim reprocessar-lista rc=0
+2026-12-15T18:38:01Z inicio reprocessar
+2026-12-15T18:38:01Z fim reprocessar rc=0

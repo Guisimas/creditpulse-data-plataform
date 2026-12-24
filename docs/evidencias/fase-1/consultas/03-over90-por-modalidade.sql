@@ -1,4 +1,4 @@
--- SC-007: contratos com parcela vencida há mais de 90 dias em 2025-12-31, por modalidade.
+-- Contratos com parcela vencida há mais de 90 dias em 2025-12-31, por modalidade.
 -- Esperado: cartao > pessoal > consignado.
 SELECT p.modalidade,
        round(avg((EXISTS (SELECT 1 FROM core.parcela pa

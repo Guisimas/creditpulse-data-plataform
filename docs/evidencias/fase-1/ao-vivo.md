@@ -1,12 +1,12 @@
-# US4 — Ao vivo no relógio acelerado, no Azure
+# Ao vivo no relógio acelerado, no Azure
 
 - **Data**: 2026-12-11
 - **Banco**: `oltp` em `psql-creditpulse-kfhab1`, depois da carga histórica (365 dias)
 - **Configuração**: ritmo de originação 20 linhas/s, 60 s por dia simulado
-- **Roteiro**: quickstart, passo 5
+- **Roteiro**: passo 5
 - **Consulta**: [consultas/06-ao-vivo.sql](consultas/06-ao-vivo.sql)
 
-## 10 minutos ao vivo (SC-008, US4 cenários 1, 2, 3 e 5)
+## 10 minutos ao vivo (cenários 1, 2, 3 e 5)
 
 `make live MAX_MINUTOS=10`: saída 0, `ao_vivo_encerrado` com `motivo: max_minutos` e
 `dias_fechados: 10`.
@@ -35,7 +35,7 @@ pagas), 0 `idempotency_key` repetidas e 0 parcelas com mais de um pagamento.
 relógio monotônico do contêiner não conta o tempo suspenso, então o ritmo e a duração de cada dia
 seguem válidos; o processo levou mais tempo de relógio de parede, mas fechou exatamente 10 dias.
 
-## Queda de conexão (FR-026, caso de borda "Conexão perdida")
+## Queda de conexão (caso de borda "Conexão perdida")
 
 Ocorrida de verdade na suspensão acima: na operação 44 do dia 2026-01-01, a conexão TLS com o
 Azure caiu (`conexao_perdida`, "SSL error: unexpected eof while reading"). O simulador reconectou
@@ -43,7 +43,7 @@ na 1ª tentativa, depois de 1 s (`conexao_retomada`, mesma `data_referencia` e `
 seguiu sem perda nem duplicidade (0 pagamentos duplicados na consulta acima). O mesmo caso é
 coberto por queda forçada (`pg_terminate_backend`) em `simulator/tests/test_retomada_ao_vivo.py`.
 
-## Religamento no meio do dia (US4 cenário 4)
+## Religamento no meio do dia (cenário 4)
 
 | Passo | Resultado |
 |---|---|

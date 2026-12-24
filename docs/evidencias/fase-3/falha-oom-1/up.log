@@ -1,0 +1,693 @@
+docker compose up -d --build
+ Image docker.redpanda.com/redpandadata/redpanda:v25.1.9 Pulling 
+ Image prom/prometheus:v3.5.0 Pulling 
+ 9fa9226be034 Pulling fs layer 0B
+ a4e782810d03 Pulling fs layer 0B
+ 2dfc70ad9941 Pulling fs layer 0B
+ 208063e2dcbb Pulling fs layer 0B
+ fd1d3a5a5f79 Pulling fs layer 0B
+ 76619c1908eb Pulling fs layer 0B
+ 5e4c02bc6754 Pulling fs layer 0B
+ 1617e25568b2 Pulling fs layer 0B
+ 097a69c6efe6 Pulling fs layer 0B
+ 2ee6cb77bebd Pulling fs layer 0B
+ 9fa9226be034 Download complete 0B
+ 2dfc70ad9941 Download complete 0B
+ 9fa9226be034 Pull complete 0B
+ 208063e2dcbb Download complete 0B
+ 2ee6cb77bebd Downloading 15.73MB
+ a4e782810d03 Download complete 0B
+ fd1d3a5a5f79 Download complete 0B
+ 5e4c02bc6754 Download complete 0B
+ 2ee6cb77bebd Downloading 31.46MB
+ 1617e25568b2 Downloading 480.9kB
+ 097a69c6efe6 Downloading 2.097MB
+ 2ee6cb77bebd Downloading 47.19MB
+ 1617e25568b2 Download complete 0B
+ 097a69c6efe6 Downloading 14.68MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 26.21MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 097a69c6efe6 Downloading 26.21MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 76619c1908eb Downloading 4.023kB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 26.21MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 39.85MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 56.62MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 76619c1908eb Downloading 4.023kB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 1617e25568b2 Extracting 1B
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 76619c1908eb Downloading 4.023kB
+ 1617e25568b2 Extracting 2B
+ 76619c1908eb Download complete 0B
+ 097a69c6efe6 Download complete 0B
+ 2ee6cb77bebd Download complete 0B
+ 1617e25568b2 Pull complete 0B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ fbbe471747d9 Pulling fs layer 0B
+ 9425f4a8229a Pulling fs layer 0B
+ 0bdf2c4d1714 Pulling fs layer 0B
+ 7faca40c6bed Pulling fs layer 0B
+ 0a5af8d9d819 Pulling fs layer 0B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Pull complete 0B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 9425f4a8229a Download complete 0B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ fbbe471747d9 Downloading 3.146MB
+ 2ee6cb77bebd Extracting 1B
+ fbbe471747d9 Downloading 10.49MB
+ 2ee6cb77bebd Extracting 1B
+ fbbe471747d9 Downloading 17.83MB
+ 0bdf2c4d1714 Downloading 4.194MB
+ 2ee6cb77bebd Extracting 1B
+ 0bdf2c4d1714 Downloading 14.68MB
+ 7faca40c6bed Downloading 1.049MB
+ fbbe471747d9 Downloading 28.31MB
+ 2ee6cb77bebd Extracting 1B
+ fbbe471747d9 Downloading 37.75MB
+ 0bdf2c4d1714 Downloading 23.07MB
+ 2ee6cb77bebd Extracting 1B
+ 0bdf2c4d1714 Downloading 29.15MB
+ 7faca40c6bed Download complete 0B
+ fbbe471747d9 Downloading 49.28MB
+ 2ee6cb77bebd Extracting 1B
+ fbbe471747d9 Downloading 57.67MB
+ 0bdf2c4d1714 Downloading 29.15MB
+ 2ee6cb77bebd Extracting 1B
+ fbbe471747d9 Downloading 69.21MB
+ 0bdf2c4d1714 Downloading 29.15MB
+ 0a5af8d9d819 Downloading 1.049MB
+ 2ee6cb77bebd Extracting 2B
+ fbbe471747d9 Downloading 81.79MB
+ 0bdf2c4d1714 Download complete 0B
+ 0a5af8d9d819 Downloading 8.389MB
+ 0bdf2c4d1714 Extracting 1B
+ 2ee6cb77bebd Pull complete 0B
+ 0a5af8d9d819 Downloading 15.73MB
+ fbbe471747d9 Downloading 91.23MB
+ 0bdf2c4d1714 Extracting 1B
+ a4e782810d03 Pull complete 0B
+ 76619c1908eb Pull complete 0B
+ 0a5af8d9d819 Downloading 26.21MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 1B
+ 2dfc70ad9941 Pull complete 0B
+ fbbe471747d9 Downloading 94.8MB
+ 0a5af8d9d819 Downloading 38.8MB
+ 0bdf2c4d1714 Extracting 1B
+ fbbe471747d9 Downloading 94.8MB
+ 0a5af8d9d819 Downloading 52.43MB
+ 0bdf2c4d1714 Extracting 1B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 1B
+ fbbe471747d9 Downloading 94.8MB
+ 0a5af8d9d819 Downloading 60.32MB
+ 0bdf2c4d1714 Extracting 1B
+ fbbe471747d9 Downloading 94.8MB
+ 0a5af8d9d819 Downloading 60.32MB
+ 0bdf2c4d1714 Extracting 1B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 1B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 1B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 2B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 2B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 2B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 2B
+ 0a5af8d9d819 Downloading 60.32MB
+ fbbe471747d9 Downloading 94.8MB
+ 0bdf2c4d1714 Extracting 2B
+ fbbe471747d9 Download complete 0B
+ 0a5af8d9d819 Download complete 0B
+ 0bdf2c4d1714 Pull complete 0B
+ fd1d3a5a5f79 Extracting 1B
+ 7faca40c6bed Extracting 1B
+ fd1d3a5a5f79 Pull complete 0B
+ 7faca40c6bed Extracting 1B
+ 5e4c02bc6754 Pull complete 0B
+ 208063e2dcbb Pull complete 0B
+ Image prom/prometheus:v3.5.0 Pulled 
+ 7faca40c6bed Pull complete 0B
+ 9425f4a8229a Pull complete 0B
+ 0a5af8d9d819 Extracting 1B
+ 0a5af8d9d819 Extracting 1B
+ 0a5af8d9d819 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ 0a5af8d9d819 Pull complete 0B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 1B
+ fbbe471747d9 Extracting 2B
+ fbbe471747d9 Extracting 2B
+ fbbe471747d9 Extracting 2B
+ fbbe471747d9 Extracting 2B
+ fbbe471747d9 Pull complete 0B
+ Image docker.redpanda.com/redpandadata/redpanda:v25.1.9 Pulled 
+ Image creditpulse/connect:3.1.3 Building 
+ Image creditpulse/ops:0.3.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 985B done
+#1 DONE 0.0s
+
+#2 [connect internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.21kB done
+#2 DONE 0.1s
+
+#3 [monitor-slot internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.20kB done
+#3 DONE 0.1s
+
+#4 [monitor-slot internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 1.4s
+
+#5 [monitor-slot internal] load metadata for ghcr.io/astral-sh/uv:0.8
+#5 DONE 1.4s
+
+#6 [monitor-slot internal] load .dockerignore
+#6 transferring context: 427B done
+#6 DONE 0.1s
+
+#7 [monitor-slot internal] load build context
+#7 DONE 0.0s
+
+#8 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 ...
+
+#9 [monitor-slot] FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#9 resolve ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6 0.1s done
+#9 DONE 0.4s
+
+#7 [monitor-slot internal] load build context
+#7 transferring context: 205.90kB done
+#7 DONE 0.4s
+
+#8 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 DONE 0.6s
+
+#9 [monitor-slot] FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#9 sha256:97d6507e23d1f71d6eb0f9ca518c4abd014f3e0e5ca66d3ac62f6b1403fa946a 95B / 95B 0.3s done
+#9 sha256:1c42db65d01cc760dc164f7b0d0779e565d93842e9205d6820dec445bcf21f76 0B / 21.67MB 0.2s
+#9 sha256:1c42db65d01cc760dc164f7b0d0779e565d93842e9205d6820dec445bcf21f76 6.29MB / 21.67MB 0.5s
+#9 ...
+
+#10 [connect internal] load metadata for quay.io/debezium/connect:3.1.3.Final
+#10 DONE 2.8s
+
+#9 [monitor-slot] FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#9 sha256:1c42db65d01cc760dc164f7b0d0779e565d93842e9205d6820dec445bcf21f76 9.44MB / 21.67MB 0.6s
+#9 sha256:1c42db65d01cc760dc164f7b0d0779e565d93842e9205d6820dec445bcf21f76 18.87MB / 21.67MB 0.9s
+#9 sha256:1c42db65d01cc760dc164f7b0d0779e565d93842e9205d6820dec445bcf21f76 21.67MB / 21.67MB 1.1s
+#9 sha256:1c42db65d01cc760dc164f7b0d0779e565d93842e9205d6820dec445bcf21f76 21.67MB / 21.67MB 1.3s done
+#9 DONE 1.8s
+
+#11 [connect internal] load .dockerignore
+#11 transferring context: 2B done
+#11 DONE 0.6s
+
+#8 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.1s done
+#8 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 0.4s done
+#8 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.4s done
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 1.0s done
+#8 DONE 1.8s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 resolve quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 ...
+
+#13 [connect internal] load build context
+#13 transferring context: 1.00kB done
+#13 DONE 0.2s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 resolve quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8 0.2s done
+#12 ...
+
+#9 [monitor-slot] FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#9 extracting sha256:1c42db65d01cc760dc164f7b0d0779e565d93842e9205d6820dec445bcf21f76 0.6s done
+#9 DONE 2.4s
+
+#9 [monitor-slot] FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#9 extracting sha256:97d6507e23d1f71d6eb0f9ca518c4abd014f3e0e5ca66d3ac62f6b1403fa946a 0.1s done
+#9 DONE 2.5s
+
+#8 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#8 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 1.1s done
+#8 DONE 2.9s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 ...
+
+#8 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.1s done
+#8 DONE 3.0s
+
+#8 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712
+#8 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.5s done
+#8 DONE 3.5s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 ...
+
+#8 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0.1s done
+#8 DONE 3.6s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 0B / 211.14MB 0.2s
+#12 sha256:aea91e991c8a8191e13274ccc96350594632868d926125b5fd818207f2a481fb 0B / 455.57kB 0.2s
+#12 sha256:c8fd87810698d98dbe77ab9f2db48e35863f005f6f8ade76e993b84d23106424 0B / 439.50kB 1.1s
+#12 sha256:aea91e991c8a8191e13274ccc96350594632868d926125b5fd818207f2a481fb 455.57kB / 455.57kB 1.8s
+#12 sha256:c8fd87810698d98dbe77ab9f2db48e35863f005f6f8ade76e993b84d23106424 439.50kB / 439.50kB 1.4s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 12.58MB / 211.14MB 3.0s
+#12 sha256:64c61f7c25f21c232a0c4c1c54301c64cbde7ae04851c05dc3777918cc5158f3 0B / 6.44MB 0.2s
+#12 sha256:c8fd87810698d98dbe77ab9f2db48e35863f005f6f8ade76e993b84d23106424 439.50kB / 439.50kB 2.5s done
+#12 sha256:64c61f7c25f21c232a0c4c1c54301c64cbde7ae04851c05dc3777918cc5158f3 6.44MB / 6.44MB 1.1s
+#12 sha256:aea91e991c8a8191e13274ccc96350594632868d926125b5fd818207f2a481fb 455.57kB / 455.57kB 6.9s done
+#12 sha256:9bc164a0395fd6d9d4ec505ff4e4c5ac7b93e71ecebc17c0800a23a5290df9b5 0B / 149B 0.2s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 19.92MB / 211.14MB 8.1s
+#12 sha256:9bc164a0395fd6d9d4ec505ff4e4c5ac7b93e71ecebc17c0800a23a5290df9b5 149B / 149B 0.8s
+#12 sha256:64c61f7c25f21c232a0c4c1c54301c64cbde7ae04851c05dc3777918cc5158f3 6.44MB / 6.44MB 4.9s done
+#12 ...
+
+#14 [monitor-slot stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv
+#14 DONE 9.1s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:9bc164a0395fd6d9d4ec505ff4e4c5ac7b93e71ecebc17c0800a23a5290df9b5 149B / 149B 1.5s done
+#12 sha256:68f71760dc14621434fd34e7dab751f90fdd4d74812260530374e0044a8ac76b 0B / 1.55kB 0.2s
+#12 ...
+
+#15 [monitor-slot stage-0  3/10] COPY docker/ca-extra/ /tmp/ca-extra/
+#15 DONE 0.5s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:bf44c14f1d990a65a4e166ef485dd03a4d8ce4a4d4ff6051b864679d0b8216b7 0B / 492B 0.3s
+#12 sha256:a40fe1717e3034663629de21b4df037b1a41e9212db9ccd984a1835b34eda6d6 0B / 3.94kB 0.3s
+#12 sha256:68f71760dc14621434fd34e7dab751f90fdd4d74812260530374e0044a8ac76b 1.55kB / 1.55kB 0.6s done
+#12 sha256:bf44c14f1d990a65a4e166ef485dd03a4d8ce4a4d4ff6051b864679d0b8216b7 492B / 492B 0.7s done
+#12 sha256:e4db3e44d66f2c6ba94c1e7872b7ddc07dd530c7fb28315cc4c765816502e250 0B / 5.45MB 0.2s
+#12 sha256:d825bdfdafa2f9bd357f6389f397d316bc83f5ddf71bfa9846cde1947fe94413 0B / 3.77kB 0.2s
+#12 ...
+
+#16 [monitor-slot stage-0  4/10] RUN if ls /tmp/ca-extra/*.crt > /dev/null 2>&1; then         cat /tmp/ca-extra/*.crt >> /etc/ssl/certs/ca-certificates.crt;     fi; rm -rf /tmp/ca-extra
+#16 DONE 0.6s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:a40fe1717e3034663629de21b4df037b1a41e9212db9ccd984a1835b34eda6d6 3.94kB / 3.94kB 1.0s done
+#12 sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 32B / 32B 0.2s
+#12 sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 32B / 32B 0.2s done
+#12 ...
+
+#17 [monitor-slot stage-0  5/10] WORKDIR /app
+#17 DONE 0.5s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:d825bdfdafa2f9bd357f6389f397d316bc83f5ddf71bfa9846cde1947fe94413 3.77kB / 3.77kB 0.8s done
+#12 sha256:15f61bbf3c8417fe7aa1f699a35e465b298c776165a86ef0a431131fe2057dda 0B / 125B 0.2s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 31.46MB / 211.14MB 10.8s
+#12 sha256:52324420ac2caf87973db1c8045366526170be2e7e172f227ecee475c5bcf5e0 0B / 3.97kB 0.2s
+#12 ...
+
+#18 [monitor-slot stage-0  6/10] COPY pyproject.toml uv.lock .python-version ./
+#18 DONE 0.4s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:e4db3e44d66f2c6ba94c1e7872b7ddc07dd530c7fb28315cc4c765816502e250 1.05MB / 5.45MB 1.5s
+#12 sha256:15f61bbf3c8417fe7aa1f699a35e465b298c776165a86ef0a431131fe2057dda 125B / 125B 0.6s done
+#12 sha256:52324420ac2caf87973db1c8045366526170be2e7e172f227ecee475c5bcf5e0 3.97kB / 3.97kB 0.6s done
+#12 sha256:e4db3e44d66f2c6ba94c1e7872b7ddc07dd530c7fb28315cc4c765816502e250 4.19MB / 5.45MB 1.7s
+#12 sha256:22779ac98859a24ecb4b59695c22869dc1251f26809be94ed550ddb266590379 0B / 136B 0.2s
+#12 sha256:e4db3e44d66f2c6ba94c1e7872b7ddc07dd530c7fb28315cc4c765816502e250 5.45MB / 5.45MB 1.7s done
+#12 sha256:18aa2b1d17f0d4bdba67403df6ad3dca07f238f2ee3f6f8a71090e4d857b94b9 0B / 9.03kB 0.2s
+#12 sha256:1ea0e9c8466b4ba99c424e6a7768554510f2e9a42dbc4005b32199446d0ec186 0B / 875B 0.2s
+#12 sha256:22779ac98859a24ecb4b59695c22869dc1251f26809be94ed550ddb266590379 136B / 136B 0.6s done
+#12 sha256:18aa2b1d17f0d4bdba67403df6ad3dca07f238f2ee3f6f8a71090e4d857b94b9 9.03kB / 9.03kB 0.8s done
+#12 sha256:1ea0e9c8466b4ba99c424e6a7768554510f2e9a42dbc4005b32199446d0ec186 875B / 875B 0.7s done
+#12 sha256:af127ad695cbe412df25351f5ad56a0893e15c0b5674bb5901496ed44957e5dd 0B / 876B 0.2s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 44.04MB / 211.14MB 12.3s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 0B / 122.05MB 0.2s
+#12 sha256:07d8d83cd44d8d6dd823d3b48bad7b28d08fba4bd2309ae6d1f0f3cabd22d906 0B / 131B 0.2s
+#12 sha256:af127ad695cbe412df25351f5ad56a0893e15c0b5674bb5901496ed44957e5dd 876B / 876B 0.7s done
+#12 sha256:07d8d83cd44d8d6dd823d3b48bad7b28d08fba4bd2309ae6d1f0f3cabd22d906 131B / 131B 0.6s done
+#12 sha256:53c67799538188bf844295550f12083f940e40bc5ae250461e8c996b91b27464 0B / 135B 0.2s
+#12 sha256:2fa92099c341ecdd6101c793177e5ee473e3ec14ea4831da171de72e48dfdf13 0B / 1.83kB 0.2s
+#12 sha256:53c67799538188bf844295550f12083f940e40bc5ae250461e8c996b91b27464 135B / 135B 0.7s done
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 56.62MB / 211.14MB 13.5s
+#12 sha256:2fa92099c341ecdd6101c793177e5ee473e3ec14ea4831da171de72e48dfdf13 1.83kB / 1.83kB 0.6s done
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 0B / 302.00MB 0.2s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 0B / 51.64MB 0.2s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 6.29MB / 122.05MB 2.4s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 4.19MB / 51.64MB 2.0s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 68.16MB / 211.14MB 15.6s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 15.73MB / 302.00MB 3.6s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 79.69MB / 211.14MB 17.1s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 7.34MB / 51.64MB 5.6s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 14.68MB / 122.05MB 7.1s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 10.49MB / 51.64MB 6.2s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 14.68MB / 51.64MB 6.5s
+#12 ...
+
+#19 [monitor-slot stage-0  7/10] RUN uv sync --locked --no-dev --no-install-project
+#19 0.527 Using CPython 3.12.16 interpreter at: /usr/local/bin/python3.12
+#19 0.527 Creating virtual environment at: /opt/venv
+#19 0.534 Resolved 53 packages in 3ms
+#19 0.580 Downloading pyarrow (52.5MiB)
+#19 0.580 Downloading confluent-kafka (4.7MiB)
+#19 0.580 Downloading cryptography (4.7MiB)
+#19 0.582 Downloading psycopg-binary (3.7MiB)
+#19 0.583 Downloading fastavro (3.6MiB)
+#19 1.001  Downloading psycopg-binary
+#19 1.017  Downloading fastavro
+#19 1.737  Downloading cryptography
+#19 1.739  Downloading confluent-kafka
+#19 1.993  Downloading pyarrow
+#19 1.993 Prepared 38 packages in 1.45s
+#19 2.201 Installed 38 packages in 208ms
+#19 3.914 Bytecode compiled 1505 files in 1.71s
+#19 3.914  + anyio==4.16.0
+#19 3.914  + attrs==26.1.0
+#19 3.914  + authlib==1.9.11
+#19 3.914  + avro==1.12.2
+#19 3.914  + azure-core==1.41.0
+#19 3.914  + azure-identity==1.27.1
+#19 3.914  + azure-keyvault-secrets==4.12.0
+#19 3.914  + azure-storage-blob==12.31.1
+#19 3.914  + azure-storage-file-datalake==12.26.1
+#19 3.914  + cachetools==8.0.5
+#19 3.914  + certifi==2026.11.20
+#19 3.914  + cffi==2.1.1
+#19 3.914  + charset-normalizer==3.5.3
+#19 3.914  + confluent-kafka==2.16.2
+#19 3.914  + cryptography==51.0.1
+#19 3.914  + fastavro==1.14.0
+#19 3.915  + h11==0.16.0
+#19 3.915  + httpcore2==2.18.1
+#19 3.915  + httpx2==2.18.1
+#19 3.915  + idna==3.21
+#19 3.915  + isodate==0.7.2
+#19 3.915  + joserfc==1.8.0
+#19 3.915  + jsonschema==4.26.0
+#19 3.915  + jsonschema-specifications==2025.9.1
+#19 3.915  + msal==1.40.0
+#19 3.915  + msal-extensions==1.3.1
+#19 3.915  + prometheus-client==0.26.0
+#19 3.915  + psycopg==3.3.10
+#19 3.915  + psycopg-binary==3.3.10
+#19 3.915  + pyarrow==26.0.1
+#19 3.915  + pycparser==3.12
+#19 3.915  + pyjwt==2.15.1
+#19 3.915  + referencing==0.37.0
+#19 3.915  + requests==2.34.2
+#19 3.915  + rpds-py==2026.9.1
+#19 3.915  + truststore==0.10.5
+#19 3.915  + typing-extensions==4.16.0
+#19 3.915  + urllib3==2.8.0
+#19 DONE 9.5s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 ...
+
+#20 [monitor-slot stage-0  8/10] COPY db ./db
+#20 DONE 0.7s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 20.97MB / 51.64MB 7.8s
+#12 ...
+
+#21 [monitor-slot stage-0  9/10] COPY connect ./connect
+#21 DONE 0.3s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 92.27MB / 211.14MB 21.6s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 20.97MB / 122.05MB 9.6s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 25.17MB / 302.00MB 8.7s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 26.21MB / 51.64MB 8.7s
+#12 ...
+
+#22 [monitor-slot stage-0 10/10] RUN useradd --create-home --uid 10001 operador
+#22 DONE 0.8s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 27.26MB / 122.05MB 10.2s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 31.46MB / 51.64MB 9.0s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 35.65MB / 51.64MB 9.5s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 104.86MB / 211.14MB 23.0s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 39.85MB / 51.64MB 9.9s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 44.04MB / 51.64MB 10.2s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 35.65MB / 122.05MB 11.7s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 117.44MB / 211.14MB 24.0s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 48.23MB / 51.64MB 10.7s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 51.64MB / 51.64MB 11.1s
+#12 sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 51.64MB / 51.64MB 11.2s done
+#12 extracting sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 41.94MB / 302.00MB 11.6s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 130.02MB / 211.14MB 25.1s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 41.94MB / 122.05MB 13.4s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 146.80MB / 211.14MB 25.7s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 159.38MB / 211.14MB 26.1s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 60.82MB / 302.00MB 12.6s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 48.23MB / 122.05MB 14.7s
+#12 extracting sha256:74fc3880eb35f9a9e913f76e780cdabe74a74f06f15c9c80b37b920c70289670 2.0s done
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 171.97MB / 211.14MB 27.0s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 184.55MB / 211.14MB 27.3s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 54.53MB / 122.05MB 15.3s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 79.69MB / 302.00MB 14.0s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 196.08MB / 211.14MB 27.8s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 209.72MB / 211.14MB 28.1s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 60.82MB / 122.05MB 15.9s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 99.61MB / 302.00MB 14.6s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 118.49MB / 302.00MB 15.0s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 67.11MB / 122.05MB 16.7s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 135.27MB / 302.00MB 15.6s
+#12 sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 211.14MB / 211.14MB 29.1s done
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 74.45MB / 122.05MB 17.3s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 150.99MB / 302.00MB 16.1s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 167.77MB / 302.00MB 16.5s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 81.79MB / 122.05MB 18.0s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 186.65MB / 302.00MB 17.0s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 88.08MB / 122.05MB 18.5s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 208.67MB / 302.00MB 17.6s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 94.37MB / 122.05MB 19.1s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 224.40MB / 302.00MB 18.3s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 100.66MB / 122.05MB 19.7s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 106.95MB / 122.05MB 20.3s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 241.17MB / 302.00MB 19.1s
+#12 ...
+
+#23 [monitor-slot] exporting to image
+#23 exporting layers
+#23 ...
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 113.25MB / 122.05MB 20.9s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 257.95MB / 302.00MB 19.7s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 119.54MB / 122.05MB 21.3s
+#12 sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 122.05MB / 122.05MB 22.2s done
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 278.92MB / 302.00MB 21.0s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 297.80MB / 302.00MB 21.6s
+#12 sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 302.00MB / 302.00MB 23.5s done
+#12 extracting sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c
+#12 extracting sha256:cb5188cc967aeca525869ac9d7c7783aa44592f0ee114bf59edcc332d40c6e8c 7.4s done
+#12 DONE 46.2s
+
+#23 [monitor-slot] exporting to image
+#23 ...
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:2fa92099c341ecdd6101c793177e5ee473e3ec14ea4831da171de72e48dfdf13 0.0s done
+#12 extracting sha256:53c67799538188bf844295550f12083f940e40bc5ae250461e8c996b91b27464 0.1s done
+#12 DONE 46.4s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:07d8d83cd44d8d6dd823d3b48bad7b28d08fba4bd2309ae6d1f0f3cabd22d906 0.0s done
+#12 extracting sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3
+#12 extracting sha256:c5b396b0ea1b6fa644eac73b71ce24fe508f424a2d96eb872d9d8173ebeec4a3 0.9s done
+#12 DONE 47.3s
+
+#23 [monitor-slot] exporting to image
+#23 ...
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:af127ad695cbe412df25351f5ad56a0893e15c0b5674bb5901496ed44957e5dd 0.0s done
+#12 extracting sha256:1ea0e9c8466b4ba99c424e6a7768554510f2e9a42dbc4005b32199446d0ec186 0.1s done
+#12 extracting sha256:18aa2b1d17f0d4bdba67403df6ad3dca07f238f2ee3f6f8a71090e4d857b94b9 0.0s done
+#12 DONE 47.5s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:22779ac98859a24ecb4b59695c22869dc1251f26809be94ed550ddb266590379 0.1s done
+#12 extracting sha256:52324420ac2caf87973db1c8045366526170be2e7e172f227ecee475c5bcf5e0 0.1s done
+#12 DONE 47.6s
+
+#23 [monitor-slot] exporting to image
+#23 ...
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:15f61bbf3c8417fe7aa1f699a35e465b298c776165a86ef0a431131fe2057dda 0.0s done
+#12 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 0.0s done
+#12 extracting sha256:d825bdfdafa2f9bd357f6389f397d316bc83f5ddf71bfa9846cde1947fe94413 0.1s done
+#12 DONE 47.7s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:e4db3e44d66f2c6ba94c1e7872b7ddc07dd530c7fb28315cc4c765816502e250
+#12 extracting sha256:e4db3e44d66f2c6ba94c1e7872b7ddc07dd530c7fb28315cc4c765816502e250 0.2s done
+#12 DONE 47.9s
+
+#23 [monitor-slot] exporting to image
+#23 ...
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:a40fe1717e3034663629de21b4df037b1a41e9212db9ccd984a1835b34eda6d6 0.0s done
+#12 extracting sha256:bf44c14f1d990a65a4e166ef485dd03a4d8ce4a4d4ff6051b864679d0b8216b7 0.1s done
+#12 DONE 48.0s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:68f71760dc14621434fd34e7dab751f90fdd4d74812260530374e0044a8ac76b 0.0s done
+#12 extracting sha256:9bc164a0395fd6d9d4ec505ff4e4c5ac7b93e71ecebc17c0800a23a5290df9b5 0.1s done
+#12 DONE 48.1s
+
+#23 [monitor-slot] exporting to image
+#23 ...
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:64c61f7c25f21c232a0c4c1c54301c64cbde7ae04851c05dc3777918cc5158f3 0.1s done
+#12 extracting sha256:c8fd87810698d98dbe77ab9f2db48e35863f005f6f8ade76e993b84d23106424 0.0s done
+#12 DONE 48.2s
+
+#12 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#12 extracting sha256:aea91e991c8a8191e13274ccc96350594632868d926125b5fd818207f2a481fb 0.0s done
+#12 extracting sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56
+#12 extracting sha256:72cb70153924145e073fa294856538fdd6527021eb3d5a698a5464b7b9184f56 1.9s done
+#12 DONE 50.2s
+
+#23 [monitor-slot] exporting to image
+#23 ...
+
+#24 [connect 2/3] RUN cd /tmp     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/7.9.2/confluentinc-kafka-connect-avro-converter-7.9.2.zip"     && unzip -q avro.zip     && mkdir -p /kafka/connect/avro-converter     && cp confluentinc-kafka-connect-avro-converter-7.9.2/lib/*.jar /kafka/connect/avro-converter/     && rm -rf /tmp/avro.zip /tmp/confluentinc-*     && mkdir -p /kafka/jmx     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o /kafka/jmx/jmx_prometheus_javaagent.jar "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/1.0.1/jmx_prometheus_javaagent-1.0.1.jar"
+#24 ...
+
+#23 [monitor-slot] exporting to image
+#23 exporting layers 26.2s done
+#23 exporting manifest sha256:2ed7b5bd5483b6710f32aed3d26372b0dc8b96c91c3e5df1c00108f5a3f9e5e7 0.0s done
+#23 exporting config sha256:3697ae38e953de86c1dcbf6e9a4837475cdcd5ca66c5e79dbbbef2a7f2c9eedc 0.0s done
+#23 exporting attestation manifest sha256:c2a936e59fad2a8fd1553229a97990ad23e64cc621a809ad41e8afc7239e8658 0.1s done
+#23 exporting manifest list sha256:8aa62712123ac72fe34d9af862bd4d53a31c2a4fba7a1bd91bfae3c0b1f94962 0.0s done
+#23 naming to docker.io/creditpulse/ops:0.3.0 done
+#23 unpacking to docker.io/creditpulse/ops:0.3.0
+#23 unpacking to docker.io/creditpulse/ops:0.3.0 8.6s done
+#23 DONE 35.6s
+
+#24 [connect 2/3] RUN cd /tmp     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/7.9.2/confluentinc-kafka-connect-avro-converter-7.9.2.zip"     && unzip -q avro.zip     && mkdir -p /kafka/connect/avro-converter     && cp confluentinc-kafka-connect-avro-converter-7.9.2/lib/*.jar /kafka/connect/avro-converter/     && rm -rf /tmp/avro.zip /tmp/confluentinc-*     && mkdir -p /kafka/jmx     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o /kafka/jmx/jmx_prometheus_javaagent.jar "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/1.0.1/jmx_prometheus_javaagent-1.0.1.jar"
+#24 ...
+
+#25 [monitor-slot] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#24 [connect 2/3] RUN cd /tmp     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/7.9.2/confluentinc-kafka-connect-avro-converter-7.9.2.zip"     && unzip -q avro.zip     && mkdir -p /kafka/connect/avro-converter     && cp confluentinc-kafka-connect-avro-converter-7.9.2/lib/*.jar /kafka/connect/avro-converter/     && rm -rf /tmp/avro.zip /tmp/confluentinc-*     && mkdir -p /kafka/jmx     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o /kafka/jmx/jmx_prometheus_javaagent.jar "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/1.0.1/jmx_prometheus_javaagent-1.0.1.jar"
+#24 DONE 21.9s
+
+#26 [connect 3/3] COPY jmx-exporter.yml /kafka/jmx/config.yml
+#26 DONE 0.3s
+
+#27 [connect] exporting to image
+#27 exporting layers
+#27 exporting layers 0.9s done
+#27 exporting manifest sha256:1fedcbf76b0595f31f3173f8129516cfa3945c0a117777067e65fdb889153591 0.0s done
+#27 exporting config sha256:435856134757ffdb82b77e5738c2fe4148aa7fab3cf7ca72380d19ee34bff736 0.0s done
+#27 exporting attestation manifest sha256:0833fab9e44fcbe0a25ed9020b96920f4985c0a57cdb05f6903e4ce7475fa589
+#27 exporting attestation manifest sha256:0833fab9e44fcbe0a25ed9020b96920f4985c0a57cdb05f6903e4ce7475fa589 0.1s done
+#27 exporting manifest list sha256:8dbf1cbcc0bb747eda33773b4d3eb8dff165af8405a5b7c680e9fd0a987bf4f0 0.0s done
+#27 naming to docker.io/creditpulse/connect:3.1.3
+#27 naming to docker.io/creditpulse/connect:3.1.3 done
+#27 unpacking to docker.io/creditpulse/connect:3.1.3
+#27 unpacking to docker.io/creditpulse/connect:3.1.3 0.2s done
+#27 DONE 1.3s
+
+#28 [connect] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image creditpulse/connect:3.1.3 Built 
+ Image creditpulse/ops:0.3.0 Built 
+ Network creditpulse_default Creating 
+ Network creditpulse_default Created 
+ Container creditpulse-monitor-slot-1 Creating 
+ Container creditpulse-prometheus-1 Creating 
+ Container creditpulse-redpanda-1 Creating 
+ Container creditpulse-redpanda-1 Created 
+ Container creditpulse-connect-1 Creating 
+ Container creditpulse-monitor-slot-1 Created 
+ Container creditpulse-prometheus-1 Created 
+ Container creditpulse-connect-1 Created 
+ Container creditpulse-monitor-slot-1 Starting 
+ Container creditpulse-prometheus-1 Starting 
+ Container creditpulse-redpanda-1 Starting 
+ Container creditpulse-monitor-slot-1 Started 
+ Container creditpulse-prometheus-1 Started 
+ Container creditpulse-redpanda-1 Started 
+ Container creditpulse-redpanda-1 Waiting 
+ Container creditpulse-redpanda-1 Healthy 
+ Container creditpulse-connect-1 Starting 
+ Container creditpulse-connect-1 Started 

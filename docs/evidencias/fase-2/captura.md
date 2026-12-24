@@ -1,9 +1,9 @@
-# US1 — Toda mudança do core vira evento
+# Toda mudança do core vira evento
 
 Ambiente: Postgres B1MS no Azure (recriado em 2026-12-13, histórico de 12 meses da fase 1), stack
 local com Redpanda v25.1.9 e Debezium 3.1.3. Sessão nova: tópicos vazios, retrato inicial completo.
 
-## Retrato inicial (SC-001)
+## Retrato inicial
 
 `make cdc-up ESPERAR=1` com o simulador parado: conector `RUNNING` e retrato concluído em
 **36,8 s**. Em seguida, `make reconciliar RETRATO=1` → [`retrato.json`](retrato.json):
@@ -21,23 +21,23 @@ Os 12 tópicos de `connect/topicos.toml` foram criados pelo `cdc-up`, com a cria
 broker desligada; partições e retenção conferidas pelo teste de integração
 `test_topicos_com_particoes_e_retencao`.
 
-## Latência commit → tópico (SC-002)
+## Latência commit → tópico
 
 `make latencia DURACAO_MIN=30` com `make live` no ritmo padrão (20 linhas/s de originação) →
-[`latencia.json`](latencia.json). Sonda com um relógio só (research C5), que superestima a
+[`latencia.json`](latencia.json). Sonda com um relógio só, que superestima a
 latência real por incluir a ida ao banco:
 
 | Amostras | Perdidas | p50 | p95 | p99 | Máx. |
 |---|---|---|---|---|---|
 | 900 | 0 | 125 ms | **188 ms** | 219 ms | 1.047 ms |
 
-## Carga real e servidor (SC-008, FR-015)
+## Carga real e servidor
 
 Na mesma janela, o ritmo de originação medido pelo simulador ficou entre 19,92 e 20,51 linhas/s
 (configurado: 20), 0 de 30 dias fora de ±20% → [`ritmo-simulador.json`](ritmo-simulador.json).
 CPU máxima do servidor de 22% → [`servidor-azure.md`](servidor-azure.md).
 
-## `before` completo (SC-003)
+## `before` completo
 
 `python -m connect.evidencia_before` depois da janela ao vivo →
 [`before-completo.json`](before-completo.json):

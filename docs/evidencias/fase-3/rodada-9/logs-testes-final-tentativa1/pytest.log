@@ -1,0 +1,51 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/cp/CreditPulse
+configfile: pyproject.toml
+testpaths: spikes/tests, db/tests, simulator/tests, infra/tests, connect/tests, contracts/tests, flink/tests
+plugins: anyio-4.16.0
+collected 611 items
+
+spikes/tests/test_gerar_adr.py .........                                 [  1%]
+spikes/tests/test_gerar_parquet.py ..                                    [  1%]
+spikes/tests/test_higienizar.py ..................                       [  4%]
+spikes/tests/test_janelas.py .....                                       [  5%]
+spikes/tests/test_registro.py ..........                                 [  7%]
+db/tests/test_cdc.py ...........                                         [  9%]
+db/tests/test_conexao.py ..                                              [  9%]
+db/tests/test_constraints.py ........................................... [ 16%]
+........................................................................ [ 28%]
+........................................................................ [ 39%]
+....                                                                     [ 40%]
+db/tests/test_migrar.py ...............                                  [ 43%]
+db/tests/test_papeis.py ...                                              [ 43%]
+db/tests/test_serving.py .............................                   [ 48%]
+simulator/tests/test_ao_vivo.py .....                                    [ 49%]
+simulator/tests/test_concentracao_ao_vivo.py .......                     [ 50%]
+simulator/tests/test_configuracao.py .....................               [ 53%]
+simulator/tests/test_determinismo.py .                                   [ 53%]
+simulator/tests/test_dominio.py ......................................   [ 60%]
+simulator/tests/test_padroes.py ..........                               [ 61%]
+simulator/tests/test_retomada_ao_vivo.py ..                              [ 62%]
+simulator/tests/test_retomada_historico.py ....                          [ 62%]
+infra/tests/test_metricas_postgres.py ....                               [ 63%]
+infra/tests/test_operar.py ..................                            [ 66%]
+connect/tests/test_captura.py ................                           [ 68%]
+connect/tests/test_configuracao.py ...................                   [ 72%]
+connect/tests/test_latencia.py .....                                     [ 72%]
+connect/tests/test_monitor_slot.py ...........                           [ 74%]
+connect/tests/test_operar.py .....                                       [ 75%]
+connect/tests/test_reconciliar.py ................                       [ 78%]
+connect/tests/test_topicos.py .......                                    [ 79%]
+contracts/tests/test_checar.py .............                             [ 81%]
+contracts/tests/test_convencoes.py ................                      [ 83%]
+contracts/tests/test_dominio.py ........                                 [ 85%]
+flink/tests/test_alertas.py .........                                    [ 86%]
+flink/tests/test_contratos.py ..............                             [ 89%]
+flink/tests/test_falhas.py ............                                  [ 90%]
+flink/tests/test_latencia.py .......                                     [ 92%]
+flink/tests/test_memoria.py ....                                         [ 92%]
+flink/tests/test_metricas.py ....                                        [ 93%]
+flink/tests/test_operar.py ...................                           [ 96%]
+flink/tests/test_reconciliar.py ..........                               [ 98%]
+flink/tests/test_streaming.py FFFF

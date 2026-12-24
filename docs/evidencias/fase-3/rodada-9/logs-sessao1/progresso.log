@@ -1,0 +1,34 @@
+2026-12-24T16:36:00Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-24T16:36:00Z inicio flink-build
+2026-12-24T16:37:11Z fim flink-build rc=0
+2026-12-24T16:37:11Z inicio up
+2026-12-24T16:37:36Z fim up rc=0
+2026-12-24T16:37:51Z inicio cdc-up
+2026-12-24T16:38:21Z fim cdc-up rc=0
+2026-12-24T16:38:21Z inicio streaming-up
+2026-12-24T16:39:46Z fim streaming-up rc=0
+2026-12-24T16:39:46Z inicio streaming-status
+2026-12-24T16:39:47Z fim streaming-status rc=0
+2026-12-24T16:39:47Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-24T16:49:09Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=0
+2026-12-24T16:49:09Z == passo 3/4: ao vivo por 2 h, com injeção de falhas aos 60 min
+2026-12-24T16:49:09Z inicio live
+2026-12-24T16:49:09Z inicio latencia
+2026-12-24T16:49:09Z inicio memoria
+2026-12-24T16:49:09Z inicio metricas
+2026-12-24T17:49:09Z inicio injetar
+2026-12-24T17:49:10Z fim injetar rc=0
+2026-12-24T17:49:10Z inicio conferir-dlq
+2026-12-24T17:54:25Z fim conferir-dlq rc=0
+2026-12-24T17:54:26Z inicio reprocessar-lista
+2026-12-24T17:54:26Z fim reprocessar-lista rc=0
+2026-12-24T17:54:26Z inicio reprocessar
+2026-12-24T17:54:27Z fim reprocessar rc=0
+2026-12-24T18:49:07Z fim memoria rc=0
+2026-12-24T18:49:10Z fim metricas rc=0
+2026-12-24T18:49:18Z fim latencia rc=2
+2026-12-24T18:54:13Z fim live rc=0
+2026-12-24T18:54:13Z fim da janela ao vivo
+2026-12-24T18:54:13Z inicio alertas
+2026-12-24T18:54:14Z fim alertas rc=0
+2026-12-24T18:54:14Z == roteiro concluído (sessao1)

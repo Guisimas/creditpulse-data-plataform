@@ -1,10 +1,10 @@
-# US2 — Migrações no banco `oltp` do Azure
+# Migrações no banco `oltp` do Azure
 
 - **Data**: 2026-12-11
 - **Servidor**: `psql-creditpulse-kfhab1` (PostgreSQL 16 Flexible Server, B1MS, brazilsouth)
-- **Roteiro**: quickstart, passo 3
+- **Roteiro**: passo 3
 
-## Aplicação e reaplicação (FR-012, FR-013)
+## Aplicação e reaplicação
 
 | Execução | Resultado |
 |---|---|
@@ -26,7 +26,7 @@ Consulta: [consultas/01-migracoes.sql](consultas/01-migracoes.sql), rodada com
 | Linhas em `core.produto` | 3 | 3 |
 | Migrações registradas | 1 a 6 | 1,2,3,4,5,6 |
 
-## Regras de integridade (SC-004)
+## Regras de integridade
 
 As regras são as mesmas do teste local, que roda no Postgres 16 em contêiner:
 `db/tests/test_constraints.py`, com recusa e aceite para cada constraint nomeada e cada coluna

@@ -1,0 +1,29 @@
+uv run python -m flink.falhas injetar 
+{"momento": "2026-12-24T17:49:10.126+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-01-bytes-aleatorios", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-24T17:49:10.127+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-01-magico-errado", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-24T17:49:10.127+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-01-schema-inexistente", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-24T17:49:10.128+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-02-pagamento-valor-negativo", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-24T17:49:10.131+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-02-contrato-saldo-negativo", "topico": "cdc.core.contrato"}
+{"momento": "2026-12-24T17:49:10.134+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-03-parcela-status-atrasada", "topico": "cdc.core.parcela"}
+{"momento": "2026-12-24T17:49:10.134+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-03-pagamento-meio-cheque", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-24T17:49:10.192+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-04-vencimento-antes-da-contratacao", "topico": "cdc.core.parcela"}
+{"momento": "2026-12-24T17:49:10.243+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-05-pagamento-maior-que-parcela", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-24T17:49:10.244+00:00", "nivel": "info", "componente": "flink", "evento": "falha_injetada", "mensagem": "", "execucao_id": "inj-20261224T174910Z", "caso": "DQ-06-parcela-de-contrato-inexistente", "topico": "cdc.core.parcela"}
+{
+  "execucao_id": "inj-20261224T174910Z",
+  "injetados": [
+    "DQ-01-bytes-aleatorios",
+    "DQ-01-magico-errado",
+    "DQ-01-schema-inexistente",
+    "DQ-02-pagamento-valor-negativo",
+    "DQ-02-contrato-saldo-negativo",
+    "DQ-03-parcela-status-atrasada",
+    "DQ-03-pagamento-meio-cheque",
+    "DQ-04-vencimento-antes-da-contratacao",
+    "DQ-05-pagamento-maior-que-parcela",
+    "DQ-06-parcela-de-contrato-inexistente"
+  ],
+  "gerados_pelo_job": [
+    "DOMINIO-severidade-fora-do-enum"
+  ]
+}

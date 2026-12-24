@@ -1,0 +1,83 @@
+2026-12-15T20:28:52Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-15T20:28:52Z inicio up
+2026-12-15T20:29:08Z fim up rc=0
+2026-12-15T20:29:48Z inicio cdc-up
+2026-12-15T20:30:24Z fim cdc-up rc=0
+2026-12-15T20:30:24Z inicio streaming-up
+2026-12-15T20:32:07Z fim streaming-up rc=0
+2026-12-15T20:32:07Z inicio streaming-status
+2026-12-15T20:32:07Z fim streaming-status rc=0
+2026-12-15T20:32:07Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T20:47:38Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=2
+2026-12-15T20:47:38Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+2026-12-15T20:47:38Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T20:57:27Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=0
+2026-12-15T20:57:27Z == passo 3/4: ao vivo por 2 h, com injeção de falhas aos 60 min
+2026-12-15T20:57:27Z inicio live
+2026-12-15T20:57:27Z inicio latencia
+2026-12-15T20:57:27Z inicio memoria
+2026-12-15T21:57:27Z inicio injetar
+2026-12-15T21:57:30Z fim injetar rc=0
+2026-12-15T21:57:30Z inicio conferir-dlq
+2026-12-15T22:02:45Z fim conferir-dlq rc=0
+2026-12-15T22:02:45Z inicio reprocessar-lista
+2026-12-15T22:02:46Z fim reprocessar-lista rc=0
+2026-12-15T22:02:46Z inicio reprocessar
+2026-12-15T22:02:47Z fim reprocessar rc=0
+2026-12-15T22:57:26Z fim memoria rc=0
+2026-12-15T22:57:28Z fim latencia rc=2
+2026-12-15T23:02:31Z fim live rc=0
+2026-12-15T23:02:31Z fim da janela ao vivo
+2026-12-15T23:02:31Z inicio alertas
+2026-12-15T23:02:31Z fim alertas rc=2
+2026-12-15T23:02:32Z == passo 5: arquivo e segunda sessão
+2026-12-15T23:02:32Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-15T23:18:05Z fim reconciliar-reconciliacao-sessao1-fim rc=2
+2026-12-15T23:18:05Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+2026-12-15T23:18:05Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-15T23:33:39Z fim reconciliar-reconciliacao-sessao1-fim rc=2
+2026-12-15T23:33:39Z reconciliar_tentativa_falhou t=2 saida=docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+2026-12-15T23:33:39Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-15T23:49:14Z fim reconciliar-reconciliacao-sessao1-fim rc=2
+2026-12-15T23:49:14Z reconciliar_tentativa_falhou t=3 saida=docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+2026-12-15T23:49:14Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-16T00:04:48Z fim reconciliar-reconciliacao-sessao1-fim rc=2
+2026-12-16T00:04:48Z reconciliar_tentativa_falhou t=4 saida=docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+2026-12-16T00:04:48Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-16T00:20:18Z fim reconciliar-reconciliacao-sessao1-fim rc=2
+2026-12-16T00:20:18Z reconciliar_tentativa_falhou t=5 saida=docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+2026-12-16T00:20:18Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-16T00:35:52Z fim reconciliar-reconciliacao-sessao1-fim rc=2
+2026-12-16T00:35:52Z reconciliar_tentativa_falhou t=6 saida=docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+2026-12-16T00:35:52Z inicio arquivo
+2026-12-16T00:37:35Z fim arquivo rc=0
+2026-12-16T00:37:35Z inicio down
+2026-12-16T00:37:48Z fim down rc=0
+2026-12-16T00:37:48Z inicio up
+2026-12-16T00:38:02Z fim up rc=0
+2026-12-16T00:38:17Z inicio cdc-up
+2026-12-16T00:38:58Z fim cdc-up rc=0
+2026-12-16T00:38:58Z inicio streaming-up
+2026-12-16T00:40:35Z fim streaming-up rc=0
+2026-12-16T00:40:35Z inicio streaming-status
+2026-12-16T00:40:36Z fim streaming-status rc=0
+2026-12-16T00:40:36Z inicio reconciliar-reconciliacao-sessao2
+2026-12-16T00:56:11Z fim reconciliar-reconciliacao-sessao2 rc=2
+2026-12-16T00:56:11Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-sessao2.json
+2026-12-16T00:56:11Z inicio reconciliar-reconciliacao-sessao2
+2026-12-16T01:12:44Z fim reconciliar-reconciliacao-sessao2 rc=0
+2026-12-16T01:12:44Z == passo 6: segurança
+2026-12-16T01:12:44Z inicio segredos
+2026-12-16T01:12:50Z fim segredos rc=0
+2026-12-16T01:12:50Z inicio cpf
+2026-12-16T01:12:50Z fim cpf rc=0
+2026-12-16T01:12:50Z == passo 1: testes (pilha da sessão derrubada antes)
+2026-12-16T01:12:50Z inicio down-final
+2026-12-16T01:13:03Z fim down-final rc=0
+2026-12-16T01:13:03Z inicio ruff
+2026-12-16T01:13:03Z fim ruff rc=1
+2026-12-16T01:13:03Z inicio pytest
+2026-12-16T01:56:47Z fim pytest rc=1
+2026-12-16T01:56:47Z inicio mvn
+2026-12-16T01:59:42Z fim mvn rc=0
+2026-12-16T01:59:42Z == roteiro concluído (tudo)

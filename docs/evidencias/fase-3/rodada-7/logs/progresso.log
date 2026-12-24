@@ -1,0 +1,14 @@
+2026-12-16T19:49:18Z == passo 1: testes (pilha da sessão derrubada antes)
+2026-12-16T19:49:18Z inicio down-final
+2026-12-16T19:49:18Z fim down-final rc=0
+2026-12-16T19:49:18Z inicio ruff
+2026-12-16T19:49:19Z fim ruff rc=0
+2026-12-16T19:49:19Z inicio pytest
+2026-12-16T20:31:10Z fim pytest rc=1
+2026-12-16T20:31:10Z inicio mvn
+2026-12-16T20:33:53Z fim mvn rc=0
+2026-12-16T20:33:53Z inicio ruff
+2026-12-16T20:33:53Z fim ruff rc=0
+2026-12-16T20:33:53Z inicio pytest
+2026-12-16T20:34:08Z == parado antes da sessão (sessao1): pedido do operador (~/parar-antes-das-sessoes)
+2026-12-16T20:34:08Z == parado antes da sessão (sessao2): pedido do operador (~/parar-antes-das-sessoes)

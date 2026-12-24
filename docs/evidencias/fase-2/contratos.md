@@ -1,4 +1,4 @@
-# US3 — Contratos versionados que o CI protege (SC-005)
+# Contratos versionados que o CI protege
 
 Dois PRs de teste no GitHub, abertos contra a branch `003-cdc-contratos` (onde os contratos já
 existem) e fechados sem merge em 2026-12-13.
@@ -17,12 +17,11 @@ mudança incompatível pela política do projeto: crie um tópico .v2 com escrit
 ```
 
 No PR #3, o job `python` falhou de propósito: `contracts/tests/test_dominio.py` fixa a lista de
-campos da seção 5 do PRD, então um campo novo no contrato exige atualizar o teste no mesmo PR.
+campos dos eventos de domínio, então um campo novo no contrato exige atualizar o teste no mesmo PR.
 
 ## Por que a política do projeto, além do registro
 
-No `BACKWARD` do Avro, remover um campo é compatível (o leitor novo o ignora). A constituição
-(princípio I) e o PRD (seção 5) tratam a remoção ou a mudança de tipo de um campo obrigatório como
+No `BACKWARD` do Avro, remover um campo é compatível (o leitor novo o ignora). A política do projeto trata a remoção ou a mudança de tipo de um campo obrigatório como
 incompatível, porque quebra os consumidores que ainda leem o campo. Por isso a checagem
 (`python -m contracts checar`) recusa essas mudanças antes de consultar o registro descartável.
 Campos novos sem `default` e incompatibilidades transitivas são recusados pelo registro.

@@ -1,0 +1,18 @@
+2026-12-15T18:57:30Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-15T18:57:30Z inicio up
+2026-12-15T18:57:45Z fim up rc=0
+2026-12-15T18:58:00Z inicio cdc-up
+2026-12-15T18:58:30Z fim cdc-up rc=0
+2026-12-15T18:58:30Z inicio streaming-up
+2026-12-15T18:59:54Z fim streaming-up rc=0
+2026-12-15T18:59:54Z inicio streaming-status
+2026-12-15T18:59:55Z fim streaming-status rc=0
+2026-12-15T18:59:55Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T19:15:28Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=2
+2026-12-15T19:15:28Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+2026-12-15T19:15:28Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-15T19:27:45Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=0
+2026-12-15T19:27:45Z == passo 3/4: ao vivo por 2 h, com injeção de falhas aos 60 min
+2026-12-15T19:27:45Z inicio live
+2026-12-15T19:27:45Z inicio latencia
+2026-12-15T19:27:45Z inicio memoria

@@ -1,0 +1,107 @@
+uv run python -m flink.falhas conferir --saida docs/evidencias/fase-3/dlq-injecao.json
+{"momento": "2026-12-18T02:30:43.113+00:00", "nivel": "info", "componente": "flink", "evento": "dlq_conferida", "mensagem": "", "ok": true, "execucao_id": "inj-20261218T022527Z"}
+{
+  "execucao_id": "inj-20261218T022527Z",
+  "momento": "2026-12-18T02:30:43+00:00",
+  "casos": [
+    {
+      "caso": "DQ-01-bytes-aleatorios",
+      "regra_esperada": "DQ-01",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-01",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-01-magico-errado",
+      "regra_esperada": "DQ-01",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-01",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-01-schema-inexistente",
+      "regra_esperada": "DQ-01",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-01",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-02-pagamento-valor-negativo",
+      "regra_esperada": "DQ-02",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-02",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-02-contrato-saldo-negativo",
+      "regra_esperada": "DQ-02",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-02",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-03-parcela-status-atrasada",
+      "regra_esperada": "DQ-03",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-03",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-03-pagamento-meio-cheque",
+      "regra_esperada": "DQ-03",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-03",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-04-vencimento-antes-da-contratacao",
+      "regra_esperada": "DQ-04",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-04",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-05-pagamento-maior-que-parcela",
+      "regra_esperada": "DQ-05",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-05",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DQ-06-parcela-de-contrato-inexistente",
+      "regra_esperada": "DQ-06",
+      "dlq_esperada": "dlq.cdc",
+      "dlq_encontrada": "dlq.cdc",
+      "regra_encontrada": "DQ-06",
+      "ok": true,
+      "status": "ok"
+    },
+    {
+      "caso": "DOMINIO-severidade-fora-do-enum",
+      "regra_esperada": "DOMINIO",
+      "dlq_esperada": "dlq.dominio",
+      "status": "pulado",
+      "ok": null,
+      "motivo": "teste_dominio.ativo = false em flink/config/regras.toml"
+    }
+  ],
+  "ok": true
+}

@@ -1,4 +1,4 @@
-# US4 — Coluna nova no banco sem parar a captura (SC-006)
+# Coluna nova no banco sem parar a captura
 
 Com a captura ligada e o simulador ao vivo, `make migrate` aplicou a V008
 (`core.proposta.versao_politica VARCHAR(20) NULL`) em 93 ms, às 04:07:30 UTC.

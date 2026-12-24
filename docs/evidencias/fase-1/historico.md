@@ -1,14 +1,14 @@
-# US3 — Carga histórica no Azure
+# Carga histórica no Azure
 
 - **Data**: 2026-12-11
 - **Banco**: `oltp` em `psql-creditpulse-kfhab1` (B1MS, brazilsouth), carga feita da máquina
   local pelo contêiner do simulador (`make seed`)
 - **Configuração**: `simulator/config/padrao.toml`, semente 20261211, hash
   `22cf72d349b98b014ee7f1081e0a133adc45b70023da07b433fe11b48b3ebc23`
-- **Roteiro**: quickstart, passo 4
+- **Roteiro**: passo 4
 - **Consultas**: [consultas/](consultas/), rodadas com `consultas/rodar.py`
 
-## Tempo (SC-005)
+## Tempo
 
 | Carga | `duracao_s` (evento `carga_concluida`) | `make seed` completo |
 |---|---|---|
@@ -16,7 +16,7 @@
 
 Limite: 60 minutos.
 
-## Volumes (US3 cenário 1; caso de borda "Disco do banco")
+## Volumes (cenário 1; caso de borda "Disco do banco")
 
 Consulta: [consultas/02-volumes.sql](consultas/02-volumes.sql)
 
@@ -31,7 +31,7 @@ Consulta: [consultas/02-volumes.sql](consultas/02-volumes.sql)
 | Soma do saldo devedor | 208.306.055,69 | — |
 | Tamanho do banco | 132 MB | bem abaixo de 32 GiB |
 
-## Padrões (SC-007, US3 cenários 3 a 5)
+## Padrões (cenários 3 a 5)
 
 Over90 por modalidade ([consultas/03-over90-por-modalidade.sql](consultas/03-over90-por-modalidade.sql)):
 
@@ -61,7 +61,7 @@ Rajadas e concentração ([consultas/05-rajadas-e-concentracao.sql](consultas/05
 | Propostas de pessoal na BA por dia, de 2025-09-01 a 2025-09-21 | 10,62 |
 | Propostas de pessoal na BA por dia, no resto de 2025 | 3,60 |
 
-## Determinismo, interrupção e recusa (SC-006, US3 cenário 6, FR-027)
+## Determinismo, interrupção e recusa (cenário 6)
 
 | Passo | Resultado |
 |---|---|

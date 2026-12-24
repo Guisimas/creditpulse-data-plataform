@@ -1,0 +1,3 @@
+MSYS_NO_PATHCONV=1 docker run --rm -v "/home/cp/CreditPulse:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0 dir /repo --config /repo/.gitleaks-local.toml --redact --no-banner
+7:39PM INF scanned ~27957044 bytes (27.96 MB) in 9.82s
+7:39PM INF no leaks found

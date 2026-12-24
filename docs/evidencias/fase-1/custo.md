@@ -1,4 +1,4 @@
-# Custo da fase 1 (SC-009)
+# Custo da fase 1
 
 - **Consulta**: API do Cost Management (`Microsoft.CostManagement/query`, `ActualCost`,
   `MonthToDate`, por dia, resource group e categoria), em 2026-12-11 às 20:40 UTC
@@ -30,7 +30,7 @@ registra o consumo com atraso de 8 a 24 horas.
 ## Decisão
 
 O valor registrado no dia da validação (R$ 0,0005, bem abaixo de US$ 5) foi aceito como
-evidência do SC-009. Para acompanhar, vale repetir a consulta em 2026-12-12 ou 2026-12-13, para
+evidência do critério de custo. Para acompanhar, vale repetir a consulta em 2026-12-12 ou 2026-12-13, para
 ver o dia 2026-12-11 de `rg-creditpulse` e `rg-creditpulse-tfstate` completo e confirmar que o
 mês fica abaixo do limite do alerta.
 Esperado: perto de zero, porque o Postgres e o armazenamento de até 32 GiB estão na oferta

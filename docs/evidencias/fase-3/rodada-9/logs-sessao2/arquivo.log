@@ -1,0 +1,40 @@
+uv run python -m flink.reconciliar --so-arquivo  \
+	--saida docs/evidencias/fase-3/arquivo-sessao1.json
+{"momento": "2026-12-24T19:20:32.118+00:00", "nivel": "info", "componente": "flink", "evento": "arquivo_lido", "mensagem": "", "sessoes": ["2026-12-24T16:39:41Z"], "origem": "adls"}
+{"momento": "2026-12-24T19:20:32.263+00:00", "nivel": "info", "componente": "flink", "evento": "reconciliacao_concluida", "mensagem": "", "ok": true, "sessao": "20261224T191949Z"}
+{
+  "sessao": "20261224T191949Z",
+  "arquivo": {
+    "cliente": {
+      "linhas": 24705,
+      "mensagens": 24705,
+      "diferenca": 0
+    },
+    "proposta": {
+      "linhas": 64373,
+      "mensagens": 64373,
+      "diferenca": 0
+    },
+    "contrato": {
+      "linhas": 148937,
+      "mensagens": 148937,
+      "diferenca": 0
+    },
+    "parcela": {
+      "linhas": 831699,
+      "mensagens": 831699,
+      "diferenca": 0
+    },
+    "pagamento": {
+      "linhas": 254450,
+      "mensagens": 254450,
+      "diferenca": 0
+    },
+    "calendario_operacional": {
+      "linhas": 490,
+      "mensagens": 490,
+      "diferenca": 0
+    }
+  },
+  "ok": true
+}

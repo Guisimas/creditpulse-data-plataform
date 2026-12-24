@@ -1,0 +1,2 @@
+uv run python -m flink.falhas conferir --saida docs/evidencias/fase-3/dlq-injecao.json
+make: *** [Makefile:176: conferir-dlq] Error 129

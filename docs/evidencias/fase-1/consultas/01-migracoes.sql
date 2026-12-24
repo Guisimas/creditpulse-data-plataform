@@ -1,4 +1,4 @@
--- US2: conferência do schema core e da preparação para CDC (quickstart, passo 3).
+-- Migrações: conferência do schema core e da preparação para CDC.
 SELECT 'tabelas_core' AS item, count(*)::text AS valor
   FROM information_schema.tables WHERE table_schema = 'core'
 UNION ALL

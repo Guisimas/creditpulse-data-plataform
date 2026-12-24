@@ -1,0 +1,9 @@
+uv run python -m flink.operar status
+validador      RUNNING    atraso=537587 checkpoint=2
+posicao        RUNNING    atraso=0 checkpoint=3
+carteira       RUNNING    atraso=0 checkpoint=2
+velocity       RUNNING    atraso=0 checkpoint=1
+concentracao   RUNNING    atraso=0 checkpoint=None
+espelho        RUNNING    atraso=0 checkpoint=None
+arquivamento   RUNNING    atraso=0 checkpoint=None
+dlq: {'dlq.cdc': 0, 'dlq.dominio': 0}

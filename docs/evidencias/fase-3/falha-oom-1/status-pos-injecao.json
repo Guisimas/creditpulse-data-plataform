@@ -1,0 +1,85 @@
+{
+  "jobs": [
+    {
+      "job": "validador",
+      "estado": "RUNNING",
+      "id": "6cc5b7e18000c097dad3786167b9f9b8",
+      "ultimo_checkpoint": {
+        "id": 187,
+        "fim_ms": 1797359877741,
+        "duracao_ms": 518
+      },
+      "atraso_mensagens": 232
+    },
+    {
+      "job": "posicao",
+      "estado": "RUNNING",
+      "id": "eb1ce1a55a8fbe772de9a79ff0be9296",
+      "ultimo_checkpoint": {
+        "id": 44,
+        "fim_ms": 1797357934474,
+        "duracao_ms": 2738
+      },
+      "atraso_mensagens": 155360
+    },
+    {
+      "job": "carteira",
+      "estado": "RUNNING",
+      "id": "9bd7445044120688ae120fbd627f6604",
+      "ultimo_checkpoint": {
+        "id": 167,
+        "fim_ms": 1797359866098,
+        "duracao_ms": 993
+      },
+      "atraso_mensagens": 5398
+    },
+    {
+      "job": "velocity",
+      "estado": "RUNNING",
+      "id": "d9b91efa6e161e0216f125303d6059ae",
+      "ultimo_checkpoint": {
+        "id": 186,
+        "fim_ms": 1797359877330,
+        "duracao_ms": 540
+      },
+      "atraso_mensagens": 10
+    },
+    {
+      "job": "concentracao",
+      "estado": "RUNNING",
+      "id": "25dd374959ef281f5a195edda759f68f",
+      "ultimo_checkpoint": {
+        "id": 161,
+        "fim_ms": 1797359856865,
+        "duracao_ms": 8619
+      },
+      "atraso_mensagens": 535
+    },
+    {
+      "job": "espelho",
+      "estado": "RUNNING",
+      "id": "6f5c40d3de41c962a07ac807ad592fa5",
+      "ultimo_checkpoint": {
+        "id": 188,
+        "fim_ms": 1797359867195,
+        "duracao_ms": 5
+      },
+      "atraso_mensagens": 11
+    },
+    {
+      "job": "arquivamento",
+      "estado": "RUNNING",
+      "id": "4641977a4cbb34243174d29e8e267258",
+      "ultimo_checkpoint": {
+        "id": 187,
+        "fim_ms": 1797359866379,
+        "duracao_ms": 195
+      },
+      "atraso_mensagens": 1010
+    }
+  ],
+  "dlq": {
+    "dlq.cdc": 10,
+    "dlq.dominio": 0
+  }
+}

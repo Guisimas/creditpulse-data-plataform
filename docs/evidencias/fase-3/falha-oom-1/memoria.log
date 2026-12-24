@@ -1,0 +1,2 @@
+uv run python -m flink.memoria --duracao-min 120 --saida docs/evidencias/fase-3/memoria.json
+make: *** [Makefile:165: memoria] Error 129
