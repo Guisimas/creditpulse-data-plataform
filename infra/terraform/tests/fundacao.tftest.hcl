@@ -121,6 +121,16 @@ run "ip_local_invalido_e_recusado" {
 run "identidade_flink_so_no_container_bronze" {
   command = plan
 
+  # O nome da conta ADLS sai do sufixo aleatório: fixado aqui, a saída `adls_conta` é conhecida
+  # já no plan (no Terraform 1.11, sem isso, o assert não pode ser avaliado).
+  override_resource {
+    target          = random_string.sufixo
+    override_during = plan
+    values = {
+      result = "teste1"
+    }
+  }
+
   override_resource {
     target          = module.storage.azurerm_storage_container.this["bronze"]
     override_during = plan
