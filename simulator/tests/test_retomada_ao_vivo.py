@@ -1,4 +1,4 @@
-"""Religamento e queda de conexão no ao vivo (FR-026, FR-028).
+"""Religamento e queda de conexão no ao vivo.
 
 Dois bancos idênticos (o segundo criado como cópia do primeiro, logo depois do histórico): um roda
 o ao vivo direto e o outro com interrupção ou queda. O plano de cada dia depende só do estado no

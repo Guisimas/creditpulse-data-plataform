@@ -1,4 +1,4 @@
-"""V2: leitura do Parquet de teste no ADLS pelo Databricks (FR-016, SC-004, SC-010).
+"""V2: leitura do Parquet de teste no ADLS pelo Databricks.
 
 Roda só com a janela de acesso amplo fechada. Compara contagem e soma com `esperado.json` e
 confere que a partição `data=` é igual à coluna `data` nas 1.000 linhas.
@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     numero = registro.proximo_numero(V2)
     log = Log(V2, numero)
     if janelas.janela_aberta():
-        log.erro("a V2 roda com a janela de acesso amplo fechada (FR-009, SC-010)")
+        log.erro("a V2 roda com a janela de acesso amplo fechada")
         return 2
     esperado = ler_json(DADOS / "esperado.json")
     if not esperado:

@@ -4,13 +4,13 @@ variable "subscription_id" {
 }
 
 variable "regiao" {
-  description = "Região dos recursos; alternativa: eastus2 (research R4)."
+  description = "Região dos recursos; alternativa: eastus2."
   type        = string
   default     = "brazilsouth"
 }
 
 variable "ip_local" {
-  description = "IP público da máquina local, único liberado no firewall do banco (FR-009)."
+  description = "IP público da máquina local, único liberado no firewall do banco."
   type        = string
 
   validation {
@@ -20,13 +20,13 @@ variable "ip_local" {
 }
 
 variable "acesso_amplo_temporario" {
-  description = "Liga a regra 0.0.0.0–255.255.255.255 só durante a sonda e a V1 (FR-009)."
+  description = "Liga a regra 0.0.0.0–255.255.255.255 só durante a sonda e a V1."
   type        = bool
   default     = false
 }
 
 variable "criar_banco" {
-  description = "Liga e desliga o servidor de banco; false remove só o banco (FR-007)."
+  description = "Liga e desliga o servidor de banco; false remove só o banco."
   type        = bool
   default     = true
 }

@@ -1,4 +1,4 @@
-"""Retomada, recusa e limpeza da carga histórica (US3 cenário 6; FR-026, FR-027)."""
+"""Retomada, recusa e limpeza da carga histórica (cenário 6)."""
 
 from __future__ import annotations
 

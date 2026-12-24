@@ -1,4 +1,4 @@
-# Imagem do simulador (research R18). Construída a partir da raiz do repositório:
+# Imagem do simulador. Construída a partir da raiz do repositório:
 #   docker compose --profile simulador build simulator
 # Credenciais chegam só em tempo de execução, pelo env_file do compose; nada sensível na imagem.
 FROM python:3.12-slim

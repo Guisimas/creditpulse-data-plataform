@@ -1,4 +1,4 @@
-"""V4: memória da stack local com a V3 rodando em paralelo (FR-014, SC-006).
+"""V4: memória da stack local com a V3 rodando em paralelo.
 
 Amostra `docker stats` a cada 10 s por `--duracao-s` (padrão 30 min) e grava um CSV; calcula o
 pico por serviço e a soma dos picos (limite 8 GiB), confere `OOMKilled` e o estado de cada
@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
             rodadas_com_v3 += v3_em_paralelo()
             time.sleep(args.intervalo_s)
         if not rodadas_com_v3:
-            log.aviso("a V3 não rodou durante a medição: o FR-014 pede a V3 em paralelo")
+            log.aviso("a V3 não rodou durante a medição: a medição pede a V3 em paralelo")
         estados = json.loads(rodar(["docker", "inspect", *nomes]).stdout)
         memoria_vm = int(rodar(["docker", "info", "--format", "{{.MemTotal}}"]).stdout.strip())
     except FalhaDeFerramenta as erro:

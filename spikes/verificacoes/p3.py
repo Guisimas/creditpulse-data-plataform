@@ -1,4 +1,4 @@
-"""P3: conferência manual da gratuidade de 12 meses do Postgres B1MS (FR-004, FR-007).
+"""P3: conferência manual da gratuidade de 12 meses do Postgres B1MS.
 
 Uso: `make spike-p3 COBERTO=sim CAPTURA=spikes/evidencias/bruto/P3-exec1-portal.png`
 A captura bruta fica em `bruto/`; a versão tarjada entra em `spikes/evidencias/` com o mesmo nome.
@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
         log.aviso(
             "o servidor de banco será pago: crie-o só para a sonda, a V1 e a V3/V4 e rode "
             "`make spike-infra-down-banco` logo depois da V3 e da V4, com no máximo 8 horas de "
-            "servidor somadas (FR-007)"
+            "servidor somadas"
         )
     return 0
 

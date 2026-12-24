@@ -1,4 +1,4 @@
-"""V1 (gravação no serving) e sonda de rede (FR-002, FR-009, FR-018, FR-020, SC-003).
+"""V1 (gravação no serving) e sonda de rede.
 
 Uso:
   python -m spikes.verificacoes.v1 sonda [--conta-verificada sim|nao] [--resultado arquivo.json]
@@ -59,12 +59,12 @@ def sonda(conta_verificada: str, arquivo: str | None) -> int:
         adls_tcp=registro_sonda["adls"]["tcp"],
     )
     if not registro_sonda["adls"]["tcp"]:
-        log.aviso("ADLS bloqueado: V2 tende a ser reprovada por rede e o ADR segue o FR-017")
+        log.aviso("ADLS bloqueado: V2 tende a ser reprovada por rede e o ADR segue a regra")
     return 0
 
 
 def conferir_linha(metodo: str) -> tuple[bool, dict]:
-    """A linha do método existe uma única vez e com os mesmos valores (SC-003)."""
+    """A linha do método existe uma única vez e com os mesmos valores."""
     identificador = str(uuid.uuid5(NAMESPACE, metodo))
     with conectar("serving") as conexao:
         linhas = conexao.execute(

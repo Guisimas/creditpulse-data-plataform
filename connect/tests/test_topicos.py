@@ -1,4 +1,4 @@
-"""Tópicos como código: carregamento de `connect/topicos.toml` e plano de criação/correção (C4)."""
+"""Tópicos como código: carregamento de `connect/topicos.toml` e plano de criação/correção."""
 
 from __future__ import annotations
 
@@ -24,13 +24,23 @@ ESPERADOS = {
     "dlq.dominio": (1, 30),
     "cdc.monitoramento.sonda_latencia": (1, 1),
     "__debezium-heartbeat.cdc": (1, 1),
+    # Fase 3
+    "valido.core.cliente": (3, 7),
+    "valido.core.proposta": (3, 7),
+    "valido.core.contrato": (3, 7),
+    "valido.core.parcela": (3, 7),
+    "valido.core.pagamento": (3, 7),
+    "valido.core.calendario_operacional": (1, 7),
+    "interno.posicao_contrato": (3, 7),
 }
 
 
-def test_toml_tem_os_doze_topicos_do_research():
+def test_toml_tem_os_dezenove_topicos_das_fases_2_e_3():
     lista = carregar()
     assert {t.nome: (t.particoes, t.retencao_ms // DIA_MS) for t in lista} == ESPERADOS
-    assert all(t.cleanup_policy == "delete" for t in lista)
+    compactados = {t.nome for t in lista if t.cleanup_policy == "compact"}
+    assert compactados == {"interno.posicao_contrato"}
+    assert all(t.cleanup_policy in ("delete", "compact") for t in lista)
 
 
 def test_so_as_dlqs_nao_tem_schema():

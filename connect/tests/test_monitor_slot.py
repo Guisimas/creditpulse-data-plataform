@@ -1,4 +1,4 @@
-"""Monitor do slot: limites, métricas e /health (data-model.md, seção 3.3; research C7)."""
+"""Monitor do slot: limites, métricas e /health."""
 
 from __future__ import annotations
 

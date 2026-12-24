@@ -1,8 +1,9 @@
-"""Integração da captura com Postgres, Redpanda e Kafka Connect descartáveis (research C13).
+"""Integração da captura com Postgres, Redpanda e Kafka Connect descartáveis.
 
-Os testes compartilham uma pilha por sessão e rodam na ordem do arquivo: primeiro os da US1
-(retrato, envelope, decimais, `before`), depois os da US2 (paradas, reinícios, batimento, ciclo de
-sessão) e por fim o da US4 (V008 com o conector ligado). Precisam de Docker (marcador `lento`).
+Os testes compartilham uma pilha por sessão e rodam na ordem do arquivo: primeiro os da captura
+(retrato, envelope, decimais, `before`), depois os da retomada (paradas, reinícios, batimento,
+ciclo de sessão) e por fim o da evolução do schema (V008 com o conector ligado). Precisam de
+Docker (marcador `lento`).
 """
 
 from __future__ import annotations
@@ -79,7 +80,7 @@ def _por_chave(mensagens, chave):
     return [v for c, v in mensagens if k(c) == chave]
 
 
-# ====================================================================== US1
+# ====================================================================== captura
 
 
 def test_retrato_com_contagem_igual(captura):
@@ -204,7 +205,7 @@ def _criar_topicos_prefixo(pilha, prefixo: str) -> list[str]:
 
 def test_retrato_com_escritas_e_queda_no_meio(captura):
     """Um segundo conector (prefixo próprio) faz um retrato com o simulador gravando e o Connect
-    morto no meio; depois de estabilizar, o estado reconstruído bate com o banco (FR-004)."""
+    morto no meio; depois de estabilizar, o estado reconstruído bate com o banco."""
     prefixo, nome, slot = "cdcretrato", "cdc-teste-retrato", "slot_teste_retrato"
     _criar_topicos_prefixo(captura, prefixo)
     api = captura.api()
@@ -273,7 +274,7 @@ def test_senha_errada_falha_sem_vazar_segredo(captura):
         api.remover(nome)
 
 
-# ====================================================================== US2
+# ====================================================================== retomada
 
 
 @pytest.mark.parametrize("brusco", [False, True], ids=["parada_limpa", "queda_brusca"])
@@ -317,7 +318,7 @@ def test_batimento_avanca_o_slot_com_wal_de_outro_banco(captura):
         captura.dsn_admin,
         "SELECT pg_wal_lsn_diff(confirmed_flush_lsn, %s::pg_lsn) > 0 FROM pg_replication_slots "
         "WHERE slot_name = %s", inicio, slot_mod.SLOT)[0]
-    assert avancou, "o batimento não fez o slot confirmar WAL novo (aplicar o plano B do C6)"
+    assert avancou, "o batimento não fez o slot confirmar WAL novo (aplicar o plano B do batimento)"
     retido = slot_mod.medir(captura.dsn_debezium).retido_bytes
     assert retido < gerado / 2, f"slot retém {retido} bytes de {gerado} gerados"
     executar_sql(captura.dsn_admin, f"DROP DATABASE {outro} WITH (FORCE)")
@@ -349,7 +350,7 @@ def test_down_e_sobra_de_slot_refazem_o_retrato(captura, monkeypatch):
     assert sum(t["repetidos"] for t in relatorio["tabelas"]) > 0
 
 
-# ====================================================================== US4
+# ====================================================================== evolução do schema
 
 
 def test_v008_com_conector_ligado_gera_versao_nova(captura):

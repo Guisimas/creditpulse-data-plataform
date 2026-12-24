@@ -1,4 +1,4 @@
-"""Slot de replicação `creditpulse_slot`: medir e remover (data-model.md, seção 1.4; research C3).
+"""Slot de replicação `creditpulse_slot`: medir e remover.
 
 Tudo com o papel `debezium`: no Azure, o administrador não tem `REPLICATION` e não remove o slot
 (fase 0, ADR 009).
@@ -77,7 +77,7 @@ def remover(dsn: str, slot: str = SLOT, timeout_s: float = 60, intervalo_s: floa
 
 
 def classificar(retido_bytes: int) -> str:
-    """`ok`, `aviso` (≥ 768 MiB) ou `erro` (> 1 GiB) (research C7)."""
+    """`ok`, `aviso` (≥ 768 MiB) ou `erro` (> 1 GiB)."""
     if retido_bytes > LIMITE_ERRO:
         return "erro"
     if retido_bytes >= LIMITE_AVISO:

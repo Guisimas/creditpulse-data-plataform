@@ -1,6 +1,9 @@
-"""Ativa o LOGIN e define as senhas dos papéis `simulador` e `debezium` (research R10).
+"""Ativa o LOGIN e define as senhas dos papéis `simulador`, `debezium` e `flink_writer`.
 
-Uso: `python -m db.papeis` (depois de `python -m db.migrar`).
+Uso: `python -m db.papeis` (depois de `python -m db.migrar` nos dois bancos).
+
+`simulador` e `debezium` são criados pelas migrações do `oltp`; `flink_writer`, pela S002 do
+`serving`, e é ativado com a conexão do administrador nesse banco.
 
 Os papéis são criados sem LOGIN pelas migrações; as senhas vêm do `.env` (copiadas do Key Vault
 por `make env`) e nunca ficam em arquivo versionado nem em log. Idempotente.
@@ -14,10 +17,11 @@ from collections.abc import Mapping
 import psycopg
 from psycopg import sql
 
-from db.conexao import PreCondicao, dsn_admin, ler_env
+from db.conexao import PreCondicao, dsn_admin, dsn_admin_serving, ler_env
 from db.log_json import Log
 
 PAPEIS = {"simulador": "PG_SIMULADOR_SENHA", "debezium": "PG_DEBEZIUM_SENHA"}
+PAPEIS_SERVING = {"flink_writer": "PG_FLINK_SENHA"}
 
 log = Log()
 
@@ -42,10 +46,14 @@ def definir_senhas(dsn: str, senhas: Mapping[str, str]) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     valores = ler_env()
     try:
-        faltando = [chave for chave in PAPEIS.values() if not valores.get(chave)]
+        todas = {**PAPEIS, **PAPEIS_SERVING}
+        faltando = [chave for chave in todas.values() if not valores.get(chave)]
         if faltando:
             raise PreCondicao(f"{', '.join(faltando)} ausentes: rode `make env`")
         definir_senhas(dsn_admin(valores), {p: valores[c] for p, c in PAPEIS.items()})
+        definir_senhas(
+            dsn_admin_serving(valores), {p: valores[c] for p, c in PAPEIS_SERVING.items()}
+        )
         return 0
     except PreCondicao as erro:
         log.erro("pre_condicao", str(erro))

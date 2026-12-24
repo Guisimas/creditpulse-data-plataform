@@ -1,4 +1,4 @@
--- Banco `serving`: tabela de teste da V1 e usuário mínimo do Databricks (FR-008, FR-009, FR-011).
+-- Banco `serving`: tabela de teste da V1 e usuário mínimo do Databricks.
 -- `{senha}` é preenchido pelo `make seed-spike` com a senha gerada pelo Terraform.
 
 CREATE SCHEMA IF NOT EXISTS spike;

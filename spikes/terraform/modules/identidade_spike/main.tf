@@ -1,5 +1,5 @@
 # Identidade de leitura do Databricks: aplicativo Entra, service principal e segredo com
-# validade até o fim da fase, só com leitura no container de teste (FR-016, research R5).
+# validade até o fim da fase, só com leitura no container de teste.
 
 variable "nome" {
   type = string

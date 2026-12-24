@@ -31,3 +31,11 @@ infra/bootstrap/backend_override.tf
 # CA local de inspeção TLS (proxy/antivírus), só para o build das imagens nesta máquina
 docker/ca-extra/*
 !docker/ca-extra/.gitkeep
+
+# Fase 3: build do Maven (o jar é montado dentro da imagem creditpulse/flink)
+flink/target/
+flink/.savepoints.json
+flink/.ultima-injecao
+
+# Chave SSH e IP da VM temporária de validação (infra/validacao_vm.sh)
+infra/.vm/

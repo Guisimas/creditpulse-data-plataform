@@ -1,5 +1,5 @@
 # Cofre de segredos: modo RBAC, rede restrita ao IP local, soft delete mínimo (7 dias) e sem
-# purge protection, para que o `destroy` possa purgá-lo (research R3, R4; FR-005).
+# purge protection, para que o `destroy` possa purgá-lo.
 
 variable "nome" {
   type = string

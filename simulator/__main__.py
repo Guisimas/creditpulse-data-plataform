@@ -1,4 +1,4 @@
-"""CLI do simulador (contracts/comandos.md, seção "Simulador").
+"""CLI do simulador (seção "Simulador").
 
     python -m simulator seed [--config CAMINHO] [--semente N] [--limpar]
     python -m simulator live [--config CAMINHO] [--ritmo R] [--segundos-por-dia S] [--max-minutos M]

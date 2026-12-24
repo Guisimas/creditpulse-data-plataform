@@ -1,4 +1,4 @@
-"""Convenções dos contratos: subject ↔ arquivo ↔ regra (research C8; data-model.md, seção 2.3)."""
+"""Convenções dos contratos: subject ↔ arquivo ↔ regra."""
 
 from __future__ import annotations
 
@@ -18,6 +18,10 @@ from contracts import convencoes as c
         ("__debezium-heartbeat.cdc-value", "BACKWARD"),
         ("credito.alerta.v1-value", "BACKWARD_TRANSITIVE"),
         ("credito.contrato.faixa_atraso.v1-key", "BACKWARD_TRANSITIVE"),
+        # Fase 3
+        ("valido.core.contrato-value", "BACKWARD"),
+        ("valido.core.calendario_operacional-key", "BACKWARD"),
+        ("interno.posicao_contrato-value", "BACKWARD"),
     ],
 )
 def test_regra_por_prefixo(subject, regra):
@@ -41,13 +45,20 @@ def test_arquivo_e_subject_vao_e_voltam(tmp_path: Path):
     esperado = tmp_path / "cdc" / "cdc.core.parcela-key.avsc"
     assert c.arquivo("cdc.core.parcela-key", tmp_path) == esperado
     assert c.arquivo("__debezium-heartbeat.cdc-key", tmp_path).parent.name == "cdc"
+    assert c.arquivo("valido.core.parcela-value", tmp_path).parent.name == "valido"
+    assert c.arquivo("interno.posicao_contrato-key", tmp_path).parent.name == "interno"
+    assert c.grupo("valido.core.parcela-value") == "valido"
+    assert c.grupo("interno.posicao_contrato-value") == "interno"
 
 
 def test_subjects_esperados_saem_dos_topicos_com_schema():
     esperados = c.subjects_esperados(carregar())
-    assert len(esperados) == 20  # 10 tópicos com schema × key/value
+    assert len(esperados) == 34  # 17 tópicos com schema × key/value (fases 2 e 3)
     assert "cdc.core.contrato-value" in esperados
     assert "credito.alerta.v1-key" in esperados
+    novos = {s for s in esperados if s.startswith(("valido.", "interno."))}
+    assert len(novos) == 14  # 7 tópicos da fase 3 × key/value
+    assert {c.grupo(s) for s in novos} == {"valido", "interno"}
     assert not any(s.startswith("dlq.") for s in esperados)
 
 

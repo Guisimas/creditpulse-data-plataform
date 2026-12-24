@@ -1,7 +1,7 @@
--- As sete tabelas do core de crédito (seção 4 do PRD), com todas as regras impostas no banco.
+-- As sete tabelas do core de crédito , com todas as regras impostas no banco.
 -- Toda constraint tem nome explícito: pk_, fk_, uq_, ck_ + tabela + regra.
 -- Colunas de tempo: as de negócio recebem o instante simulado (gravado pelo simulador); as de
--- auditoria são mantidas pelo banco com a hora real (FR-015).
+-- auditoria são mantidas pelo banco com a hora real.
 
 CREATE TABLE core.cliente (
     cliente_id      BIGINT GENERATED ALWAYS AS IDENTITY,
@@ -77,7 +77,7 @@ CREATE TABLE core.contrato (
     cliente_id        BIGINT        NOT NULL,
     produto_id        SMALLINT      NOT NULL,
     valor_principal   NUMERIC(12,2) NOT NULL,
-    -- A faixa do produto é validada na aplicação (regra entre linhas, PRD seção 4).
+    -- A faixa do produto é validada na aplicação (regra entre linhas).
     taxa_juros_mensal NUMERIC(6,4)  NOT NULL,
     prazo_meses       SMALLINT      NOT NULL,
     data_contratacao  DATE          NOT NULL,

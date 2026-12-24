@@ -7,8 +7,8 @@ TUDO_APROVADO = {V1: "aprovado", V2: "aprovado", V3: "aprovado", V4: "aprovado",
 def test_regra_1_leitura_reprovada_com_gravacao_aprovada_vira_emenda():
     decisao = decidir(TUDO_APROVADO | {V2: "reprovado"})
     assert decisao["regras"] == [1]
-    assert decisao["emenda_prd"] is True
-    assert "emenda ao PRD" in decisao["caminho_analitico"]
+    assert decisao["emenda_requisitos"] is True
+    assert "emenda aos requisitos" in decisao["caminho_analitico"]
 
 
 def test_regra_1_vale_mesmo_com_gravacao_reprovada():
@@ -22,11 +22,11 @@ def test_regra_2_gravacao_reprovada_com_leitura_aprovada_e_plano_b_do_serving():
     assert "plano B do serving" in decisao["caminho_analitico"]
 
 
-def test_regra_3_caminho_principal_com_variacao_do_fr018():
+def test_regra_3_caminho_principal_com_variacao_da_escrita():
     decisao = decidir(TUDO_APROVADO, metodo_v1="python-psycopg")
     assert decisao["regras"] == [3]
-    assert decisao["variacao_fr018"] is True
-    assert decidir(TUDO_APROVADO, metodo_v1="spark-jdbc")["variacao_fr018"] is False
+    assert decisao["variacao_escrita_driver"] is True
+    assert decidir(TUDO_APROVADO, metodo_v1="spark-jdbc")["variacao_escrita_driver"] is False
 
 
 def test_regra_4_captura_reprovada_usa_banco_local_no_caminho_quente():
@@ -44,7 +44,7 @@ def test_captura_aprovada_com_excecao_mantem_o_caminho_quente():
 def test_regra_5_gratuidade_reprovada_usa_banco_local_nas_fases_seguintes():
     decisao = decidir(TUDO_APROVADO | {P3: "reprovado"})
     assert decisao["regras"] == [3, 5]
-    assert "FR-007" in decisao["banco_fases_seguintes"]
+    assert "plano B" in decisao["banco_fases_seguintes"]
 
 
 def test_regra_6_memoria_reprovada_so_ajusta_limites():

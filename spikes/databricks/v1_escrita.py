@@ -1,7 +1,7 @@
 # Databricks notebook source
-# V1: gravação do Databricks no banco `serving` (FR-002, FR-018, FR-019).
+# V1: gravação do Databricks no banco `serving`.
 # Tenta, nesta ordem, (1) JDBC pelo Spark e (2) psycopg no driver, e para no primeiro que
-# funcionar. A linha de teste tem id fixo por método: repetir a gravação não duplica (SC-003).
+# funcionar. A linha de teste tem id fixo por método: repetir a gravação não duplica.
 
 # COMMAND ----------
 

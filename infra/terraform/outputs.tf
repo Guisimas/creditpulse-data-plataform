@@ -1,4 +1,4 @@
-# Só nomes e endereços; senhas ficam no cofre e chegam ao `.env` pelo `make env` (FR-005).
+# Só nomes e endereços; senhas ficam no cofre e chegam ao `.env` pelo `make env`.
 # Um teste em infra/tests confere que nenhuma saída expõe segredo.
 
 output "resource_group" {
@@ -31,4 +31,18 @@ output "eventgrid_topico_endpoint" {
 
 output "function_app_nome" {
   value = module.function.nome
+}
+
+# Fase 3: identificadores do service principal do Flink; o segredo fica no cofre
+# (`flink-sp-segredo`) e o vencimento serve ao aviso do `make env`.
+output "flink_sp_client_id" {
+  value = module.identidade_flink.client_id
+}
+
+output "flink_sp_tenant_id" {
+  value = data.azurerm_client_config.atual.tenant_id
+}
+
+output "flink_sp_vencimento" {
+  value = module.identidade_flink.vencimento
 }

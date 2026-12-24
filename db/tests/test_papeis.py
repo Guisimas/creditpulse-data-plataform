@@ -1,4 +1,4 @@
-"""Senhas e LOGIN dos papéis a partir do .env, sem segredo em log (research R10)."""
+"""Senhas e LOGIN dos papéis a partir do .env, sem segredo em log."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import pytest
 from psycopg.conninfo import conninfo_to_dict
 
 from db import papeis
-from db.migrar import migrar
-from db.tests.fixtures import trocar_banco
+from db.migrar import PASTA_SERVING, migrar
+from db.tests.fixtures import apagar_banco, criar_banco, trocar_banco
 
 
 @pytest.fixture
@@ -28,7 +28,16 @@ def test_define_senhas_ativa_login_e_e_idempotente(migrado):
             assert conn.execute("SELECT current_user").fetchone()[0] == papel
 
 
-def test_main_le_o_env_e_nao_loga_senha(migrado, monkeypatch, capsys):
+@pytest.fixture
+def serving_migrado(postgres_servidor):
+    nome = criar_banco(postgres_servidor)
+    dsn = trocar_banco(postgres_servidor, nome)
+    migrar(dsn, PASTA_SERVING)
+    yield nome
+    apagar_banco(postgres_servidor, nome)
+
+
+def test_main_le_o_env_e_nao_loga_senha(migrado, serving_migrado, monkeypatch, capsys):
     partes = conninfo_to_dict(migrado)
     monkeypatch.setattr("db.conexao.RAIZ", __import__("pathlib").Path("/nao-existe"))
     monkeypatch.setenv("PG_HOST", partes["host"])
@@ -38,12 +47,20 @@ def test_main_le_o_env_e_nao_loga_senha(migrado, monkeypatch, capsys):
     monkeypatch.setenv("PG_ADMIN_SENHA", partes["password"])
     monkeypatch.setenv("PG_SIMULADOR_SENHA", "senha-secreta-simulador")
     monkeypatch.setenv("PG_DEBEZIUM_SENHA", "senha-secreta-debezium")
+    monkeypatch.setenv("PG_BANCO_SERVING", serving_migrado)
+    monkeypatch.setenv("PG_FLINK_SENHA", "senha-secreta-flink")
 
     assert papeis.main([]) == 0
 
     saida = capsys.readouterr()
-    for senha in ("senha-secreta-simulador", "senha-secreta-debezium", partes["password"]):
+    senhas = ("senha-secreta-simulador", "senha-secreta-debezium", "senha-secreta-flink",
+              partes["password"])
+    for senha in senhas:
         assert senha not in saida.out + saida.err
+    dsn = trocar_banco(migrado, serving_migrado, user="flink_writer",
+                       password="senha-secreta-flink")
+    with psycopg.connect(dsn) as conn:
+        assert conn.execute("SELECT current_user").fetchone()[0] == "flink_writer"
 
 
 def test_main_sem_senhas_sai_com_2(monkeypatch):

@@ -1,0 +1,92 @@
+{
+  "doc": "Estado de cada contrato publicado pelo job posicao e lido pelo job carteira.",
+  "fields": [
+    {
+      "name": "contrato_id",
+      "type": "long"
+    },
+    {
+      "name": "cliente_id",
+      "type": "long"
+    },
+    {
+      "doc": "pessoal, consignado ou cartao (produtos.csv).",
+      "name": "modalidade",
+      "type": "string"
+    },
+    {
+      "name": "uf",
+      "type": "string"
+    },
+    {
+      "doc": "AAAA-MM da data de contratação.",
+      "name": "safra",
+      "type": "string"
+    },
+    {
+      "name": "saldo_devedor",
+      "type": {
+        "logicalType": "decimal",
+        "precision": 12,
+        "scale": 2,
+        "type": "bytes"
+      }
+    },
+    {
+      "name": "dias_atraso",
+      "type": "int"
+    },
+    {
+      "doc": "Rótulo da faixa: em_dia, 1_30, 31_60, 61_90, mais_90.",
+      "name": "faixa_atraso",
+      "type": "string"
+    },
+    {
+      "name": "provisao_estimada",
+      "type": {
+        "logicalType": "decimal",
+        "precision": 12,
+        "scale": 2,
+        "type": "bytes"
+      }
+    },
+    {
+      "doc": "ativo, liquidado ou baixado_prejuizo.",
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "data_referencia",
+      "type": {
+        "logicalType": "date",
+        "type": "int"
+      }
+    },
+    {
+      "doc": "Último evento aplicado (rastreio).",
+      "name": "lsn",
+      "type": "long"
+    },
+    {
+      "doc": "Soma do valor_parcela das parcelas aberta ou vencida (comprometimento_renda).",
+      "name": "qtd_parcelas_abertas_valor",
+      "type": {
+        "logicalType": "decimal",
+        "precision": 14,
+        "scale": 2,
+        "type": "bytes"
+      }
+    },
+    {
+      "doc": "commit_em do último evento aplicado: tempo de evento do job carteira.",
+      "name": "commit_em",
+      "type": {
+        "logicalType": "timestamp-millis",
+        "type": "long"
+      }
+    }
+  ],
+  "name": "posicao_contrato",
+  "namespace": "br.com.creditpulse.interno",
+  "type": "record"
+}

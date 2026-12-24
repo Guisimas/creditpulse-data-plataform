@@ -1,5 +1,5 @@
 # Tópico do barramento de eventos para os alertas. Criado vazio, sem assinaturas e só com
-# autenticação por Entra ID; a fase 4 dá ao `alert-relay` o papel de envio (research R7; FR-009).
+# autenticação por Entra ID; a fase 4 dá ao `alert-relay` o papel de envio.
 
 variable "nome" {
   type = string

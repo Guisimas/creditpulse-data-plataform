@@ -1,4 +1,4 @@
-"""Modo ao vivo: um dia simulado por `segundos_por_dia` segundos reais (FR-025, FR-026; R14).
+"""Modo ao vivo: um dia simulado por `segundos_por_dia` segundos reais.
 
 Para cada dia:
 

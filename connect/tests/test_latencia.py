@@ -1,4 +1,4 @@
-"""Sonda de latência: percentis, perdidas e critério (data-model.md, seção 3.2; research C5)."""
+"""Sonda de latência: percentis, perdidas e critério."""
 
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 # Contratos dos eventos
 
-Todo evento que trafega no Redpanda é serializado em Avro e tem o seu schema aqui, versionado
-(princípio I da constituição; seção 5 do PRD). O CI recusa qualquer mudança incompatível antes do
+Todo evento que trafega no Redpanda é serializado em Avro e tem o seu schema aqui, versionado.
+O CI recusa qualquer mudança incompatível antes do
 merge.
 
 ## Convenções
@@ -26,7 +26,7 @@ merge.
 
 - **Captura (`cdc/`)**: gerados pelo Debezium e registrados por ele no registro de schemas.
   Eles são **exportados** do registro para cá; não se escreve à mão.
-- **Domínio (`dominio/`)**: escritos à mão a partir da seção 5 do PRD e registrados pelo
+- **Domínio (`dominio/`)**: escritos à mão a partir do modelo de eventos de domínio e registrados pelo
   `make cdc-up` (`python -m contracts registrar`). O produtor (Flink) chega na fase 3.
   As faixas de atraso usam os símbolos `em_dia, atraso_1_30, atraso_31_60, atraso_61_90, mais_90`,
   porque o Avro não aceita símbolo que comece com dígito (ADR 011).
@@ -56,7 +56,7 @@ O registro de schemas não persiste entre sessões da stack (`make down` apaga t
 2. Para cada arquivo **alterado** em relação à branch base:
    - **política do projeto**: remover um campo obrigatório (sem `default`) ou mudar o tipo dele é
      vermelho, mesmo que o Avro aceite. No `BACKWARD`, remover campo é compatível para o leitor
-     novo, mas quebra os consumidores que ainda usam o campo; a constituição exige tópico `.v2`;
+     novo, mas quebra os consumidores que ainda usam o campo; a política do projeto exige tópico `.v2`;
    - **regra do registro**: todas as versões que o arquivo teve na história da base são
      registradas num registro descartável, e o arquivo novo é testado com a regra do subject.
 3. Um arquivo **removido ou renomeado** deixa o build vermelho.

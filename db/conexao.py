@@ -1,4 +1,4 @@
-"""Monta as conexões do banco `oltp` a partir do `.env` (gerado por `make env`)."""
+"""Monta as conexões dos bancos `oltp` e `serving` a partir do `.env` (gerado por `make env`)."""
 
 from __future__ import annotations
 
@@ -30,7 +30,9 @@ def ler_env(caminho: Path | None = None) -> dict[str, str]:
     return valores
 
 
-def _dsn(valores: Mapping[str, str], usuario: str, senha_chave: str) -> str:
+def _dsn(
+    valores: Mapping[str, str], usuario: str, senha_chave: str, banco: str = "oltp"
+) -> str:
     host = valores.get("PG_HOST")
     senha = valores.get(senha_chave)
     if not host or not senha:
@@ -38,7 +40,11 @@ def _dsn(valores: Mapping[str, str], usuario: str, senha_chave: str) -> str:
     return make_conninfo(
         host=host,
         port=valores.get("PG_PORTA", "5432"),
-        dbname=valores.get("PG_BANCO_OLTP", "oltp"),
+        dbname=(
+            valores.get("PG_BANCO_SERVING", "serving")
+            if banco == "serving"
+            else valores.get("PG_BANCO_OLTP", "oltp")
+        ),
         user=usuario,
         password=senha,
         # Fora da máquina local o TLS é obrigatório; PG_SSLMODE só sobrescreve em testes.
@@ -59,6 +65,18 @@ def dsn_simulador(valores: Mapping[str, str] | None = None) -> str:
 
 
 def dsn_debezium(valores: Mapping[str, str] | None = None) -> str:
-    """Papel de captura: lê o `core`, mede e remove o slot (fase 2, research C3 e C7)."""
+    """Papel de captura: lê o `core`, mede e remove o slot (fase 2)."""
     valores = valores if valores is not None else ler_env()
     return _dsn(valores, "debezium", "PG_DEBEZIUM_SENHA")
+
+
+def dsn_admin_serving(valores: Mapping[str, str] | None = None) -> str:
+    """Administrador no banco `serving`: migrações S### e leituras de conferência (fase 3)."""
+    valores = valores if valores is not None else ler_env()
+    return _dsn(valores, valores.get("PG_ADMIN_USUARIO", "cpadmin"), "PG_ADMIN_SENHA", "serving")
+
+
+def dsn_flink(valores: Mapping[str, str] | None = None) -> str:
+    """Papel `flink_writer` no banco `serving` (fase 3): o único que grava o serving."""
+    valores = valores if valores is not None else ler_env()
+    return _dsn(valores, "flink_writer", "PG_FLINK_SENHA", "serving")

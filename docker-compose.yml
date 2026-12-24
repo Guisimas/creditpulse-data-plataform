@@ -1,11 +1,11 @@
-# Stack local (fase 0, research R7; fase 2, research C14). Cada serviço tem limite de memória e
-# imagem com versão fixada; portas expostas só em localhost.
+# Stack local (fase 0; fase 2; fase 3). Cada serviço tem
+# limite de memória e imagem com versão fixada; portas expostas só em localhost.
 #
-# Memória (soma dos limites): fase 2 (`make up`) ~4,4 GiB, com o simulador ligado. O Flink
-# (jobmanager, taskmanager, ~3,5 GiB) só sobe com o perfil `streaming`, a partir da fase 3:
-#   docker compose --profile streaming up -d
-# A verificação V4 da fase 0 (`make spike-v4`) mediu a stack completa: para reproduzi-la, suba
-# com `--profile streaming`.
+# Memória (soma dos limites): fase 2 (`make up`) 4.480 MB, com o simulador. Com a
+# fase 3, o Flink (jobmanager 1.152 MB + taskmanager 2.688 MB) sobe com o perfil `streaming`
+# (`make streaming-up`), e o Grafana (256 MB) vai para o perfil `observabilidade` até a fase 5:
+# soma de 8.064 MiB (7,9 GiB), dentro do teto de ~8 GB do princípio IX. O pico real é medido por
+# `make memoria` e registrado em docs/evidencias/fase-3/.
 name: creditpulse
 
 services:
@@ -17,7 +17,7 @@ services:
       - --mode=dev-container
       - --smp=1
       - --memory=1G
-      # Fase 2: nenhum tópico nasce fora de connect/topicos.toml (FR-017).
+      # Fase 2: nenhum tópico nasce fora de connect/topicos.toml.
       - --set
       - redpanda.auto_create_topics_enabled=false
       - --kafka-addr=internal://0.0.0.0:9092,externo://0.0.0.0:19092
@@ -50,7 +50,7 @@ services:
       STATUS_STORAGE_TOPIC: _connect_status
       HEAP_OPTS: -Xms512m -Xmx1g
       KAFKA_OPTS: -javaagent:/kafka/jmx/jmx_prometheus_javaagent.jar=9404:/kafka/jmx/config.yml
-      # Fase 2 (research C1): a senha chega por variável e é resolvida pelo worker
+      # Fase 2: a senha chega por variável e é resolvida pelo worker
       # (`${env:...}` em connect/creditpulse-cdc.json); nunca vai para a API REST nem para
       # `_connect_configs`. Só estas duas variáveis do .env entram no contêiner.
       CONNECT_CONFIG_PROVIDERS: env
@@ -71,34 +71,99 @@ services:
       timeout: 5s
       retries: 18
 
+  # Fase 3: imagem com o jar dos jobs, os scripts SQL e
+  # regras.toml. Só estas variáveis do .env entram nos contêineres do Flink.
   jobmanager:
-    image: flink:1.20.2-scala_2.12-java17
+    build:
+      context: .
+      dockerfile: flink/Dockerfile
+    image: creditpulse/flink:0.4.0
     profiles: ["streaming"]
     command: jobmanager
-    environment:
-      FLINK_PROPERTIES: |
+    environment: &flink-ambiente
+      PG_HOST: ${PG_HOST:-}
+      PG_FLINK_SENHA: ${PG_FLINK_SENHA:-}
+      ADLS_CONTA: ${ADLS_CONTA:-}
+      FLINK_SP_CLIENT_ID: ${FLINK_SP_CLIENT_ID:-}
+      FLINK_SP_CLIENT_SECRET: ${FLINK_SP_CLIENT_SECRET:-}
+      FLINK_SP_TENANT_ID: ${FLINK_SP_TENANT_ID:-}
+      # Só para testes locais: grava o arquivo em disco em vez do ADLS.
+      ARQUIVO_URI: ${ARQUIVO_URI:-}
+      FLINK_PROPERTIES: &flink-propriedades |
         jobmanager.rpc.address: jobmanager
-        jobmanager.memory.process.size: 1600m
+        jobmanager.memory.process.size: 1024m
+        taskmanager.memory.process.size: 2560m
+        # 12 slots: validador e posicao (estado do contrato) com paralelismo 3, os outros 5 jobs com 1
+        # (11 slots; ADR 012, decisão 13).
+        taskmanager.numberOfTaskSlots: 12
+        # RocksDB (ADR 012, decisão 14): com 0,4 de memória gerenciada, metade dela para memtables e
+        # uma só thread de flush, cada slot ficava com ~35 MB de memtable, e o carteira (uns 10
+        # operadores com estado num slot) forçava ~68 flushes por segundo, com as escritas presas no
+        # fsync. Sem mudar o limite do contêiner: 0,55 de gerenciada (o heap do TaskManager cai de 896
+        # para ~590 MiB; o uso medido ao vivo foi de 287 MiB), 70% dela para memtables (as leituras vêm
+        # do cache de páginas) e 8 jobs de fundo por instância, o que dá 2 threads de flush.
+        taskmanager.memory.managed.fraction: 0.55
+        state.backend.rocksdb.memory.write-buffer-ratio: 0.7
+        parallelism.default: 1
+        state.backend.type: rocksdb
+        state.backend.incremental: true
+        state.backend.rocksdb.thread.num: 8
+        state.checkpoints.dir: file:///opt/flink/checkpoints/checkpoints
+        state.savepoints.dir: file:///opt/flink/checkpoints/savepoints
+        execution.checkpointing.interval: 30s
+        execution.checkpointing.mode: EXACTLY_ONCE
+        restart-strategy.type: fixed-delay
+        restart-strategy.fixed-delay.attempts: 10
+        restart-strategy.fixed-delay.delay: 10s
+        # Não sobrescrever env.java.opts.all: ele traz os --add-opens de que o Flink precisa no
+        # Java 17. As opções por papel são somadas a ele.
+        env.java.opts.jobmanager: -Duser.timezone=UTC
+        env.java.opts.taskmanager: -Duser.timezone=UTC
+        web.upload.dir: /opt/flink/checkpoints/uploads
         metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
         metrics.reporter.prom.port: 9249
+        # Sink Parquet no ADLS: OAuth de client credentials do service principal
+        # do Flink, só com papel no container bronze. O Flink mascara chaves com "secret" na UI e
+        # nos logs.
+        fs.azure.account.auth.type.${ADLS_CONTA:-}.dfs.core.windows.net: OAuth
+        fs.azure.account.oauth.provider.type.${ADLS_CONTA:-}.dfs.core.windows.net: org.apache.hadoop.fs.azurebfs.oauth2.ClientCredsTokenProvider
+        fs.azure.account.oauth2.client.id.${ADLS_CONTA:-}.dfs.core.windows.net: ${FLINK_SP_CLIENT_ID:-}
+        fs.azure.account.oauth2.client.secret.${ADLS_CONTA:-}.dfs.core.windows.net: ${FLINK_SP_CLIENT_SECRET:-}
+        fs.azure.account.oauth2.client.endpoint.${ADLS_CONTA:-}.dfs.core.windows.net: https://login.microsoftonline.com/${FLINK_SP_TENANT_ID:-}/oauth2/token
+        # O plugin do Flink não traz o sistema de arquivos "file" do Hadoop: com o buffer padrão
+        # (disco), o AbfsOutputStream falha com "No FileSystem for scheme file". Em memória, mas no
+        # heap ("array"): com "bytebuffer" os blocos vão para a memória direta, que o TaskManager
+        # não reserva para tarefas, e a validação na VM (15/12) caiu com "Direct buffer memory"
+        # após ~15 min ao vivo (docs/evidencias/fase-3/falha-oom-1). Os limites abaixo seguram o
+        # pior caso em ~72 MB de heap: 6 tabelas × (2 blocos em upload + 1 aberto) × 4 MB; o
+        # padrão do Hadoop é 20 blocos de 8 MB por arquivo aberto.
+        fs.azure.data.blocks.buffer: array
+        fs.azure.block.upload.active.blocks: 2
+        fs.azure.write.request.size: 4194304
+    volumes:
+      - flink-checkpoints:/opt/flink/checkpoints
     ports:
       - "127.0.0.1:8081:8081"
-    mem_limit: 1792m
+    mem_limit: 1152m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8081/overview > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
 
   taskmanager:
-    image: flink:1.20.2-scala_2.12-java17
+    image: creditpulse/flink:0.4.0
     profiles: ["streaming"]
     command: taskmanager
     depends_on:
-      - jobmanager
+      jobmanager:
+        condition: service_healthy
     environment:
-      FLINK_PROPERTIES: |
-        jobmanager.rpc.address: jobmanager
-        taskmanager.memory.process.size: 1600m
-        taskmanager.numberOfTaskSlots: 2
-        metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
-        metrics.reporter.prom.port: 9249
-    mem_limit: 1792m
+      <<: *flink-ambiente
+      FLINK_PROPERTIES: *flink-propriedades
+    volumes:
+      - flink-checkpoints:/opt/flink/checkpoints
+    mem_limit: 2688m
 
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -108,7 +173,7 @@ services:
       - "127.0.0.1:9090:9090"
     mem_limit: 512m
 
-  # Simulador da fase 1 (research R18). Só sobe com o perfil, via `make seed` / `make live`.
+  # Simulador da fase 1. Só sobe com o perfil, via `make seed` / `make live`.
   simulator:
     profiles: ["simulador"]
     build:
@@ -116,7 +181,7 @@ services:
       dockerfile: simulator/Dockerfile
     image: creditpulse/simulator:0.2.0
     env_file: .env
-    # Sobrescritas opcionais vindas do terminal (contracts/configuracao-simulador.md).
+    # Sobrescritas opcionais vindas do terminal.
     environment:
       SIM_SEMENTE: ${SIM_SEMENTE:-}
       SIM_RITMO: ${SIM_RITMO:-}
@@ -124,7 +189,7 @@ services:
     mem_limit: 512m
     stop_signal: SIGINT
 
-  # Fase 2 (research C7): mede o slot de replicação a cada 30 s, avisa a partir de 768 MiB e
+  # Fase 2: mede o slot de replicação a cada 30 s, avisa a partir de 768 MiB e
   # expõe /metrics e /health. Só as credenciais do papel debezium entram no contêiner.
   monitor-slot:
     build:
@@ -144,8 +209,10 @@ services:
       timeout: 5s
       retries: 3
 
+  # Fase 3: fora do padrão até o painel da fase 5, para caber na memória.
   grafana:
     image: grafana/grafana:12.1.1
+    profiles: ["observabilidade"]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
@@ -154,3 +221,7 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     mem_limit: 256m
+
+volumes:
+  # Checkpoints e savepoints do Flink; removido no `make down` (a sessão recomeça sem estado).
+  flink-checkpoints:

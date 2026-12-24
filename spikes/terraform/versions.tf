@@ -16,14 +16,14 @@ terraform {
     }
   }
 
-  # State local nesta fase (plan.md, Complexity Tracking); a fase 1 cria o backend remoto.
+  # State local nesta fase (Complexity Tracking); a fase 1 cria o backend remoto.
   backend "local" {}
 }
 
 provider "azurerm" {
   features {}
   subscription_id = var.subscription_id
-  # A conta de armazenamento não aceita chave de acesso (FR-016, FR-019).
+  # A conta de armazenamento não aceita chave de acesso.
   storage_use_azuread = true
 }
 

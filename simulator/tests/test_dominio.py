@@ -1,4 +1,4 @@
-"""Regras de domínio do simulador (FR-016, FR-019, FR-029; research R15)."""
+"""Regras de domínio do simulador."""
 
 from __future__ import annotations
 

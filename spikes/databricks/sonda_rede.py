@@ -1,5 +1,5 @@
 # Databricks notebook source
-# Sonda de rede da fase 0 (research R1, FR-020).
+# Sonda de rede da fase 0.
 # Resolve o DNS e abre TCP para o Postgres (5432) e o ADLS (443), separando bloqueio de rede de
 # erro de autorização. Os hosts vêm do secret scope `spike` e não são impressos.
 

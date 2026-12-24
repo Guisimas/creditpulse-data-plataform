@@ -1,7 +1,7 @@
-"""Logger JSON estruturado dos scripts da fase 0 (princípio VI).
+"""Logger JSON estruturado dos scripts da fase 0.
 
 Cada linha é um objeto JSON com `momento`, `nivel`, `verificacao_id`, `execucao` e `mensagem`.
-Campos cujo nome indica credencial nunca são gravados (FR-010).
+Campos cujo nome indica credencial nunca são gravados.
 """
 
 from __future__ import annotations

@@ -1,0 +1,11 @@
+{
+  "fields": [
+    {
+      "name": "parcela_id",
+      "type": "long"
+    }
+  ],
+  "name": "parcela_chave",
+  "namespace": "br.com.creditpulse.valido.core",
+  "type": "record"
+}

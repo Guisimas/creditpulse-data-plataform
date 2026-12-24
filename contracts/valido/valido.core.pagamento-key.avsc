@@ -1,0 +1,11 @@
+{
+  "fields": [
+    {
+      "name": "pagamento_id",
+      "type": "long"
+    }
+  ],
+  "name": "pagamento_chave",
+  "namespace": "br.com.creditpulse.valido.core",
+  "type": "record"
+}

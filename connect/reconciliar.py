@@ -1,4 +1,4 @@
-"""Reconciliação tópicos × banco (FR-027, SC-001, SC-004, SC-006; research C10 e C11).
+"""Reconciliação tópicos × banco.
 
 Uso:
     python -m connect.reconciliar [--retrato] [--saida ARQUIVO] [--espera-simulador-s 30]
@@ -8,7 +8,7 @@ Modo estado (padrão):
    `core.pagamento` e o último dia fechado não mudam em `--espera-simulador-s`), lê
    `pg_current_wal_lsn()` e espera o `confirmed_flush_lsn` do slot passar dele.
 2. Lê cada `cdc.core.*` do início até o fim e reconstrói o último estado de cada chave.
-3. Compara contagem e soma exata das colunas monetárias com o banco (data-model.md, seção 1.3).
+3. Compara contagem e soma exata das colunas monetárias com o banco.
 
 Modo `--retrato`: conta as mensagens `op=r` por tópico contra `count(*)` por tabela.
 
@@ -45,7 +45,7 @@ class Tabela:
     colunas: tuple[str, ...]
 
 
-# data-model.md, seção 1.3. As tabelas do `monitoramento` ficam de fora.
+# As tabelas do `monitoramento` ficam de fora.
 TABELAS: dict[str, Tabela] = {
     "cliente": Tabela("cliente_id", ("renda_mensal",)),
     "proposta": Tabela("proposta_id", ("valor_solicitado",)),

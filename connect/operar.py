@@ -1,4 +1,4 @@
-"""Operação da captura (FR-010 a FR-014, FR-030; research C3).
+"""Operação da captura.
 
 Uso:
     python -m connect.operar up [--esperar-retrato]
@@ -6,7 +6,7 @@ Uso:
     python -m connect.operar down [--tolerante]
     python -m connect.operar slot [--remover]
 
-Política de sessão (Clarifications da spec, 2026-12-12): o `down` remove o conector e o slot; a
+Política de sessão (2026-12-12): o `down` remove o conector e o slot; a
 sessão seguinte começa com tópicos vazios e refaz o retrato inicial. Uma sobra de slot inativo sem
 conector registrado é removida no `up`.
 
@@ -102,7 +102,7 @@ def up(
     if connect.existe():
         if not slot_mod.medir(dsn).existe:
             # Com posições salvas e sem slot, o Debezium criaria um slot novo no LSN atual e
-            # abriria uma lacuna silenciosa (edge case "slot ausente" da spec).
+            # abriria uma lacuna silenciosa (caso "slot ausente").
             raise PreCondicao(
                 f"conector registrado, mas o slot {slot_mod.SLOT} sumiu: há lacuna possível. "
                 "Rode `make down` e `make up` para uma sessão nova (retrato refeito)"

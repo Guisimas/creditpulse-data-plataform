@@ -1,4 +1,4 @@
-"""Contrato da configuração do conector (specs: contracts/conector-e-stack.md; research C1, C2)."""
+"""Contrato da configuração do conector."""
 
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
 CREATE SCHEMA IF NOT EXISTS simulador;
 
 -- Identifica a carga presente no banco: a retomada só é aceita com a mesma semente e
--- configuração (FR-027).
+-- configuração.
 CREATE TABLE simulador.execucao (
     id          SMALLINT    NOT NULL DEFAULT 1,
     semente     BIGINT      NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE simulador.execucao (
     CONSTRAINT ck_execucao_unica CHECK (id = 1)
 );
 
--- Ponto de controle do modo ao vivo, gravado na mesma transação de cada operação (FR-026).
+-- Ponto de controle do modo ao vivo, gravado na mesma transação de cada operação.
 CREATE TABLE simulador.progresso (
     data_referencia     DATE        NOT NULL,
     operacoes_aplicadas INTEGER     NOT NULL DEFAULT 0,

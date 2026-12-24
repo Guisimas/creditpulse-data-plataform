@@ -1,4 +1,4 @@
-"""Inadimplência e pagamentos (FR-021, FR-022, FR-028, FR-029a; research R15).
+"""Inadimplência e pagamentos (FR-029a).
 
 Cada contrato tem um destino sorteado pela semente e pelo `contrato_id`: com probabilidade
 base(modalidade) × região × score × safra, o cliente para de pagar a partir de uma parcela entre
