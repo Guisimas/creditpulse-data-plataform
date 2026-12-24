@@ -9,6 +9,11 @@ PY := uv run python -m
 TF_RAIZES := infra/bootstrap infra/terraform spikes/terraform
 GITLEAKS := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0
 
+# Fase 3
+DURACAO_MIN_E2E ?= 120
+JOBS ?=
+SEM_SAVEPOINT ?=
+
 # Fase 2
 ATE ?=
 ESPERAR ?=
@@ -34,6 +39,9 @@ DURACAO_S ?= 1800
 .PHONY: bootstrap infra-up infra-down env migrate migrate-status seed live up down lint test \
 	cdc-up cdc-status cdc-down slot slot-remover topicos reconciliar latencia \
 	contratos-checar contratos-registrar contratos-exportar contratos-conferir \
+	streaming-up streaming-status streaming-down flink-build contratos-gerar \
+	reconciliar-serving latencia-e2e metricas-janela metricas-postgres injetar-falhas conferir-dlq reprocessar-dlq alertas-conferir arquivo-conferir memoria \
+	vm-validacao-up vm-validacao-down \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -53,12 +61,15 @@ env:
 	$(PY) infra.operar env
 
 ## ---------------------------------------------------------------- Fase 1: banco
+# Fase 3: aplica as duas sequências (oltp V### e serving S###) e ativa os papéis.
 migrate:
 	$(PY) db.migrar $(if $(ATE),--ate $(ATE),)
+	$(PY) db.migrar --banco serving
 	$(PY) db.papeis
 
 migrate-status:
 	$(PY) db.migrar --status
+	$(PY) db.migrar --banco serving --status
 
 ## ---------------------------------------------------------------- Fase 1: simulador
 seed:
@@ -72,11 +83,15 @@ live:
 up:
 	docker compose up -d --build
 
-# Fase 2: remove o conector e o slot antes de derrubar a stack (política de sessão; research
-# C3). Uma falha na remoção do slot só avisa (`make slot-remover` depois).
+# Fase 2: remove o conector e o slot antes de derrubar a stack (política de sessão).
+# Uma falha na remoção do slot só avisa (`make slot-remover` depois).
+# Fase 3: cancela os jobs sem savepoint e remove o volume de checkpoints: a sessão seguinte
+# começa sem estado.
 down:
+	-$(PY) flink.operar down --sem-savepoint --tolerante
 	-$(PY) connect.operar down --tolerante
-	docker compose down
+	docker compose --profile streaming --profile simulador --profile observabilidade down
+	-docker volume rm -f creditpulse_flink-checkpoints
 
 ## ---------------------------------------------------------------- Fase 2: captura
 cdc-up:
@@ -117,6 +132,70 @@ contratos-exportar:
 contratos-conferir:
 	$(PY) contracts conferir
 
+## ---------------------------------------------------------------- Validação numa VM temporária
+# Stack completa numa VM de 16 GB na região do banco (ADR 012, decisão 9). Sempre apagar no fim.
+vm-validacao-up:
+	bash infra/validacao_vm.sh criar
+
+vm-validacao-down:
+	bash infra/validacao_vm.sh apagar
+
+## ---------------------------------------------------------------- Fase 3: streaming
+streaming-up:
+	$(PY) flink.operar up $(if $(SEM_SAVEPOINT),--sem-savepoint,) $(if $(JOBS),--jobs $(JOBS),)
+
+streaming-status:
+	$(PY) flink.operar status
+
+streaming-down:
+	$(PY) flink.operar down $(if $(SEM_SAVEPOINT),--sem-savepoint,)
+
+flink-build:
+	docker compose --profile streaming build jobmanager
+
+contratos-gerar:
+	$(PY) flink.contratos gerar
+
+reconciliar-serving:
+	$(PY) flink.reconciliar $(if $(SAIDA),--saida $(SAIDA),)
+
+# Pico de memória por contêiner e da soma, durante DURACAO_MIN_MEMORIA minutos.
+DURACAO_MIN_MEMORIA ?= 120
+memoria:
+	$(PY) flink.memoria --duracao-min $(DURACAO_MIN_MEMORIA) $(if $(SAIDA),--saida $(SAIDA),)
+
+# Só a parte 4: linhas por tabela no ADLS da sessão × mensagens validadas.
+arquivo-conferir:
+	$(PY) flink.reconciliar --so-arquivo $(if $(SESSAO),--sessao $(SESSAO),) \
+		$(if $(SAIDA),--saida $(SAIDA),)
+
+injetar-falhas:
+	$(PY) flink.falhas injetar $(if $(CASOS),--casos $(CASOS),)
+
+conferir-dlq:
+	$(PY) flink.falhas conferir $(if $(SAIDA),--saida $(SAIDA),)
+
+reprocessar-dlq:
+	$(PY) flink.falhas reprocessar $(if $(REGRA),--regra $(REGRA),) \
+		$(if $(OFFSETS),--offsets $(OFFSETS),) $(if $(CORRECAO),--correcao $(CORRECAO),) \
+		$(if $(CONFIRMAR),--confirmar,)
+
+alertas-conferir:
+	$(PY) flink.alertas $(if $(SAIDA),--saida $(SAIDA),)
+
+latencia-e2e:
+	$(PY) flink.latencia --duracao-min $(DURACAO_MIN_E2E) $(if $(SAIDA),--saida $(SAIDA),)
+
+# Gargalo da latência (ADR 012, decisão 17): Flink, sink do serving e Postgres durante a janela.
+metricas-janela:
+	$(PY) flink.metricas --duracao-min $(DURACAO_MIN_E2E) $(if $(SAIDA),--saida $(SAIDA),)
+
+# CPU e créditos do Postgres no Azure Monitor; na máquina do operador, antes do infra-down.
+# JANELA=docs/evidencias/fase-3/latencia-e2e.json ou INICIO=... FIM=... (ISO 8601).
+metricas-postgres:
+	$(PY) infra.metricas_postgres $(if $(JANELA),--janela $(JANELA),) \
+		$(if $(INICIO),--inicio $(INICIO),) $(if $(FIM),--fim $(FIM),) $(if $(SAIDA),--saida $(SAIDA),)
+
 ## ---------------------------------------------------------------- Qualidade
 lint:
 	uv run ruff check .
@@ -129,8 +208,12 @@ test: lint
 		terraform -chdir=$$raiz test || exit 1; \
 	done
 
+# `.gitleaks-local.toml` (só na máquina do operador, fora do Git) = a configuração do CI mais o
+# `.env` e o `infra/.vm/`, segredos locais que o .gitignore mantém fora do repositório (fase 3,
+# segurança). Sem ele, vale a configuração do CI.
+GITLEAKS_CONFIG := $(if $(wildcard .gitleaks-local.toml),.gitleaks-local.toml,.gitleaks.toml)
 segredos:
-	$(GITLEAKS) dir /repo --config /repo/.gitleaks.toml --redact --no-banner
+	$(GITLEAKS) dir /repo --config /repo/$(GITLEAKS_CONFIG) --redact --no-banner
 	@if [ -d infra/logs ]; then \
 		$(GITLEAKS) dir /repo/infra/logs --config /repo/.gitleaks.toml --redact --no-banner; fi
 

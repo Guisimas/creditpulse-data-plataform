@@ -1,5 +1,5 @@
 # Orçamento mensal no resource group do ambiente, com alerta por e-mail quando o gasto previsto
-# passa do limite (research R8; FR-007).
+# passa do limite.
 
 variable "nome" {
   type = string

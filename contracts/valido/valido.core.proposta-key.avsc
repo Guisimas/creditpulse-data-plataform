@@ -1,0 +1,11 @@
+{
+  "fields": [
+    {
+      "name": "proposta_id",
+      "type": "long"
+    }
+  ],
+  "name": "proposta_chave",
+  "namespace": "br.com.creditpulse.valido.core",
+  "type": "record"
+}

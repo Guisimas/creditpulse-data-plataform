@@ -1,7 +1,7 @@
 """Gera um SAS de delegação de usuário para o container `spike` e o grava no secret scope.
 
 O SAS é assinado com a credencial do `az login` (Entra ID), nunca com a chave da conta; só
-`read` + `list`, restrito ao container (FR-016). A chave de delegação do Azure vale no máximo
+`read` + `list`, restrito ao container. A chave de delegação do Azure vale no máximo
 7 dias, então a validade é o menor entre o fim da fase e 7 dias; rode de novo se expirar.
 """
 

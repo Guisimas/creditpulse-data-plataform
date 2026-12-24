@@ -1,4 +1,4 @@
-"""Logs JSON estruturados dos componentes `connect` e `contracts` (FR-029).
+"""Logs JSON estruturados dos componentes `connect` e `contracts`.
 
 Mesmo formato de `db/log_json.py`: um objeto JSON por linha em `stderr`, com `momento`, `nivel`,
 `componente`, `evento`, `mensagem` e os campos extras. Campos cujo nome indica credencial nunca são

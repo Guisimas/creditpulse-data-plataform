@@ -1,4 +1,4 @@
-"""Mesma semente e configuração → mesmas linhas (FR-020, SC-006)."""
+"""Mesma semente e configuração → mesmas linhas."""
 
 from __future__ import annotations
 

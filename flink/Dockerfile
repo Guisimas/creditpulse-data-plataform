@@ -1,0 +1,37 @@
+# Imagem creditpulse/flink (fase 3). Construída a partir da raiz do
+# repositório (`make flink-build`, que chama `docker compose build jobmanager`), porque o jar leva
+# os contratos de contracts/ e o build pode precisar da CA local de docker/ca-extra/.
+#
+# Estágio 1: compila o jar com o Maven, sem JDK na máquina do desenvolvedor.
+FROM maven:3.9-eclipse-temurin-17 AS build
+
+# Máquinas atrás de inspeção TLS põem a CA pública em docker/ca-extra/*.crt (ignorada pelo Git).
+COPY docker/ca-extra/ /tmp/ca-extra/
+RUN for c in /tmp/ca-extra/*.crt; do \
+        [ -f "$c" ] && keytool -importcert -noprompt -cacerts -storepass changeit \
+            -alias "$(basename "$c")" -file "$c"; \
+    done; rm -rf /tmp/ca-extra; true
+
+WORKDIR /src/flink
+COPY flink/pom.xml ./pom.xml
+RUN mvn -B -q dependency:go-offline -DexcludeReactor=false || true
+COPY contracts/ /src/contracts/
+COPY flink/src ./src
+COPY flink/sql ./sql
+COPY flink/config ./config
+RUN mvn -B -DskipTests package \
+    && mvn -B -q dependency:copy -Dartifact=org.apache.logging.log4j:log4j-layout-template-json:2.24.3 \
+        -DoutputDirectory=/src/extra
+
+# Estágio 2: a imagem oficial do Flink com o jar, o plugin do ABFS e o log JSON.
+FROM flink:1.20.2-scala_2.12-java17
+
+COPY --from=build /src/flink/target/creditpulse-flink.jar /opt/flink/usrlib/creditpulse-flink.jar
+COPY --from=build /src/extra/log4j-layout-template-json-2.24.3.jar /opt/flink/lib/
+RUN mkdir -p /opt/flink/plugins/azure-fs-hadoop \
+    && cp /opt/flink/opt/flink-azure-fs-hadoop-1.20.2.jar /opt/flink/plugins/azure-fs-hadoop/ \
+    && mkdir -p /opt/flink/checkpoints /opt/flink/creditpulse \
+    && chown -R flink:flink /opt/flink/checkpoints /opt/flink/creditpulse /opt/flink/usrlib
+COPY flink/src/main/resources/log4j2.properties /opt/flink/conf/log4j-console.properties
+COPY flink/sql/ /opt/flink/creditpulse/sql/
+COPY flink/config/ /opt/flink/creditpulse/config/

@@ -44,7 +44,7 @@ jobs:
           docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0
           dir /repo --config /repo/.gitleaks.toml --redact --no-banner
 
-  # Fase 2 (research C9): cada .avsc alterado é checado contra toda a sua história na branch base,
+  # Fase 2: cada .avsc alterado é checado contra toda a sua história na branch base,
   # num registro de schemas descartável; incompatível = vermelho. Sem nuvem e sem a stack local.
   contratos:
     runs-on: ubuntu-latest

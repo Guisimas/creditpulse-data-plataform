@@ -100,7 +100,7 @@ def ativos(diretorio: Path | None = None) -> list[dict[str, Any]]:
 
 
 def vida_do_servidor(diretorio: Path | None = None) -> timedelta:
-    """Tempo de existência somado de todos os servidores de banco criados na fase (FR-007)."""
+    """Tempo de existência somado de todos os servidores de banco criados na fase."""
     total = timedelta()
     for recurso in carregar(diretorio)["recursos"]:
         if recurso["tipo"] != SERVIDOR:

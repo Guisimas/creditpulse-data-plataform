@@ -1,0 +1,29 @@
+# Parâmetros das regras dos jobs Flink. Viram variáveis `${secao.chave}`
+# dos scripts flink/sql/*.sql e são lidos pelos jobs Java na subida: mudar um valor exige só
+# `make streaming-down && make flink-build && make streaming-up`, sem recompilar a lógica.
+
+[velocity]
+janela_minutos = 10        # tamanho da janela deslizante (minutos simulados)
+passo_minutos = 1          # passo da janela HOP
+limite = 5                 # propostas na janela que disparam o alerta
+critico_a_partir_de = 8    # a partir daqui o alerta é CRITICO (abaixo, ATENCAO)
+
+[concentracao]
+janela_recente_dias = 7
+janela_habitual_dias = 90
+razao_limite = 2.0         # participação recente / habitual que dispara o alerta
+razao_critico = 3.0        # acima disso, CRITICO
+min_contratos = 30         # contratos do segmento na janela recente
+
+[faixa]
+alerta_a_partir_de = "mais_90"   # entrada nesta faixa gera um alerta FAIXA_ATRASO CRITICO
+
+[dq]
+espera_referencia_min = 5  # prazo do DQ-06 (tempo real: prazo operacional)
+
+[watermark]
+atraso_s = 2               # atraso do watermark sobre commit_em
+proposta_atraso_min = 60   # atraso sobre o criado_em da proposta (minutos simulados; 60 = 2,5 s ao vivo)
+
+[teste_dominio]
+ativo = false              # liga o job de teste que exercita a dlq.dominio

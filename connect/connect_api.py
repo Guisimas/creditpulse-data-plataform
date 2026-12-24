@@ -1,7 +1,7 @@
 """Cliente REST do Kafka Connect (`http://127.0.0.1:8083`, ou `CONNECT_URL`).
 
 O trace de falha que sai daqui é higienizado: host do banco, usuário e qualquer valor de senha
-viram marcadores antes de chegar ao log (FR-001, SC-009).
+viram marcadores antes de chegar ao log.
 """
 
 from __future__ import annotations

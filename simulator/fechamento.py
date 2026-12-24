@@ -1,4 +1,4 @@
-"""Fechamento do dia simulado (FR-024, FR-029a).
+"""Fechamento do dia simulado (FR-029a).
 
 Na transação de quem chama: marca como `vencida` as parcelas abertas com vencimento até o dia,
 baixa como prejuízo os contratos com parcela vencida há mais de `dias_baixa_prejuizo` dias e

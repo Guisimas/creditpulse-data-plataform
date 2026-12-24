@@ -1,4 +1,4 @@
-"""Leitura, validação, hash e precedência da configuração (contracts/configuracao-simulador.md)."""
+"""Leitura, validação, hash e precedência da configuração."""
 
 from __future__ import annotations
 

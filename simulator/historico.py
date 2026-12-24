@@ -1,4 +1,4 @@
-"""Carga histórica determinística (FR-019 a FR-027; research R14).
+"""Carga histórica determinística.
 
 Um dia simulado por transação: originação (clientes, propostas, contratos e parcelas, por COPY e
 com chaves explícitas), pagamentos do dia e fechamento. Reiniciar continua de
@@ -40,7 +40,7 @@ INSTRUCAO_LIMPEZA = "rode `make seed LIMPAR=1` para apagar os dados e carregar d
 
 
 class CargaRecusada(Exception):
-    """Banco com dados de outra carga (FR-027) ou sem histórico: saída 2."""
+    """Banco com dados de outra carga ou sem histórico: saída 2."""
 
 
 def limpar(dsn_admin: str, log: Log | None = None) -> None:

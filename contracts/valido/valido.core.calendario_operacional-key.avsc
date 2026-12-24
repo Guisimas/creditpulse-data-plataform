@@ -1,0 +1,14 @@
+{
+  "fields": [
+    {
+      "name": "data_referencia",
+      "type": {
+        "logicalType": "date",
+        "type": "int"
+      }
+    }
+  ],
+  "name": "calendario_operacional_chave",
+  "namespace": "br.com.creditpulse.valido.core",
+  "type": "record"
+}

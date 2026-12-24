@@ -1,4 +1,4 @@
-# Tópicos do Redpanda como código (research C4; data-model.md, seção 2.1).
+# Tópicos do Redpanda como código.
 # `python -m connect.topicos` cria os que faltam e corrige retenção e política; partições
 # divergentes num tópico existente são erro (não dá para reduzir partições).
 # `schema = false` só nas DLQs (bytes + cabeçalhos, sem contrato).
@@ -10,7 +10,7 @@ cleanup_policy = "delete"
 nome = "cdc.core.cliente"
 particoes = 3
 retencao_dias = 7
-schema = true  # PRD, seção 5
+schema = true  # evento de domínio
 [[topico]]
 nome = "cdc.core.proposta"
 particoes = 3
@@ -60,9 +60,49 @@ schema = false  # Flink (fase 3)
 nome = "cdc.monitoramento.sonda_latencia"
 particoes = 1
 retencao_dias = 1
-schema = true  # operacional: sonda de latência (research C5)
+schema = true  # operacional: sonda de latência
 [[topico]]
 nome = "__debezium-heartbeat.cdc"
 particoes = 1
 retencao_dias = 1
 schema = true  # operacional: batimento do Debezium
+
+# ---------------------------------------------------------------- Fase 3
+# Eventos validados pelo job `validador`: mesma chave e partições da origem.
+[[topico]]
+nome = "valido.core.cliente"
+particoes = 3
+retencao_dias = 7
+schema = true  # produtor: Flink, validador
+[[topico]]
+nome = "valido.core.proposta"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "valido.core.contrato"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "valido.core.parcela"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "valido.core.pagamento"
+particoes = 3
+retencao_dias = 7
+schema = true
+[[topico]]
+nome = "valido.core.calendario_operacional"
+particoes = 1
+retencao_dias = 7
+schema = true
+# Estado de cada contrato publicado pelo job `posicao` e lido pelo `carteira`.
+[[topico]]
+nome = "interno.posicao_contrato"
+particoes = 3
+retencao_dias = 7
+cleanup_policy = "compact"
+schema = true  # produtor: Flink, posicao

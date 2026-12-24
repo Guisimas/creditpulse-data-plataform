@@ -1,4 +1,4 @@
-"""Janelas de acesso amplo ao banco (FR-009, SC-010).
+"""Janelas de acesso amplo ao banco.
 
 Cada janela dura no máximo 60 minutos e só existe para a sonda de rede ao banco ou para a V1.
 Uma janela que passa de 60 minutos é registrada como violação, e as execuções da V1 feitas
@@ -22,7 +22,7 @@ LIMITE = timedelta(minutes=60)
 
 
 class JanelaInvalida(ValueError):
-    """Operação de janela fora das regras do FR-009."""
+    """Operação de janela fora das regras de janela."""
 
 
 def _arquivo(diretorio: Path | None) -> Path:
@@ -121,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.acao == "fechar":
             janela = fechar()
             if janela["violacao"]:
-                log.erro("janela passou de 60 minutos (SC-010 reprovado nesta janela)", **janela)
+                log.erro("janela passou de 60 minutos (limite de janela reprovado)", **janela)
                 return 1
             log.info("janela fechada", **janela)
         else:

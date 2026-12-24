@@ -12,8 +12,9 @@ Este arquivo é o roteiro para subir tudo do zero.
 ## Pré-requisitos
 
 - Docker Desktop (no Windows, com WSL2), GNU make, [`uv`](https://docs.astral.sh/uv/),
-  Terraform ≥ 1.9 e Azure CLI.
-- Uma assinatura do Azure em que você possa criar resource groups e atribuir papéis.
+  Terraform ≥ 1.11 e Azure CLI.
+- Uma assinatura do Azure em que você possa criar resource groups e atribuir papéis, e um tenant
+  em que você possa registrar aplicativos (o Flink usa um service principal próprio, fase 3).
 - `az login` feito na assinatura certa (`az account show`).
 
 Se a rede inspeciona o TLS (proxy corporativo ou antivírus que reemite certificados):
@@ -112,7 +113,7 @@ make migrate        # inclui a V007 (schema monitoramento: sonda e batimento)
 make up             # Redpanda, Kafka Connect, monitor do slot, Prometheus e Grafana
 ```
 
-O Flink só sobe a partir da fase 3, com `docker compose --profile streaming up -d`.
+O Flink só sobe a partir da fase 3 (perfil `streaming`, veja o roteiro da fase 3).
 
 ### 2. Ligar a captura
 
@@ -171,9 +172,120 @@ Ele não remove o slot sozinho, porque isso abriria uma lacuna nos eventos. Ao v
 
 ### 6. Mudança incompatível vinda do banco
 
-Se uma migração remover ou mudar o tipo de uma coluna capturada, o registro de schemas recusa a
-nova versão e o conector falha (`make cdc-status` mostra o motivo, sem segredos). O caminho é o
-da política de evolução: tópico `.v2`, escrita dupla e ADR, antes da migração no banco.
+As duas mudanças incompatíveis vindas do banco se comportam de jeitos diferentes:
+
+- **Mudar o tipo** de uma coluna capturada: o registro de schemas recusa a nova versão e o
+  conector falha. `make cdc-status` mostra a cadeia de causas, sem segredos.
+- **Remover uma coluna** (`DROP COLUMN`): na regra `BACKWARD`, a versão sem o campo é aceita pelo
+  registro e a captura segue normalmente. Quem barra essa mudança é o CI, no PR que traz a
+  migração junto com os contratos exportados (`make contratos-exportar`).
+
+Nos dois casos, o caminho é o da política de evolução: tópico `.v2`, escrita dupla e ADR, antes
+da migração no banco. Detalhes em [`contracts/README.md`](contracts/README.md).
+
+## Roteiro da fase 3 — Processamento em streaming
+
+Pré-requisito: o roteiro da fase 2 com a captura ligada (`make cdc-up ESPERAR=1`). Decisões em
+[`docs/adr/012-processamento-streaming.md`](docs/adr/012-processamento-streaming.md).
+
+### 1. Ambiente e variáveis
+
+```sh
+make infra-up   # cria também o service principal do Flink, com papel só no container bronze
+make env        # grava no .env PG_FLINK_SENHA e FLINK_SP_CLIENT_ID/_TENANT_ID/_CLIENT_SECRET
+make migrate    # inclui o banco serving (S###) e o papel flink_writer
+```
+
+As variáveis novas do `.env` são geradas pelo `make env` a partir do Terraform e do Key Vault:
+`PG_FLINK_SENHA` (papel `flink_writer` do `serving`) e `FLINK_SP_*` (identidade do Flink no ADLS).
+Nenhuma é escrita à mão. A senha do service principal vence em 90 dias; o `make env` avisa
+(`segredo_flink_vencendo`) a 15 dias do vencimento, e um `make infra-up` gera outra.
+
+### 2. Subir e descer os jobs
+
+```sh
+make flink-build        # imagem creditpulse/flink (jar, SQL e regras.toml)
+make streaming-up       # tópicos valido/interno, contratos e os sete jobs, nesta ordem
+make streaming-status   # estado, checkpoints e atraso de consumo de cada job
+make streaming-down     # para cada job com savepoint; o próximo streaming-up retoma dele
+```
+
+`JOBS=validador,posicao` sobe só alguns jobs, e `SEM_SAVEPOINT=1` ignora o savepoint. O
+`make down` para tudo sem savepoint e apaga o estado: a sessão seguinte refaz o retrato.
+
+| Job | O que faz | Saída |
+|---|---|---|
+| `validador` | regras DQ-01 a DQ-06 sobre `cdc.core.*` e o dia simulado de cada evento | `valido.core.*`, `dlq.cdc` |
+| `posicao` | posição de cada contrato e transição de faixa de atraso, atômica por transação | `credito.contrato.faixa_atraso.v1`, `serving.posicao_contrato` |
+| `carteira` | posição da carteira e features por cliente | `serving.posicao_carteira`, `serving.cliente_features` |
+| `velocity` | propostas demais por CPF ou dispositivo numa janela | `credito.alerta.v1` |
+| `concentracao` | originação recente concentrada num segmento (UF e modalidade) | `credito.alerta.v1` |
+| `espelho` | grava transições e alertas do domínio no serving, sem duplicar | `serving.transicao_faixa`, `serving.alerta` |
+| `arquivamento` | todo evento validado em Parquet, por tabela e dia simulado | ADLS `bronze/historico/cdc/` |
+
+Os limites das regras (janelas, razões, espera da referência órfã) ficam em
+`flink/config/regras.toml`; depois de mudar, rode `make streaming-down`, `make flink-build` e
+`make streaming-up`.
+
+### 3. Dado ruim: injetar, conferir e reprocessar
+
+```sh
+make injetar-falhas                    # um caso por regra (flink/falhas/catalogo.toml); CASOS=... escolhe
+make conferir-dlq                      # cada caso na DLQ com a regra certa (DQ-06 espera ~6 min)
+make reprocessar-dlq REGRA=DQ-06       # lista o que seria reenviado
+make reprocessar-dlq REGRA=DQ-06 CONFIRMAR=1 [CORRECAO=arquivo.toml]   # reenvia ao tópico de origem
+```
+
+Um evento reprovado vai para a `dlq.cdc` com os bytes originais, a regra e o motivo nos
+cabeçalhos; os jobs não reiniciam por dado ruim. Um alerta que viola o contrato de domínio vai para
+a `dlq.dominio`.
+
+### 4. Reconciliar, medir e conferir
+
+```sh
+make reconciliar-serving SAIDA=...   # com o simulador parado: oltp × serving e arquivo × tópicos
+make arquivo-conferir                # só o arquivo: linhas por tabela × mensagens validadas
+make latencia-e2e DURACAO_MIN_E2E=120 SAIDA=...   # com `make live` ligado: p95 ponta a ponta
+make alertas-conferir SAIDA=...      # rajadas e concentração injetadas × alertas no serving
+make memoria DURACAO_MIN_MEMORIA=120 SAIDA=...    # pico de memória da stack (docker stats)
+```
+
+A reconciliação espera o atraso de consumo zerar por 30 s e compara por modalidade (contagem e
+soma exata do saldo), por status, duplicidades e o arquivo. Ela termina com código 1 se houver
+qualquer diferença.
+
+### 5. Validar numa VM temporária
+
+Se a stack não couber na sua máquina (ela pede ~8 GB livres), a validação roda numa VM Linux de
+16 GB no Azure, na mesma região do banco:
+
+```sh
+make vm-validacao-up                         # cria, prepara, copia o repositório e o .env, libera o firewall
+bash infra/validacao_vm.sh ssh               # shell na VM (repositório em ~/CreditPulse)
+bash infra/validacao_vm.sh trazer docs/evidencias/fase-3   # traz as evidências
+make vm-validacao-down                       # apaga a VM e as regras de firewall
+```
+
+Sempre apague no fim. Parada, a VM ainda cobra disco e IP (~US$ 40/mês com o disco Premium, acima
+do orçamento), e recriá-la leva poucos minutos.
+
+### 6. Quando um job falha
+
+1. `make streaming-status` mostra o job fora de `RUNNING` (`FAILED` depois de esgotar as 10
+   tentativas de reinício) e a causa raiz, sem senha, host nem segredo do service principal. Os
+   detalhes ficam na UI do Flink (`localhost:8081`).
+2. Dado ruim não derruba job: ele vai para a DLQ. Uma falha de job é de infraestrutura (banco,
+   Kafka, ADLS) ou de código. Corrija a causa, por exemplo um segredo vencido (`make env`) ou um
+   banco parado.
+3. Religue com `make streaming-up`: o job retoma do último savepoint ou checkpoint, sem perder nem
+   duplicar (o serving é idempotente, e o arquivo é exactly-once).
+4. Se o savepoint não servir mais (por exemplo, depois de mudar a topologia de um job),
+   `make streaming-up SEM_SAVEPOINT=1` sobe sem estado, das posições já confirmadas nos grupos de
+   consumo. Cuidado com o validador: sem estado, ele esquece os clientes, contratos e parcelas já
+   vistos, e um evento novo que aponte para um deles cai na `dlq.cdc` como DQ-06 depois de
+   `dq.espera_referencia_min`. Para o validador, prefira `make down` e uma nova sessão, que refaz
+   o retrato do zero.
+   Confira depois com `make reconciliar-serving`.
 
 ## Qualidade e segurança
 
@@ -184,7 +296,8 @@ make segredos   # gitleaks no repositório e nos logs de criação (infra/logs/)
 ```
 
 O CI (`.github/workflows/ci.yml`) roda os mesmos testes (inclusive os de integração da captura,
-marcados `lento`, com Postgres, Redpanda e Kafka Connect descartáveis), a validação do Terraform,
+marcados `lento`, com Postgres, Redpanda e Kafka Connect descartáveis), os testes do Flink
+(`mvn -B verify`) e a integração do streaming com a imagem do Flink, a validação do Terraform,
 a checagem de compatibilidade dos contratos e a varredura de segredos a cada push. Senhas existem só no Key Vault, no state remoto (criptografado) e no
 `.env` local, que nunca é versionado.
 
@@ -199,11 +312,13 @@ a checagem de compatibilidade dos contratos e a varredura de segredos a cada pus
 | `db/migrar.py`, `db/papeis.py` | Executor de migrações e ativação dos papéis |
 | `simulator/` | Simulador (`python -m simulator seed` / `live`) e sua imagem |
 | `connect/` | Configuração do conector, tópicos, operação da captura, reconciliação, sonda e monitor do slot |
-| `contracts/` | Contratos Avro (`cdc/`, `dominio/`) e a checagem de compatibilidade |
+| `contracts/` | Contratos Avro (`cdc/`, `dominio/`, `valido/`, `interno/`) e a checagem de compatibilidade |
+| `flink/` | Jobs do Flink (Java em `src/`, SQL em `sql/`, regras em `config/`) e a operação em Python |
 | `docker/ops/` | Imagem do serviço `monitor-slot` |
 | `docs/adr/` | Decisões de arquitetura |
 | `docs/evidencias/fase-1/` | Evidências dos critérios da fase 1 |
 | `docs/evidencias/fase-2/` | Evidências dos critérios da fase 2 |
+| `docs/evidencias/fase-3/` | Evidências dos critérios da fase 3 |
 | `spikes/` | Fase 0 (validação de viabilidade) |
 
 ## Fase 0 — validação de viabilidade

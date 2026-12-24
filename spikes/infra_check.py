@@ -1,4 +1,4 @@
-"""Checagem de fim de fase (FR-013, SC-008, SC-010).
+"""Checagem de fim de fase.
 
 Falha se sobrar: recurso no resource group, regra ampla de firewall, janela aberta ou acima de
 60 min, app `creditpulse-spike` no Entra ID, secret scope `spike`, notebooks da fase no
@@ -55,7 +55,7 @@ def conferir() -> list[str]:
     if abertas:
         problemas.append("janela de acesso amplo sem fechamento")
     if janelas.violacoes():
-        problemas.append("janela de acesso amplo acima de 60 minutos registrada (SC-010)")
+        problemas.append("janela de acesso amplo acima de 60 minutos registrada")
 
     apps = az_json("ad", "app", "list", "--display-name", APP_NOME) or []
     if apps:

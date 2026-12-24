@@ -126,7 +126,7 @@ def az_json(*args: str) -> Any:
 
 
 def conectar(banco: str, usuario: str | None = None, senha: str | None = None):
-    """Conexão de administrador (ou do usuário informado), sempre com TLS (FR-019)."""
+    """Conexão de administrador (ou do usuário informado), sempre com TLS."""
     import psycopg
 
     return psycopg.connect(

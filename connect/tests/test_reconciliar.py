@@ -1,4 +1,4 @@
-"""Reconciliação tópicos × banco (data-model.md, seções 1.3 e 3.1; research C10, C11)."""
+"""Reconciliação tópicos × banco."""
 
 from __future__ import annotations
 
@@ -119,7 +119,7 @@ def test_evento_sem_after_e_erro(op):
 
 
 def test_simulador_ligado_e_pre_condicao(monkeypatch):
-    """T035: o banco mudou entre as duas leituras → `SimuladorLigado` (saída 2 no CLI)."""
+    """O banco mudou entre as duas leituras → `SimuladorLigado` (saída 2 no CLI)."""
     from connect import reconciliar
 
     marcos = iter([(10, 20, "2026-01-01"), (11, 20, "2026-01-01")])

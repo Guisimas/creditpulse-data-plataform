@@ -1,4 +1,4 @@
-"""Geração de clientes sintéticos (data-model.md, core.cliente)."""
+"""Geração de clientes sintéticos (core.cliente)."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ SOBRENOMES = (
     "Lima", "Gomes", "Costa", "Ribeiro", "Martins", "Carvalho", "Almeida", "Lopes", "Soares",
     "Fernandes", "Vieira", "Barbosa", "Rocha", "Dias", "Nascimento", "Andrade", "Moreira",
 )
-IDADE_MIN, IDADE_MAX = 19, 87  # na data simulada; continua em 18–90 na data real (R15)
+IDADE_MIN, IDADE_MAX = 19, 87  # na data simulada; continua em 18–90 na data real
 CENTAVO = Decimal("0.01")
 
 
@@ -55,7 +55,7 @@ class NovoCliente:
 
 
 def gerar(rng: random.Random, dia: date, cpf: str, uf: str | None = None) -> NovoCliente:
-    """Cliente novo com idade de 19 a 87 anos na data simulada `dia` (research R15)."""
+    """Cliente novo com idade de 19 a 87 anos na data simulada `dia`."""
     uf = uf or rng.choices(_UFS, weights=_PESOS)[0]
     idade_dias = rng.randint(IDADE_MIN * 366, IDADE_MAX * 365)
     score = max(0, min(1000, round(rng.gauss(600, 150))))

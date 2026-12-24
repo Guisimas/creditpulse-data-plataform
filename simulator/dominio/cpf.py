@@ -1,4 +1,4 @@
-"""CPF sintético válido (FR-029): dígitos verificadores corretos, sem sequência repetida.
+"""CPF sintético válido: dígitos verificadores corretos, sem sequência repetida.
 
 O número-base vem de uma bijeção de (dia, índice do cliente novo no dia) em 0..10⁹-1, deslocada
 pela semente. Dias e índices distintos dão bases distintas, então o CPF é único em toda a carga

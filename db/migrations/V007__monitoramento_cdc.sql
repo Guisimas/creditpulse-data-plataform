@@ -1,6 +1,6 @@
 -- Fase 2: tabelas operacionais da captura, fora do core e sem dado de negócio.
---   sonda_latencia: linhas de marcação para medir commit -> tópico com um relógio só (research C5).
---   batimento: uma linha que o conector atualiza a cada 10 s para o slot avançar (research C6).
+--   sonda_latencia: linhas de marcação para medir commit -> tópico com um relógio só.
+--   batimento: uma linha que o conector atualiza a cada 10 s para o slot avançar.
 
 CREATE SCHEMA monitoramento;
 
@@ -24,7 +24,7 @@ ALTER PUBLICATION creditpulse_pub ADD TABLE
 
 GRANT USAGE ON SCHEMA monitoramento TO debezium, simulador;
 
--- Captura: lê a sonda (retrato e streaming) e grava só no batimento (FR-003).
+-- Captura: lê a sonda (retrato e streaming) e grava só no batimento.
 GRANT SELECT ON monitoramento.sonda_latencia TO debezium;
 GRANT SELECT, INSERT, UPDATE ON monitoramento.batimento TO debezium;
 

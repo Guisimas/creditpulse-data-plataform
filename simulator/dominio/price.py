@@ -1,4 +1,4 @@
-"""Tabela Price em `Decimal` (FR-016; research R15).
+"""Tabela Price em `Decimal`.
 
 Parcelas fixas arredondadas em centavos com ROUND_HALF_EVEN; a última absorve a diferença, de
 modo que a soma das amortizações é exatamente o principal.

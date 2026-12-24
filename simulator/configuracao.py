@@ -96,7 +96,7 @@ def validar(dados: Mapping[str, Any], hoje_real: date) -> None:
     _faixa(dados, "historico.taxa_aprovacao", 0.01, 1)
 
     fim = fim_do_historico(dados)
-    # A idade é conferida pelo banco na data real de cadastro (research R15).
+    # A idade é conferida pelo banco na data real de cadastro.
     if not fim - timedelta(days=365) <= hoje_real <= fim + timedelta(days=730):
         raise ConfigInvalida(
             "historico.data_inicio",
@@ -155,6 +155,18 @@ def validar(dados: Mapping[str, Any], hoje_real: date) -> None:
         raise ConfigInvalida("concentracao.inicio", "precisa ser <= fim")
     _faixa(dados, "concentracao.multiplicador", 1, 100)
 
+    cv = dados.get("concentracao_ao_vivo")
+    if cv is not None:
+        if cv["modalidade"] not in MODALIDADES:
+            raise ConfigInvalida("concentracao_ao_vivo.modalidade", "modalidade desconhecida")
+        if cv["uf"] not in UFS:
+            raise ConfigInvalida("concentracao_ao_vivo.uf", "UF desconhecida")
+        _faixa(dados, "concentracao_ao_vivo.inicio_dia", 1, 100_000)
+        _faixa(dados, "concentracao_ao_vivo.fim_dia", 1, 100_000)
+        if cv["inicio_dia"] > cv["fim_dia"]:
+            raise ConfigInvalida("concentracao_ao_vivo.inicio_dia", "precisa ser <= fim_dia")
+        _faixa(dados, "concentracao_ao_vivo.multiplicador", 1, 100)
+
     _faixa(dados, "ao_vivo.ritmo_originacao", 5, 50)
     _faixa(dados, "ao_vivo.segundos_por_dia", 1, 86_400)
     _faixa(dados, "ao_vivo.max_minutos", 1, 100_000)
@@ -174,7 +186,9 @@ def validar_produtos(dados: Mapping[str, Any], linhas: list[tuple]) -> None:
 
 
 def hash_config(dados: Mapping[str, Any]) -> str:
-    sem_ao_vivo = {k: v for k, v in dados.items() if k not in ("ao_vivo", "semente")}
+    # Só o que muda o histórico: a sessão ao vivo e a concentração ao vivo ficam de fora.
+    sem_ao_vivo = {k: v for k, v in dados.items()
+                   if k not in ("ao_vivo", "semente", "concentracao_ao_vivo")}
     normalizado = json.dumps(sem_ao_vivo, sort_keys=True, default=str, separators=(",", ":"))
     return hashlib.sha256(normalizado.encode("utf-8")).hexdigest()
 

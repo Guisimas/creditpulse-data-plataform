@@ -1,0 +1,11 @@
+{
+  "fields": [
+    {
+      "name": "contrato_id",
+      "type": "long"
+    }
+  ],
+  "name": "posicao_contrato_chave",
+  "namespace": "br.com.creditpulse.interno",
+  "type": "record"
+}

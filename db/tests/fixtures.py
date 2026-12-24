@@ -1,4 +1,4 @@
-"""Postgres descartável para os testes de banco e do simulador (research R13).
+"""Postgres descartável para os testes de banco e do simulador.
 
 Registrado no `conftest.py` da raiz (o pytest só aceita `pytest_plugins` lá), então as fixtures
 valem para `db/tests` e `simulator/tests`.
@@ -15,9 +15,13 @@ from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from testcontainers.community.postgres import PostgresContainer
 
-from db.migrar import PASTA_PADRAO, migrar
+from db.migrar import PASTA_PADRAO, PASTA_SERVING, migrar
 
-SENHA_TESTE = {"simulador": "simulador-teste", "debezium": "debezium-teste"}
+SENHA_TESTE = {
+    "simulador": "simulador-teste",
+    "debezium": "debezium-teste",
+    "flink_writer": "flink-teste",
+}
 
 
 @pytest.fixture(scope="session")
@@ -67,7 +71,7 @@ def banco_vazio(postgres_servidor: str) -> Iterator[str]:
 def preparar_papeis(dsn_admin: str) -> None:
     from db.papeis import definir_senhas
 
-    definir_senhas(dsn_admin, SENHA_TESTE)
+    definir_senhas(dsn_admin, {p: SENHA_TESTE[p] for p in ("simulador", "debezium")})
 
 
 @pytest.fixture(scope="module")
@@ -85,3 +89,16 @@ def dsn_papel(dsn_admin: str, papel: str) -> str:
     return trocar_banco(
         dsn_admin, conninfo_to_dict(dsn_admin)["dbname"], user=papel, password=SENHA_TESTE[papel]
     )
+
+
+@pytest.fixture(scope="module")
+def banco_serving(postgres_servidor: str) -> Iterator[str]:
+    """Banco `serving` com as migrações S### e o `flink_writer` com login (fase 3)."""
+    from db.papeis import definir_senhas
+
+    nome = criar_banco(postgres_servidor)
+    dsn = trocar_banco(postgres_servidor, nome)
+    migrar(dsn, PASTA_SERVING)
+    definir_senhas(dsn, {"flink_writer": SENHA_TESTE["flink_writer"]})
+    yield dsn
+    apagar_banco(postgres_servidor, nome)

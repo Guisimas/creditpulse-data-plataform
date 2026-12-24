@@ -1,4 +1,4 @@
-"""Logs JSON estruturados do componente `infra` (FR-033).
+"""Logs JSON estruturados do componente `infra`.
 
 Cada linha é um objeto JSON em `stderr` com `momento`, `nivel`, `componente`, `evento`,
 `mensagem` e os campos extras. Campos cujo nome indica credencial nunca são gravados.

@@ -1,6 +1,6 @@
 """Registro de veredito das verificações (contrato `spikes/veredito.schema.json`).
 
-Regras (data model, FR-002, FR-003, FR-011):
+Regras (data model):
 - `aprovado` exige duas execuções seguidas com sucesso, com o mesmo método e sem falha entre
   elas; trocar de método reinicia a contagem; execuções descartadas não contam.
 - `aprovado_com_excecao` só existe na V3 e exige exceção de privilégio concedida antes da série.
@@ -36,7 +36,7 @@ SCHEMA = SPIKES / "veredito.schema.json"
 FINAIS = frozenset({"aprovado", "aprovado_com_excecao", "reprovado"})
 CLASSES_ERRO = ("rede", "autorizacao", "plataforma", "dados", "outro")
 
-# Ordem dos métodos permitidos (FR-016, FR-018). A ordem orienta os notebooks.
+# Ordem dos métodos permitidos. A ordem orienta os notebooks.
 METODOS: dict[str, list[str]] = {
     V1: ["spark-jdbc", "python-psycopg"],
     V2: ["sp+spark", "sp+python", "sas+spark", "sas+python"],

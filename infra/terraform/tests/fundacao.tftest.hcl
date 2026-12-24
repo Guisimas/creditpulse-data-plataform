@@ -12,6 +12,8 @@ mock_provider "azurerm" {
 
 mock_provider "time" {}
 
+mock_provider "azuread" {}
+
 variables {
   subscription_id = "00000000-0000-0000-0000-000000000003"
   ip_local        = "203.0.113.10"
@@ -23,7 +25,7 @@ run "firewall_so_para_o_ip_local" {
 
   assert {
     condition     = tolist(keys(module.postgres.regras_firewall)) == tolist(["ip-local"])
-    error_message = "O banco só pode ter a regra de firewall ip-local (FR-006)."
+    error_message = "O banco só pode ter a regra de firewall ip-local."
   }
 
   assert {
@@ -42,17 +44,17 @@ run "banco_pronto_para_cdc_com_tls" {
 
   assert {
     condition     = module.postgres.bancos == tolist(["oltp", "serving"])
-    error_message = "O servidor precisa ter os bancos oltp e serving (FR-001)."
+    error_message = "O servidor precisa ter os bancos oltp e serving."
   }
 
   assert {
     condition     = module.postgres.parametros["wal_level"] == "logical" && module.postgres.parametros["max_replication_slots"] == "10" && module.postgres.parametros["max_wal_senders"] == "10"
-    error_message = "Replicação lógica e slots precisam estar configurados (FR-008)."
+    error_message = "Replicação lógica e slots precisam estar configurados."
   }
 
   assert {
     condition     = module.postgres.parametros["require_secure_transport"] == "on"
-    error_message = "TLS precisa ser obrigatório (FR-006)."
+    error_message = "TLS precisa ser obrigatório."
   }
 }
 
@@ -60,8 +62,8 @@ run "segredos_e_recursos_das_fases_seguintes" {
   command = plan
 
   assert {
-    condition     = module.keyvault.nomes_segredos == tolist(["pg-admin-senha", "pg-debezium-senha", "pg-simulador-senha"])
-    error_message = "As três senhas precisam ir para o cofre (FR-005)."
+    condition     = module.keyvault.nomes_segredos == tolist(["flink-sp-segredo", "pg-admin-senha", "pg-debezium-senha", "pg-flink-senha", "pg-simulador-senha"])
+    error_message = "As quatro senhas precisam ir para o cofre (fase 3)."
   }
 
   assert {
@@ -95,7 +97,7 @@ run "orcamento_padrao_de_5_dolares" {
 
   assert {
     condition     = module.budget.valor_usd == 5
-    error_message = "O orçamento padrão precisa ser US$ 5 (FR-007)."
+    error_message = "O orçamento padrão precisa ser US$ 5."
   }
 
   assert {
@@ -112,4 +114,56 @@ run "ip_local_invalido_e_recusado" {
   }
 
   expect_failures = [var.ip_local]
+}
+
+# Fase 3: o service principal do Flink só tem papel no container bronze, e nenhuma
+# saída expõe a senha dele (ela vai só para o cofre).
+run "identidade_flink_so_no_container_bronze" {
+  command = plan
+
+  override_resource {
+    target          = module.storage.azurerm_storage_container.this["bronze"]
+    override_during = plan
+    values = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/conta/blobServices/default/containers/bronze"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_flink.azuread_application.this
+    override_during = plan
+    values = {
+      id        = "/applications/11111111-2222-3333-4444-666666666666"
+      client_id = "11111111-2222-3333-4444-555555555555"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_flink.azuread_application_password.this
+    override_during = plan
+    values = {
+      value    = "segredo-de-teste"
+      end_date = "2099-01-01T00:00:00Z"
+    }
+  }
+
+  assert {
+    condition     = module.identidade_flink.escopo_papel == module.storage.bronze_id
+    error_message = "O papel do Flink precisa ter como escopo só o container bronze."
+  }
+
+  assert {
+    condition     = endswith(module.identidade_flink.escopo_papel, "/containers/bronze")
+    error_message = "O escopo do papel do Flink precisa ser o container bronze, não a conta."
+  }
+
+  assert {
+    condition     = module.identidade_flink.papel == "Storage Blob Data Contributor"
+    error_message = "O Flink precisa do papel Storage Blob Data Contributor."
+  }
+
+  assert {
+    condition     = !contains([output.flink_sp_client_id, output.flink_sp_tenant_id, output.adls_conta], "segredo-de-teste")
+    error_message = "Nenhuma saída pode expor a senha do service principal do Flink."
+  }
 }

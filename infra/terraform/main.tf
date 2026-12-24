@@ -1,4 +1,4 @@
-# Ambiente de nuvem da fase 1 (FR-001): servidor Postgres com os bancos `oltp` e `serving`, data
+# Ambiente de nuvem da fase 1: servidor Postgres com os bancos `oltp` e `serving`, data
 # lake, cofre de segredos, tópico do Event Grid, Function App, Log Analytics e orçamento.
 
 locals {
@@ -13,16 +13,16 @@ locals {
 data "azurerm_client_config" "atual" {}
 
 # Estável enquanto o ambiente existe; muda a cada recriação, o que evita colisão com um cofre
-# ainda retido depois do `destroy` (research R3).
+# ainda retido depois do `destroy`.
 resource "random_string" "sufixo" {
   length  = 6
   upper   = false
   special = false
 }
 
-# Senhas geradas aqui e guardadas só no cofre; nenhuma aparece nas saídas (FR-005).
+# Senhas geradas aqui e guardadas só no cofre; nenhuma aparece nas saídas.
 resource "random_password" "banco" {
-  for_each         = toset(["admin", "simulador", "debezium"])
+  for_each         = toset(["admin", "simulador", "debezium", "flink"])
   length           = 32
   special          = true
   override_special = "-_"
@@ -78,8 +78,20 @@ module "keyvault" {
     pg-admin-senha     = random_password.banco["admin"].result
     pg-simulador-senha = random_password.banco["simulador"].result
     pg-debezium-senha  = random_password.banco["debezium"].result
+    # Fase 3: papel flink_writer do banco serving.
+    pg-flink-senha = random_password.banco["flink"].result
+    # Fase 3: senha do service principal do Flink no data lake.
+    flink-sp-segredo = module.identidade_flink.segredo
   }
   tags = local.tags
+}
+
+# Fase 3: identidade do sink Parquet, com papel só no container bronze.
+module "identidade_flink" {
+  source = "./modules/identidade_flink"
+
+  nome             = "sp-creditpulse-flink-${local.s}"
+  escopo_container = module.storage.bronze_id
 }
 
 module "eventgrid" {

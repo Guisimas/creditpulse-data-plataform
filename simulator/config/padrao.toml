@@ -1,5 +1,5 @@
-# Configuração padrão do simulador. Com a semente, determina exatamente os dados do histórico
-# (FR-020). Só [ao_vivo] e a semente aceitam sobrescrita por variável de ambiente ou opção.
+# Configuração padrão do simulador. Com a semente, determina exatamente os dados do histórico.
+# Só [ao_vivo] e a semente aceitam sobrescrita por variável de ambiente ou opção.
 
 semente = 20261211
 
@@ -45,7 +45,9 @@ atraso_maximo_dias = 45
 [rajadas]
 por_mes = 8
 propostas = [5, 8]
-janela_minutos_simulados = 10
+# 9 min: a janela HOP do velocity (10 min, passo de 1 min) só garante ver juntas
+# as propostas que cabem em 10 - 1 min. Com 10, uma rajada de 9 min 14 s escapava (ADR 012, decisão 18).
+janela_minutos_simulados = 9
 tipos = ["cpf", "dispositivo"]
 
 [concentracao]
@@ -55,7 +57,16 @@ inicio = 2025-09-01
 fim = 2025-09-21
 multiplicador = 3.0
 
+# Concentração durante a sessão ao vivo (fase 3, FR-017a): o histórico não muda. Os dias são contados
+# a partir do fim do histórico (dia 1 = primeiro dia ao vivo).
+[concentracao_ao_vivo]
+modalidade = "pessoal"
+uf = "BA"
+inicio_dia = 30
+fim_dia = 44
+multiplicador = 3.0
+
 [ao_vivo]
-ritmo_originacao = 20         # linhas por segundo, 5 a 50 (FR-025)
+ritmo_originacao = 20         # linhas por segundo, 5 a 50
 segundos_por_dia = 60
 max_minutos = 120

@@ -1,4 +1,4 @@
-"""Exceção de privilégio da V3 (FR-011): concede `azure_pg_admin` ao usuário do Debezium.
+"""Exceção de privilégio da V3: concede `azure_pg_admin` ao usuário do Debezium.
 
 Só pode ser usada depois de uma falha da V3 com privilégio mínimo. O erro original dessa falha
 e a permissão concedida vão para `excecoes` no registro da V3; a revogação é feita pelo

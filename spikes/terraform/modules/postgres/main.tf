@@ -1,5 +1,5 @@
 # Servidor Postgres da fase: B1MS com 32 GiB (oferta gratuita de 12 meses), bancos `oltp` e
-# `serving`, replicação lógica ligada e TLS obrigatório (research R4, R5, R6).
+# `serving`, replicação lógica ligada e TLS obrigatório.
 
 variable "nome" {
   type = string
@@ -27,7 +27,7 @@ resource "random_password" "admin" {
   override_special = "-_"
 }
 
-# Senhas dos usuários de teste, aplicadas pelo `make seed-spike` (FR-009, FR-011).
+# Senhas dos usuários de teste, aplicadas pelo `make seed-spike`.
 resource "random_password" "databricks_spike" {
   length           = 32
   special          = true
@@ -84,7 +84,7 @@ resource "azurerm_postgresql_flexible_server_firewall_rule" "ip_local" {
   end_ip_address   = var.ip_local
 }
 
-# Regra ampla só durante a sonda de rede e a V1, no máximo 60 min (FR-009).
+# Regra ampla só durante a sonda de rede e a V1, no máximo 60 min.
 resource "azurerm_postgresql_flexible_server_firewall_rule" "acesso_amplo" {
   count            = var.acesso_amplo_temporario ? 1 : 0
   name             = "acesso-amplo-temporario"

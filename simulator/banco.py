@@ -1,4 +1,4 @@
-"""Acesso ao banco do simulador: conexão, COPY, UPDATE em lote e reconexão (research R14; FR-026).
+"""Acesso ao banco do simulador: conexão, COPY, UPDATE em lote e reconexão.
 
 Toda escrita roda dentro de `Banco.executar(unidade)`: a unidade abre uma transação, lê o estado
 de que precisa e grava. Se a conexão cair, a transação é desfeita, o simulador reconecta com

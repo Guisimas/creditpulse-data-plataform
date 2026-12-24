@@ -1,4 +1,4 @@
-"""Operação do ambiente de nuvem da fase 1 (FR-001 a FR-005).
+"""Operação do ambiente de nuvem da fase 1.
 
 Uso: `python -m infra.operar bootstrap | up | down | env`
 
@@ -43,18 +43,25 @@ CHAVES_GERADAS = (
     "PG_ADMIN_SENHA",
     "PG_SIMULADOR_SENHA",
     "PG_DEBEZIUM_SENHA",
+    "PG_FLINK_SENHA",
     "PG_BANCO_OLTP",
     "PG_BANCO_SERVING",
     "KEY_VAULT_URI",
     "ADLS_CONTA",
     "EVENTGRID_TOPICO_ENDPOINT",
     "FUNCTION_APP_NOME",
+    "FLINK_SP_CLIENT_ID",
+    "FLINK_SP_TENANT_ID",
+    "FLINK_SP_CLIENT_SECRET",
 )
 SEGREDOS_COFRE = {
     "PG_ADMIN_SENHA": "pg-admin-senha",
     "PG_SIMULADOR_SENHA": "pg-simulador-senha",
     "PG_DEBEZIUM_SENHA": "pg-debezium-senha",
+    "PG_FLINK_SENHA": "pg-flink-senha",  # fase 3: papel flink_writer
+    "FLINK_SP_CLIENT_SECRET": "flink-sp-segredo",  # fase 3: OAuth do sink Parquet
 }
+AVISO_VENCIMENTO_DIAS = 15
 CABECALHO_GERADO = "# --- Gerado por `make env` (Terraform e Key Vault); não editar ---"
 
 log = Log()
@@ -217,8 +224,11 @@ def grupo_existe(nome: str, assinatura: str) -> bool:
     return az("group", "exists", "-n", nome, "--subscription", assinatura).lower() == "true"
 
 
+_GITLEAKS_ACHADO = 3
+
+
 def varrer_segredos(arquivo: Path) -> None:
-    """Roda o gitleaks (Docker) sobre o log; achado = falha (SC-003)."""
+    """Roda o gitleaks (Docker) sobre o log; achado = falha."""
     try:
         docker = _executavel("docker")
     except PreCondicao:
@@ -229,13 +239,15 @@ def varrer_segredos(arquivo: Path) -> None:
             docker, "run", "--rm", "-v", f"{arquivo.parent}:/logs",
             "ghcr.io/gitleaks/gitleaks:v8.28.0",
             "dir", f"/logs/{arquivo.name}", "--redact", "--no-banner",
+            "--exit-code", str(_GITLEAKS_ACHADO),
         ],
         env={**os.environ, "MSYS_NO_PATHCONV": "1"},
         capture_output=True,
         text=True,
         check=False,
     )
-    if resultado.returncode == 1:
+    # Código próprio para achado: o 1 também sai do `docker run` com o daemon parado.
+    if resultado.returncode == _GITLEAKS_ACHADO:
         raise Falha(f"gitleaks encontrou possível segredo em {arquivo.name}")
     if resultado.returncode != 0:
         log.aviso("varredura_pulada", "gitleaks não rodou; rode `make segredos` depois")
@@ -446,6 +458,20 @@ def ler_segredo(uri_cofre: str, nome: str) -> str:
     return SecretClient(vault_url=uri_cofre, credential=credencial).get_secret(nome).value or ""
 
 
+def avisar_vencimento(saidas: Mapping[str, str], agora: datetime | None = None) -> int | None:
+    """Dias até o vencimento da senha do service principal do Flink; avisa a 15 dias ou menos."""
+    vencimento = saidas.get("flink_sp_vencimento")
+    if not vencimento:
+        return None
+    fim = datetime.fromisoformat(vencimento.replace("Z", "+00:00"))
+    dias = (fim - (agora or datetime.now(UTC))).days
+    if dias <= AVISO_VENCIMENTO_DIAS:
+        log.aviso("segredo_flink_vencendo",
+                  f"a senha do service principal do Flink vence em {dias} dias: "
+                  "rode `make infra-up` para gerar outra", dias=dias)
+    return dias
+
+
 def montar_env(saidas: Mapping[str, str], segredo) -> dict[str, str]:
     if not saidas.get("key_vault_uri"):
         raise PreCondicao("o ambiente não foi criado: rode `make infra-up` antes")
@@ -458,9 +484,13 @@ def montar_env(saidas: Mapping[str, str], segredo) -> dict[str, str]:
         "ADLS_CONTA": saidas["adls_conta"],
         "EVENTGRID_TOPICO_ENDPOINT": saidas["eventgrid_topico_endpoint"],
         "FUNCTION_APP_NOME": saidas["function_app_nome"],
+        # Fase 3: identidade do Flink no data lake.
+        "FLINK_SP_CLIENT_ID": saidas["flink_sp_client_id"],
+        "FLINK_SP_TENANT_ID": saidas["flink_sp_tenant_id"],
     }
     for chave, nome in SEGREDOS_COFRE.items():
         gerados[chave] = segredo(saidas["key_vault_uri"], nome)
+    avisar_vencimento(saidas)
     return gerados
 
 

@@ -19,11 +19,16 @@ SAIDAS = {
     "function_app_nome": "func-creditpulse-abc123",
     "resource_group": "rg-creditpulse",
     "key_vault_nome": "kv-creditpulse-abc123",
+    "flink_sp_client_id": "11111111-2222-3333-4444-555555555555",
+    "flink_sp_tenant_id": "00000000-0000-0000-0000-000000000001",
+    "flink_sp_vencimento": "2099-01-01T00:00:00Z",
 }
 SEGREDOS = {
     "pg-admin-senha": "Adm1n-segredo_XYZ",
     "pg-simulador-senha": "S1mul-segredo_XYZ",
     "pg-debezium-senha": "Deb3z-segredo_XYZ",
+    "pg-flink-senha": "Fl1nk-segredo_XYZ",
+    "flink-sp-segredo": "Sp-segredo~XYZ",
 }
 
 
@@ -108,6 +113,10 @@ def test_env_preserva_operador_e_grava_gerados(tmp_path: Path):
     assert valores["PG_HOST"] == SAIDAS["pg_host"]
     assert valores["PG_SIMULADOR_SENHA"] == SEGREDOS["pg-simulador-senha"]
     assert valores["PG_BANCO_OLTP"] == "oltp"
+    assert valores["PG_FLINK_SENHA"] == SEGREDOS["pg-flink-senha"]  # fase 3
+    assert valores["FLINK_SP_CLIENT_ID"] == SAIDAS["flink_sp_client_id"]  # fase 3
+    assert valores["FLINK_SP_TENANT_ID"] == SAIDAS["flink_sp_tenant_id"]
+    assert valores["FLINK_SP_CLIENT_SECRET"] == SEGREDOS["flink-sp-segredo"]
     assert texto.count("PG_HOST=") == 1
     assert set(escritas) == set(operar.CHAVES_GERADAS)
 
@@ -119,6 +128,20 @@ def test_env_reescrito_duas_vezes_fica_igual(tmp_path: Path):
     primeiro = arquivo.read_text(encoding="utf-8")
     operar.escrever_env(operar.montar_env(SAIDAS, _segredo), arquivo)
     assert arquivo.read_text(encoding="utf-8") == primeiro
+
+
+def test_aviso_a_15_dias_do_vencimento_do_segredo_do_flink(capsys):
+    from datetime import UTC, datetime
+
+    agora = datetime(2026, 12, 1, tzinfo=UTC)
+    longe = {**SAIDAS, "flink_sp_vencimento": "2027-01-30T00:00:00Z"}
+    assert operar.avisar_vencimento(longe, agora) == 60
+    assert "segredo_flink_vencendo" not in capsys.readouterr().err
+    perto = {**SAIDAS, "flink_sp_vencimento": "2026-12-11T00:00:00Z"}
+    assert operar.avisar_vencimento(perto, agora) == 10
+    erro = capsys.readouterr().err
+    assert "segredo_flink_vencendo" in erro
+    assert SEGREDOS["flink-sp-segredo"] not in erro
 
 
 def test_env_sem_ambiente_criado_e_pre_condicao():
@@ -148,7 +171,7 @@ def test_comando_env_nao_imprime_segredos(monkeypatch, tmp_path, capsys):
 
 
 def test_nenhuma_saida_do_terraform_expoe_segredo():
-    """FR-005: senhas só no cofre; as saídas trazem nomes e endereços."""
+    """Senhas só no cofre; as saídas trazem nomes e endereços."""
     texto = (operar.TF_DIR / "outputs.tf").read_text(encoding="utf-8")
     nomes = re.findall(r'output\s+"([^"]+)"', texto)
     assert nomes, "nenhuma saída encontrada"

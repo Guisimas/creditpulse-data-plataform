@@ -1,4 +1,4 @@
-"""Cria e corrige os tópicos do Redpanda a partir de `connect/topicos.toml` (FR-016; research C4).
+"""Cria e corrige os tópicos do Redpanda a partir de `connect/topicos.toml`.
 
 Uso: `python -m connect.topicos [--arquivo connect/topicos.toml]`
 

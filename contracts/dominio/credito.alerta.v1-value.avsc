@@ -1,8 +1,8 @@
 {
-  "doc": "Alerta de crédito (PRD, seção 5). Produtor: Flink (fase 3). O CPF aparece sempre mascarado (***.456.789-**).",
+  "doc": "Alerta de crédito. Produtor: Flink (fase 3). O CPF aparece sempre mascarado (***.456.789-**).",
   "fields": [
     {
-      "doc": "UUIDv5 determinístico de tipo + entidade + janela (princípio II).",
+      "doc": "UUIDv5 determinístico de tipo + entidade + janela.",
       "name": "alerta_id",
       "type": {
         "logicalType": "uuid",

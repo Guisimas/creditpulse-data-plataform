@@ -1,6 +1,5 @@
 # Aplicação de funções dos alertas: plano Flex Consumption (FC1), Python 3.12, identidade
-# gerenciada e storage próprio sem chave compartilhada. Nenhum código é publicado nesta fase
-# (research R7; FR-009).
+# gerenciada e storage próprio sem chave compartilhada. Nenhum código é publicado nesta fase.
 
 variable "nome" {
   type = string

@@ -1,4 +1,4 @@
-"""V3: captura de insert e update do Postgres na nuvem pelo Debezium local (SC-005, FR-011).
+"""V3: captura de insert e update do Postgres na nuvem pelo Debezium local.
 
 Passos: registra o conector, insere e atualiza linhas e mede a latência do commit
 (`source.ts_ms`) até a mensagem no tópico; confere o `before` completo no update; pausa o
@@ -332,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
     if not bloco["sucesso"] and bloco.get("classe_erro") == "autorizacao":
         log.aviso(
             "se o Debezium falhou só com privilégio mínimo: make spike-excecao-privilegio "
-            "e rode a V3 de novo (FR-011)"
+            "e rode a V3 de novo"
         )
     return 0 if bloco["sucesso"] else 1
 

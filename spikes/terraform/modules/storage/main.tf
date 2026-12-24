@@ -1,4 +1,4 @@
-# ADLS Gen2 da fase: sem chave de acesso, sem acesso anônimo, só HTTPS e TLS 1.2 (FR-019).
+# ADLS Gen2 da fase: sem chave de acesso, sem acesso anônimo, só HTTPS e TLS 1.2.
 
 variable "nome" {
   type = string

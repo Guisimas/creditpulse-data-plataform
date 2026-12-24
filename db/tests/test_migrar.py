@@ -1,4 +1,4 @@
-"""Executor de migrações: ordem, registro, idempotência, atomicidade e checksum (FR-012, FR-013)."""
+"""Executor de migrações: ordem, registro, idempotência, atomicidade e checksum."""
 
 from __future__ import annotations
 
@@ -112,7 +112,7 @@ def test_nome_fora_do_padrao_e_recusado(tmp_path: Path):
 
 
 def test_ate_aplica_so_ate_a_versao_pedida(banco_vazio):
-    """`--ate`: a preparação aplica a V007 e deixa a V008 para o teste da US4 (research C12)."""
+    """`--ate`: a preparação aplica a V007 e deixa a V008 para o teste de evolução do schema."""
     todas = [m.versao for m in descobrir(PASTA_PADRAO)]
     alvo = 7
     assert migrar(banco_vazio, ate=alvo) == [v for v in todas if v <= alvo]
@@ -138,3 +138,44 @@ def test_main_aceita_ate(monkeypatch):
     monkeypatch.setattr(executor, "migrar", falso)
     assert executor.main(["--dsn", "host=x", "--ate", "7"]) == 0
     assert chamadas == {"dsn": "host=x", "ate": 7}
+
+
+# ------------------------------------------------------------------ fase 3: banco serving
+
+
+def test_banco_serving_aplica_a_pasta_propria_e_registra_no_proprio_banco(banco_vazio):
+    from db.migrar import PASTA_SERVING
+
+    versoes = [m.versao for m in descobrir(PASTA_SERVING)]
+    assert versoes[:2] == [1, 2]
+    assert all(m.caminho.name.startswith("S") for m in descobrir(PASTA_SERVING))
+    assert executor.main(["--banco", "serving", "--dsn", banco_vazio]) == 0
+    assert _versoes_registradas(banco_vazio) == versoes
+    with psycopg.connect(banco_vazio) as conn:
+        assert conn.execute("SELECT to_regclass('serving.posicao_contrato')").fetchone()[0]
+        assert conn.execute("SELECT to_regclass('core.contrato')").fetchone()[0] is None
+
+
+def test_oltp_e_serving_nao_misturam_versoes(postgres_servidor):
+    from db.migrar import PASTA_SERVING
+    from db.tests.fixtures import apagar_banco, criar_banco, trocar_banco
+
+    oltp, serving = criar_banco(postgres_servidor), criar_banco(postgres_servidor)
+    try:
+        dsn_oltp = trocar_banco(postgres_servidor, oltp)
+        dsn_serving = trocar_banco(postgres_servidor, serving)
+        migrar(dsn_oltp, PASTA_PADRAO)
+        migrar(dsn_serving, PASTA_SERVING)
+        assert _versoes_registradas(dsn_oltp) == [m.versao for m in descobrir(PASTA_PADRAO)]
+        assert _versoes_registradas(dsn_serving) == [m.versao for m in descobrir(PASTA_SERVING)]
+        assert migrar(dsn_serving, PASTA_SERVING) == []
+    finally:
+        apagar_banco(postgres_servidor, oltp)
+        apagar_banco(postgres_servidor, serving)
+
+
+def test_pasta_que_mistura_prefixos_e_erro(tmp_path: Path):
+    (tmp_path / "V001__a.sql").write_text("SELECT 1;", encoding="utf-8")
+    (tmp_path / "S002__b.sql").write_text("SELECT 1;", encoding="utf-8")
+    with pytest.raises(ValueError, match="mistura"):
+        descobrir(tmp_path)

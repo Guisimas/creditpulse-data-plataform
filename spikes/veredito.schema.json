@@ -123,7 +123,7 @@
     },
     "excecoes": {
       "type": "array",
-      "description": "Só V3: exceções de privilégio concedidas (FR-011).",
+      "description": "Só V3: exceções de privilégio concedidas.",
       "items": {
         "type": "object",
         "required": [

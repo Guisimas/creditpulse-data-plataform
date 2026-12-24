@@ -1,5 +1,5 @@
 # Databricks notebook source
-# V2: leitura do Parquet de teste no ADLS (FR-016, research R2).
+# V2: leitura do Parquet de teste no ADLS.
 # Tenta, nesta ordem, service principal com Spark, service principal com Python no driver, SAS
 # de delegação com Spark e SAS com Python; para no primeiro que funcionar. Também testa uma
 # credencial inválida, que deve dar erro de autorização e não de rede (história 2, cenário 3).

@@ -1,4 +1,4 @@
-# Imagem de operação da fase 2 (research C14): serviço `monitor-slot` da stack.
+# Imagem de operação da fase 2: serviço `monitor-slot` da stack.
 # Construída a partir da raiz do repositório (docker compose build monitor-slot).
 # Credenciais chegam só em tempo de execução, por variáveis do compose; nada sensível na imagem.
 FROM python:3.12-slim

@@ -1,6 +1,6 @@
-"""Modo ao vivo sobre um histórico reduzido (FR-025, SC-008).
+"""Modo ao vivo sobre um histórico reduzido.
 
-`segundos_por_dia = 3` e `duracao_max_s` (parâmetro interno, contracts/configuracao-simulador.md)
+`segundos_por_dia = 3` e `duracao_max_s` (parâmetro interno)
 mantêm o teste em segundos.
 """
 
