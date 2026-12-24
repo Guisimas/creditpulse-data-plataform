@@ -1,0 +1,150 @@
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+{"momento": "2026-12-15T17:19:47.946+00:00", "nivel": "erro", "componente": "flink", "evento": "reconciliacao_falhou", "mensagem": "TimeoutError: o atraso de consumo não zerou em 900 s: {'flink-arquivamento': 0, 'flink-espelho': 0, 'flink-validador': 0, 'flink-concentracao': 13714, 'flink-posicao': 0, 'flink-velocity': 0, 'flink-carteira': 2936}"}
+make: *** [Makefile:160: reconciliar-serving] Error 1
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+{"momento": "2026-12-15T17:29:20.174+00:00", "nivel": "info", "componente": "flink", "evento": "estabilizado", "mensagem": "", "espera_s": 541.8}
+DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	WorkloadIdentityCredential: WorkloadIdentityCredential authentication unavailable. The workload options are not fully configured. See the troubleshooting guide for more information: https://aka.ms/azsdk/python/identity/workloadidentitycredential/troubleshoot. Missing required arguments: 'tenant_id', 'client_id', 'token_file_path'.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. Token request error: (invalid_request) Identity not found
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	VisualStudioCodeCredential: VisualStudioCodeCredential requires the 'azure-identity-broker' package to be installed. You must also ensure you have the Azure Resources extension installed and have signed in to Azure via Visual Studio Code.
+	AzureCliCredential: Azure CLI not found on path
+	AzurePowerShellCredential: PowerShell is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+	BrokerCredential: InteractiveBrowserBrokerCredential unavailable. The 'azure-identity-broker' package is required to use brokered authentication.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	WorkloadIdentityCredential: WorkloadIdentityCredential authentication unavailable. The workload options are not fully configured. See the troubleshooting guide for more information: https://aka.ms/azsdk/python/identity/workloadidentitycredential/troubleshoot. Missing required arguments: 'tenant_id', 'client_id', 'token_file_path'.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. Token request error: (invalid_request) Identity not found
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	VisualStudioCodeCredential: VisualStudioCodeCredential requires the 'azure-identity-broker' package to be installed. You must also ensure you have the Azure Resources extension installed and have signed in to Azure via Visual Studio Code.
+	AzureCliCredential: Azure CLI not found on path
+	AzurePowerShellCredential: PowerShell is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+	BrokerCredential: InteractiveBrowserBrokerCredential unavailable. The 'azure-identity-broker' package is required to use brokered authentication.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	WorkloadIdentityCredential: WorkloadIdentityCredential authentication unavailable. The workload options are not fully configured. See the troubleshooting guide for more information: https://aka.ms/azsdk/python/identity/workloadidentitycredential/troubleshoot. Missing required arguments: 'tenant_id', 'client_id', 'token_file_path'.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. Token request error: (invalid_request) Identity not found
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	VisualStudioCodeCredential: VisualStudioCodeCredential requires the 'azure-identity-broker' package to be installed. You must also ensure you have the Azure Resources extension installed and have signed in to Azure via Visual Studio Code.
+	AzureCliCredential: Azure CLI not found on path
+	AzurePowerShellCredential: PowerShell is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+	BrokerCredential: InteractiveBrowserBrokerCredential unavailable. The 'azure-identity-broker' package is required to use brokered authentication.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	WorkloadIdentityCredential: WorkloadIdentityCredential authentication unavailable. The workload options are not fully configured. See the troubleshooting guide for more information: https://aka.ms/azsdk/python/identity/workloadidentitycredential/troubleshoot. Missing required arguments: 'tenant_id', 'client_id', 'token_file_path'.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. Token request error: (invalid_request) Identity not found
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	VisualStudioCodeCredential: VisualStudioCodeCredential requires the 'azure-identity-broker' package to be installed. You must also ensure you have the Azure Resources extension installed and have signed in to Azure via Visual Studio Code.
+	AzureCliCredential: Azure CLI not found on path
+	AzurePowerShellCredential: PowerShell is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+	BrokerCredential: InteractiveBrowserBrokerCredential unavailable. The 'azure-identity-broker' package is required to use brokered authentication.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+{"momento": "2026-12-15T17:30:51.237+00:00", "nivel": "erro", "componente": "flink", "evento": "reconciliacao_falhou", "mensagem": "ClientAuthenticationError: DefaultAzureCredential failed to retrieve a token from the included credentials.\nAttempted credentials:\n\tEnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.\nVisit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.\n\tWorkloadIdentityCredential: WorkloadIdentityCredential authentication unavailable. The workload options are not fully configured. See the troubleshooting guide for more information: https://aka.ms/azsdk/python/identity/workloadidentitycredential/troubleshoot. Missing required arguments: 'tenant_id', 'client_id', 'token_file_path'.\n\tManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS"}
+make: *** [Makefile:160: reconciliar-serving] Error 1
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+make: *** [Makefile:160: reconciliar-serving] Error 129
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+{"momento": "2026-12-15T17:32:26.115+00:00", "nivel": "info", "componente": "flink", "evento": "estabilizado", "mensagem": "", "espera_s": 30.3}
+{"momento": "2026-12-15T17:32:42.752+00:00", "nivel": "info", "componente": "flink", "evento": "arquivo_lido", "mensagem": "", "sessoes": ["2026-12-15T17:04:07Z"], "origem": "adls"}
+{"momento": "2026-12-15T17:32:42.830+00:00", "nivel": "info", "componente": "flink", "evento": "reconciliacao_concluida", "mensagem": "", "ok": true, "sessao": "20261215T173125Z"}
+{
+  "sessao": "20261215T173125Z",
+  "momento": "2026-12-15T17:32:26+00:00",
+  "por_modalidade": {
+    "cartao": {
+      "qtd_oltp": 8040,
+      "qtd_serving": 8040,
+      "saldo_oltp": "14637696.77",
+      "saldo_serving": "14637696.77",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "consignado": {
+      "qtd_oltp": 7494,
+      "qtd_serving": 7494,
+      "saldo_oltp": "97265396.93",
+      "saldo_serving": "97265396.93",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "pessoal": {
+      "qtd_oltp": 11197,
+      "qtd_serving": 11197,
+      "saldo_oltp": "93054757.28",
+      "saldo_serving": "93054757.28",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    }
+  },
+  "por_status": {
+    "ativo": {
+      "oltp": 26731,
+      "serving": 26731,
+      "diferenca": 0
+    },
+    "baixado_prejuizo": {
+      "oltp": 656,
+      "serving": 656,
+      "diferenca": 0
+    },
+    "liquidado": {
+      "oltp": 2775,
+      "serving": 2775,
+      "diferenca": 0
+    }
+  },
+  "duplicidades": {
+    "posicao_contrato": 0,
+    "transicao_faixa": 0,
+    "alerta": 0
+  },
+  "arquivo": {
+    "cliente": {
+      "linhas": 20683,
+      "mensagens": 20683,
+      "diferenca": 0
+    },
+    "proposta": {
+      "linhas": 46030,
+      "mensagens": 46030,
+      "diferenca": 0
+    },
+    "contrato": {
+      "linhas": 30162,
+      "mensagens": 30162,
+      "diferenca": 0
+    },
+    "parcela": {
+      "linhas": 588901,
+      "mensagens": 588901,
+      "diferenca": 0
+    },
+    "pagamento": {
+      "linhas": 151059,
+      "mensagens": 151059,
+      "diferenca": 0
+    },
+    "calendario_operacional": {
+      "linhas": 371,
+      "mensagens": 371,
+      "diferenca": 0
+    }
+  },
+  "ok": true
+}

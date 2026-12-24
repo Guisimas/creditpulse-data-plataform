@@ -1,0 +1,85 @@
+{
+  "sessao": "20261216T005611Z",
+  "momento": "2026-12-16T01:11:04+00:00",
+  "por_modalidade": {
+    "cartao": {
+      "qtd_oltp": 6596,
+      "qtd_serving": 6596,
+      "saldo_oltp": "10456344.89",
+      "saldo_serving": "10456344.89",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "consignado": {
+      "qtd_oltp": 9795,
+      "qtd_serving": 9795,
+      "saldo_oltp": "106202244.42",
+      "saldo_serving": "106202244.42",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "pessoal": {
+      "qtd_oltp": 12939,
+      "qtd_serving": 12939,
+      "saldo_oltp": "91631202.02",
+      "saldo_serving": "91631202.02",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    }
+  },
+  "por_status": {
+    "ativo": {
+      "oltp": 29330,
+      "serving": 29330,
+      "diferenca": 0
+    },
+    "baixado_prejuizo": {
+      "oltp": 2233,
+      "serving": 2233,
+      "diferenca": 0
+    },
+    "liquidado": {
+      "oltp": 10806,
+      "serving": 10806,
+      "diferenca": 0
+    }
+  },
+  "duplicidades": {
+    "posicao_contrato": 0,
+    "transicao_faixa": 0,
+    "alerta": 0
+  },
+  "arquivo": {
+    "cliente": {
+      "linhas": 28998,
+      "mensagens": 28998,
+      "diferenca": 0
+    },
+    "proposta": {
+      "linhas": 64580,
+      "mensagens": 64580,
+      "diferenca": 0
+    },
+    "contrato": {
+      "linhas": 42369,
+      "mensagens": 42369,
+      "diferenca": 0
+    },
+    "parcela": {
+      "linhas": 828083,
+      "mensagens": 828083,
+      "diferenca": 0
+    },
+    "pagamento": {
+      "linhas": 368234,
+      "mensagens": 368234,
+      "diferenca": 0
+    },
+    "calendario_operacional": {
+      "linhas": 616,
+      "mensagens": 616,
+      "diferenca": 0
+    }
+  },
+  "ok": true
+}

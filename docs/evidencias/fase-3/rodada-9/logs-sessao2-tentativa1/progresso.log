@@ -1,0 +1,5 @@
+2026-12-24T18:59:20Z == passo 5: arquivo e segunda sessão
+2026-12-24T18:59:20Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-24T19:14:54Z fim reconciliar-reconciliacao-sessao1-fim rc=2
+2026-12-24T19:14:54Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+2026-12-24T19:14:54Z inicio reconciliar-reconciliacao-sessao1-fim

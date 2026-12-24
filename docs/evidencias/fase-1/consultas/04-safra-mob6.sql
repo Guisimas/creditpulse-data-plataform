@@ -1,4 +1,4 @@
--- SC-007: over30 no MOB 6 por safra (safras com 6 meses de vida). Esperado: 2025-04 no topo.
+-- Over30 no MOB 6 por safra (safras com 6 meses de vida). Esperado: 2025-04 no topo.
 SELECT to_char(c.data_contratacao, 'YYYY-MM') AS safra,
        count(*) AS contratos,
        round(avg((EXISTS (

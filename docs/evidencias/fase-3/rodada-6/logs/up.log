@@ -1,0 +1,142 @@
+docker compose up -d --build
+ Image creditpulse/connect:3.1.3 Building 
+ Image creditpulse/ops:0.3.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 985B done
+#1 DONE 0.0s
+
+#2 [connect internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.21kB done
+#2 DONE 0.0s
+
+#3 [monitor-slot internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.20kB done
+#3 DONE 0.0s
+
+#4 [connect internal] load metadata for quay.io/debezium/connect:3.1.3.Final
+#4 DONE 0.1s
+
+#5 [connect internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [monitor-slot internal] load metadata for ghcr.io/astral-sh/uv:0.8
+#6 ...
+
+#7 [connect internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.0s
+
+#8 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#8 resolve quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8 0.0s done
+#8 DONE 0.1s
+
+#9 [connect 2/3] RUN cd /tmp     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/7.9.2/confluentinc-kafka-connect-avro-converter-7.9.2.zip"     && unzip -q avro.zip     && mkdir -p /kafka/connect/avro-converter     && cp confluentinc-kafka-connect-avro-converter-7.9.2/lib/*.jar /kafka/connect/avro-converter/     && rm -rf /tmp/avro.zip /tmp/confluentinc-*     && mkdir -p /kafka/jmx     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o /kafka/jmx/jmx_prometheus_javaagent.jar "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/1.0.1/jmx_prometheus_javaagent-1.0.1.jar"
+#9 CACHED
+
+#10 [connect 3/3] COPY jmx-exporter.yml /kafka/jmx/config.yml
+#10 CACHED
+
+#11 [connect] exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:1fedcbf76b0595f31f3173f8129516cfa3945c0a117777067e65fdb889153591 0.0s done
+#11 exporting config sha256:435856134757ffdb82b77e5738c2fe4148aa7fab3cf7ca72380d19ee34bff736 done
+#11 exporting attestation manifest sha256:ae862d6c428069f3d8fe0c2660e96a8eaf1150128bd28f502a62a0ced6f44b6c 0.0s done
+#11 exporting manifest list sha256:033dc00081049c439daf45c622c85d4f7e183a5a009cbc215565212754d33c4a 0.0s done
+#11 naming to docker.io/creditpulse/connect:3.1.3 0.0s done
+#11 unpacking to docker.io/creditpulse/connect:3.1.3 0.0s done
+#11 DONE 0.2s
+
+#12 [monitor-slot internal] load metadata for docker.io/library/python:3.12-slim
+#12 ...
+
+#13 [connect] resolving provenance for metadata file
+#13 DONE 0.0s
+
+#6 [monitor-slot internal] load metadata for ghcr.io/astral-sh/uv:0.8
+#6 DONE 0.7s
+
+#12 [monitor-slot internal] load metadata for docker.io/library/python:3.12-slim
+#12 DONE 0.8s
+
+#14 [monitor-slot internal] load .dockerignore
+#14 transferring context: 427B done
+#14 DONE 0.0s
+
+#15 [monitor-slot internal] load build context
+#15 DONE 0.0s
+
+#16 [monitor-slot] FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#16 resolve ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6 0.1s done
+#16 DONE 0.1s
+
+#17 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#17 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#17 DONE 0.1s
+
+#15 [monitor-slot internal] load build context
+#15 transferring context: 205.90kB done
+#15 DONE 0.0s
+
+#18 [monitor-slot stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv
+#18 CACHED
+
+#19 [monitor-slot stage-0  5/10] WORKDIR /app
+#19 CACHED
+
+#20 [monitor-slot stage-0  9/10] COPY connect ./connect
+#20 CACHED
+
+#21 [monitor-slot stage-0  4/10] RUN if ls /tmp/ca-extra/*.crt > /dev/null 2>&1; then         cat /tmp/ca-extra/*.crt >> /etc/ssl/certs/ca-certificates.crt;     fi; rm -rf /tmp/ca-extra
+#21 CACHED
+
+#22 [monitor-slot stage-0  7/10] RUN uv sync --locked --no-dev --no-install-project
+#22 CACHED
+
+#23 [monitor-slot stage-0  8/10] COPY db ./db
+#23 CACHED
+
+#24 [monitor-slot stage-0  3/10] COPY docker/ca-extra/ /tmp/ca-extra/
+#24 CACHED
+
+#25 [monitor-slot stage-0  6/10] COPY pyproject.toml uv.lock .python-version ./
+#25 CACHED
+
+#26 [monitor-slot stage-0 10/10] RUN useradd --create-home --uid 10001 operador
+#26 CACHED
+
+#27 [monitor-slot] exporting to image
+#27 exporting layers done
+#27 exporting manifest sha256:2ed7b5bd5483b6710f32aed3d26372b0dc8b96c91c3e5df1c00108f5a3f9e5e7 done
+#27 exporting config sha256:3697ae38e953de86c1dcbf6e9a4837475cdcd5ca66c5e79dbbbef2a7f2c9eedc done
+#27 exporting attestation manifest sha256:b1ed4524c359481467dc42419f8d3ad19c98363268cf5f6c7e9facfb230f14d9
+#27 exporting attestation manifest sha256:b1ed4524c359481467dc42419f8d3ad19c98363268cf5f6c7e9facfb230f14d9 0.0s done
+#27 exporting manifest list sha256:c9c5be8c0a652255830e837c1913acc35bd89587a8344066059d92109c7403da 0.0s done
+#27 naming to docker.io/creditpulse/ops:0.3.0 done
+#27 unpacking to docker.io/creditpulse/ops:0.3.0 0.0s done
+#27 DONE 0.2s
+
+#28 [monitor-slot] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image creditpulse/connect:3.1.3 Built 
+ Image creditpulse/ops:0.3.0 Built 
+ Network creditpulse_default Creating 
+ Network creditpulse_default Created 
+ Container creditpulse-redpanda-1 Creating 
+ Container creditpulse-monitor-slot-1 Creating 
+ Container creditpulse-prometheus-1 Creating 
+ Container creditpulse-redpanda-1 Created 
+ Container creditpulse-connect-1 Creating 
+ Container creditpulse-prometheus-1 Created 
+ Container creditpulse-monitor-slot-1 Created 
+ Container creditpulse-connect-1 Created 
+ Container creditpulse-monitor-slot-1 Starting 
+ Container creditpulse-redpanda-1 Starting 
+ Container creditpulse-prometheus-1 Starting 
+ Container creditpulse-monitor-slot-1 Started 
+ Container creditpulse-redpanda-1 Started 
+ Container creditpulse-redpanda-1 Waiting 
+ Container creditpulse-prometheus-1 Started 
+ Container creditpulse-redpanda-1 Healthy 
+ Container creditpulse-connect-1 Starting 
+ Container creditpulse-connect-1 Started 

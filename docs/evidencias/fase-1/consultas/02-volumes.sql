@@ -1,4 +1,4 @@
--- US3 cenário 1: volumes, calendário e tamanho do banco.
+-- Carga histórica, cenário 1: volumes, calendário e tamanho do banco.
 SELECT 'clientes' AS item, count(*)::text AS valor FROM core.cliente
 UNION ALL SELECT 'propostas', count(*)::text FROM core.proposta
 UNION ALL SELECT 'contratos', count(*)::text FROM core.contrato

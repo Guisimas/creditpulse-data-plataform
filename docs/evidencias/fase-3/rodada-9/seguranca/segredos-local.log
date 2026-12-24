@@ -1,0 +1,13 @@
+# make segredos (máquina do operador), 2026-12-24T19:39:17Z
+## dir /repo --config .gitleaks-local.toml
+7:39PM INF scanned ~30350908 bytes (30.35 MB) in 11.5s
+7:39PM INF no leaks found
+rc=0
+## dir /repo/infra/logs --config .gitleaks.toml
+7:39PM INF scanned ~1528273 bytes (1.53 MB) in 991ms
+7:39PM INF no leaks found
+rc=0
+## arquivos versionáveis (git ls-files -co --exclude-standard) --config .gitleaks.toml (a do CI)
+7:39PM INF scanned ~24488007 bytes (24.49 MB) in 8.9s
+7:39PM INF no leaks found
+rc=0

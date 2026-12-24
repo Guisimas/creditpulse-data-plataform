@@ -1,0 +1,20 @@
+2026-12-16T14:07:06Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-16T14:07:06Z inicio flink-build
+2026-12-16T14:07:07Z fim flink-build rc=0
+2026-12-16T14:07:07Z inicio up
+2026-12-16T14:07:21Z fim up rc=0
+2026-12-16T14:07:36Z inicio cdc-up
+2026-12-16T14:08:17Z fim cdc-up rc=0
+2026-12-16T14:08:17Z inicio streaming-up
+2026-12-16T14:09:44Z fim streaming-up rc=0
+2026-12-16T14:09:44Z inicio streaming-status
+2026-12-16T14:09:44Z fim streaming-status rc=0
+2026-12-16T14:09:44Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-16T14:25:18Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=2
+2026-12-16T14:25:18Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+2026-12-16T14:25:18Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-16T14:37:03Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=0
+2026-12-16T14:37:03Z == passo 3/4: ao vivo por 2 h, com injeção de falhas aos 60 min
+2026-12-16T14:37:03Z inicio live
+2026-12-16T14:37:03Z inicio latencia
+2026-12-16T14:37:03Z inicio memoria

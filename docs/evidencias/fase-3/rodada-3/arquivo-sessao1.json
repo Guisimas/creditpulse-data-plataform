@@ -1,0 +1,36 @@
+{
+  "sessao": "20261216T003552Z",
+  "arquivo": {
+    "cliente": {
+      "linhas": 28998,
+      "mensagens": 28998,
+      "diferenca": 0
+    },
+    "proposta": {
+      "linhas": 74134,
+      "mensagens": 74134,
+      "diferenca": 0
+    },
+    "contrato": {
+      "linhas": 160497,
+      "mensagens": 160497,
+      "diferenca": 0
+    },
+    "parcela": {
+      "linhas": 959510,
+      "mensagens": 959510,
+      "diferenca": 0
+    },
+    "pagamento": {
+      "linhas": 368234,
+      "mensagens": 368234,
+      "diferenca": 0
+    },
+    "calendario_operacional": {
+      "linhas": 616,
+      "mensagens": 616,
+      "diferenca": 0
+    }
+  },
+  "ok": true
+}

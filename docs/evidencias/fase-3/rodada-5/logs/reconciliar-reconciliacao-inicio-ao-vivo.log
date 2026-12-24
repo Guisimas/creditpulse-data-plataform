@@ -1,0 +1,92 @@
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+{"momento": "2026-12-16T16:40:09.059+00:00", "nivel": "erro", "componente": "flink", "evento": "reconciliacao_falhou", "mensagem": "TimeoutError: o atraso de consumo não zerou em 900 s: {'flink-validador': 0, 'flink-arquivamento': 0, 'flink-velocity': 0, 'flink-carteira': 32423, 'flink-posicao': 0, 'flink-espelho': 0, 'flink-concentracao': 22408}"}
+make: *** [Makefile:160: reconciliar-serving] Error 1
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+{"momento": "2026-12-16T16:50:06.490+00:00", "nivel": "info", "componente": "flink", "evento": "estabilizado", "mensagem": "", "espera_s": 567.0}
+{"momento": "2026-12-16T16:51:56.579+00:00", "nivel": "info", "componente": "flink", "evento": "arquivo_lido", "mensagem": "", "sessoes": ["2026-12-16T16:24:28Z"], "origem": "adls"}
+{"momento": "2026-12-16T16:51:56.701+00:00", "nivel": "info", "componente": "flink", "evento": "reconciliacao_concluida", "mensagem": "", "ok": true, "sessao": "20261216T164009Z"}
+{
+  "sessao": "20261216T164009Z",
+  "momento": "2026-12-16T16:50:06+00:00",
+  "por_modalidade": {
+    "cartao": {
+      "qtd_oltp": 6508,
+      "qtd_serving": 6508,
+      "saldo_oltp": "10350730.87",
+      "saldo_serving": "10350730.87",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "consignado": {
+      "qtd_oltp": 9869,
+      "qtd_serving": 9869,
+      "saldo_oltp": "106528195.31",
+      "saldo_serving": "106528195.31",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "pessoal": {
+      "qtd_oltp": 12967,
+      "qtd_serving": 12967,
+      "saldo_oltp": "91583867.95",
+      "saldo_serving": "91583867.95",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    }
+  },
+  "por_status": {
+    "ativo": {
+      "oltp": 29344,
+      "serving": 29344,
+      "diferenca": 0
+    },
+    "baixado_prejuizo": {
+      "oltp": 2277,
+      "serving": 2277,
+      "diferenca": 0
+    },
+    "liquidado": {
+      "oltp": 11205,
+      "serving": 11205,
+      "diferenca": 0
+    }
+  },
+  "duplicidades": {
+    "posicao_contrato": 0,
+    "transicao_faixa": 0,
+    "alerta": 0
+  },
+  "arquivo": {
+    "cliente": {
+      "linhas": 29310,
+      "mensagens": 29310,
+      "diferenca": 0
+    },
+    "proposta": {
+      "linhas": 65247,
+      "mensagens": 65247,
+      "diferenca": 0
+    },
+    "contrato": {
+      "linhas": 42826,
+      "mensagens": 42826,
+      "diferenca": 0
+    },
+    "parcela": {
+      "linhas": 837258,
+      "mensagens": 837258,
+      "diferenca": 0
+    },
+    "pagamento": {
+      "linhas": 376809,
+      "mensagens": 376809,
+      "diferenca": 0
+    },
+    "calendario_operacional": {
+      "linhas": 625,
+      "mensagens": 625,
+      "diferenca": 0
+    }
+  },
+  "ok": true
+}

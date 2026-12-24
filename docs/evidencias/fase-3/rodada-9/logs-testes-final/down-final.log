@@ -1,0 +1,47 @@
+uv run python -m flink.operar down --sem-savepoint --tolerante
+{"momento": "2026-12-24T19:39:46.981+00:00", "nivel": "info", "componente": "flink", "evento": "job_cancelado", "mensagem": "", "job": "arquivamento", "id": "fcaf9089260dac6dc0aee03f94f91274"}
+{"momento": "2026-12-24T19:39:46.988+00:00", "nivel": "info", "componente": "flink", "evento": "job_cancelado", "mensagem": "", "job": "espelho", "id": "397d7018c66cc1ffc4de6d53568c1dba"}
+{"momento": "2026-12-24T19:39:46.997+00:00", "nivel": "info", "componente": "flink", "evento": "job_cancelado", "mensagem": "", "job": "concentracao", "id": "89b9f6647666c324595ab74378d2e4c5"}
+{"momento": "2026-12-24T19:39:47.017+00:00", "nivel": "info", "componente": "flink", "evento": "job_cancelado", "mensagem": "", "job": "velocity", "id": "711bdd95e9b834622aeda7b76481d2a8"}
+{"momento": "2026-12-24T19:39:47.032+00:00", "nivel": "info", "componente": "flink", "evento": "job_cancelado", "mensagem": "", "job": "carteira", "id": "8df36bdf0b338816f503149a66d04676"}
+{"momento": "2026-12-24T19:39:47.041+00:00", "nivel": "info", "componente": "flink", "evento": "job_cancelado", "mensagem": "", "job": "posicao", "id": "481b93aeaeda46f42ea88208d968eb93"}
+{"momento": "2026-12-24T19:39:47.050+00:00", "nivel": "info", "componente": "flink", "evento": "job_cancelado", "mensagem": "", "job": "validador", "id": "f414dcc3c064d2848674f2e5fd57ac20"}
+uv run python -m connect.operar down --tolerante
+{"momento": "2026-12-24T19:39:47.808+00:00", "nivel": "info", "componente": "connect", "evento": "conector_removido", "mensagem": "", "conector": "creditpulse-cdc"}
+{"momento": "2026-12-24T19:39:48.009+00:00", "nivel": "info", "componente": "connect", "evento": "slot_removido", "mensagem": "", "slot": "creditpulse_slot", "tentativas": 1}
+docker compose --profile streaming --profile simulador --profile observabilidade down
+ Container creditpulse-prometheus-1 Stopping 
+ Container creditpulse-connect-1 Stopping 
+ Container creditpulse-monitor-slot-1 Stopping 
+ Container creditpulse-taskmanager-1 Stopping 
+ Container creditpulse-prometheus-1 Stopped 
+ Container creditpulse-prometheus-1 Removing 
+ Container creditpulse-prometheus-1 Removed 
+ Container creditpulse-taskmanager-1 Stopped 
+ Container creditpulse-taskmanager-1 Removing 
+ Container creditpulse-taskmanager-1 Removed 
+ Container creditpulse-jobmanager-1 Stopping 
+ Container creditpulse-jobmanager-1 Stopped 
+ Container creditpulse-jobmanager-1 Removing 
+ Container creditpulse-jobmanager-1 Removed 
+ Container creditpulse-connect-1 Stopped 
+ Container creditpulse-connect-1 Removing 
+ Container creditpulse-connect-1 Removed 
+ Container creditpulse-redpanda-1 Stopping 
+ Container creditpulse-redpanda-1 Stopped 
+ Container creditpulse-redpanda-1 Removing 
+ Container creditpulse-redpanda-1 Removed 
+ Container creditpulse-monitor-slot-1 Stopped 
+ Container creditpulse-monitor-slot-1 Removing 
+ Container creditpulse-monitor-slot-1 Removed 
+ Network creditpulse_default Removing 
+ Network creditpulse_default Removed 
+docker volume rm -f creditpulse_flink-checkpoints
+creditpulse_flink-checkpoints
+uv run python -m flink.operar down --sem-savepoint --tolerante
+{"momento": "2026-12-24T20:31:07.157+00:00", "nivel": "aviso", "componente": "flink", "evento": "jobmanager_ausente", "mensagem": "nada a parar"}
+uv run python -m connect.operar down --tolerante
+{"momento": "2026-12-24T20:31:07.481+00:00", "nivel": "info", "componente": "connect", "evento": "slot_removido", "mensagem": "", "slot": "creditpulse_slot", "tentativas": 0}
+docker compose --profile streaming --profile simulador --profile observabilidade down
+docker volume rm -f creditpulse_flink-checkpoints
+creditpulse_flink-checkpoints

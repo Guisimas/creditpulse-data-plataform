@@ -1,0 +1,2 @@
+uv run python -m flink.latencia --duracao-min 120 --saida docs/evidencias/fase-3/latencia-e2e.json
+make: *** [Makefile:187: latencia-e2e] Error 129

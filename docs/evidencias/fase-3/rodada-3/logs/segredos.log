@@ -1,0 +1,20 @@
+MSYS_NO_PATHCONV=1 docker run --rm -v "/home/cp/CreditPulse:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0 dir /repo --config /repo/.gitleaks.toml --redact --no-banner
+Unable to find image 'ghcr.io/gitleaks/gitleaks:v8.28.0' locally
+v8.28.0: Pulling from gitleaks/gitleaks
+91da3791a8e8: Pulling fs layer
+1747dece9491: Pulling fs layer
+daed8b4062ea: Pulling fs layer
+e590f02e913a: Pulling fs layer
+91da3791a8e8: Download complete
+1747dece9491: Download complete
+1747dece9491: Pull complete
+daed8b4062ea: Download complete
+d2925ae08f8e: Download complete
+daed8b4062ea: Pull complete
+e590f02e913a: Download complete
+91da3791a8e8: Pull complete
+e590f02e913a: Pull complete
+Digest: sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854
+Status: Downloaded newer image for ghcr.io/gitleaks/gitleaks:v8.28.0
+[90m1:12AM[0m [32mINF[0m [1mscanned ~6951950 bytes (6.95 MB) in 1.78s[0m
+[90m1:12AM[0m [32mINF[0m [1mno leaks found[0m

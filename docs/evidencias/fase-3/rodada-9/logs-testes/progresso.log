@@ -1,0 +1,10 @@
+2026-12-24T14:47:17Z == passo 1: testes (pilha da sessão derrubada antes)
+2026-12-24T14:47:17Z inicio down-final
+2026-12-24T14:47:18Z fim down-final rc=0
+2026-12-24T14:47:18Z inicio ruff
+2026-12-24T14:47:18Z fim ruff rc=0
+2026-12-24T14:47:18Z inicio pytest
+2026-12-24T15:35:28Z fim pytest rc=1
+2026-12-24T15:35:28Z inicio mvn
+2026-12-24T15:39:30Z fim mvn rc=0
+2026-12-24T15:39:30Z == roteiro concluído (testes)

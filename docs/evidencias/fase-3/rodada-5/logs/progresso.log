@@ -1,0 +1,33 @@
+2026-12-16T15:33:16Z == passo 1: testes (pilha da sessão derrubada antes)
+2026-12-16T15:33:16Z inicio down-final
+2026-12-16T15:33:17Z fim down-final rc=0
+2026-12-16T15:33:17Z inicio ruff
+2026-12-16T15:33:18Z fim ruff rc=0
+2026-12-16T15:33:18Z inicio pytest
+2026-12-16T16:18:47Z fim pytest rc=1
+2026-12-16T16:18:47Z inicio mvn
+2026-12-16T16:21:22Z fim mvn rc=0
+2026-12-16T16:21:22Z == roteiro concluído (testes)
+2026-12-16T16:21:22Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-16T16:21:22Z inicio flink-build
+2026-12-16T16:21:57Z fim flink-build rc=0
+2026-12-16T16:21:57Z inicio up
+2026-12-16T16:22:11Z fim up rc=0
+2026-12-16T16:22:26Z inicio cdc-up
+2026-12-16T16:23:07Z fim cdc-up rc=0
+2026-12-16T16:23:07Z inicio streaming-up
+2026-12-16T16:24:34Z fim streaming-up rc=0
+2026-12-16T16:24:34Z inicio streaming-status
+2026-12-16T16:24:34Z fim streaming-status rc=0
+2026-12-16T16:24:34Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-16T16:40:09Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=2
+2026-12-16T16:40:09Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+2026-12-16T16:40:09Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-16T16:51:56Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=0
+2026-12-16T16:51:56Z == passo 3/4: ao vivo por 2 h, com injeção de falhas aos 60 min
+2026-12-16T16:51:56Z inicio live
+2026-12-16T16:51:56Z inicio latencia
+2026-12-16T16:51:56Z inicio memoria
+2026-12-16T17:51:57Z inicio injetar
+2026-12-16T17:51:58Z fim injetar rc=0
+2026-12-16T17:51:58Z inicio conferir-dlq

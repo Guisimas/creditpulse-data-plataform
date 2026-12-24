@@ -1,0 +1,2 @@
+uv run python -m flink.metricas --duracao-min 120 --saida docs/evidencias/fase-3/metricas-janela.json
+{"momento": "2026-12-24T18:49:10.150+00:00", "nivel": "info", "componente": "flink", "evento": "metricas_coletadas", "mensagem": "", "amostras": 476, "amostras_flink": 476, "erros": {}, "linhas_por_s_gravando": 12763.3}
