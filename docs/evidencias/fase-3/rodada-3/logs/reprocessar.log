@@ -1,0 +1,16 @@
+uv run python -m flink.falhas reprocessar --regra DQ-06 \
+	  \
+	--confirmar
+{"momento": "2026-12-15T22:02:46.911+00:00", "nivel": "info", "componente": "flink", "evento": "mensagem_reprocessada", "mensagem": "", "offset_dlq": 9, "topico": "cdc.core.parcela", "regra": "DQ-06"}
+{
+  "confirmado": true,
+  "mensagens": [
+    {
+      "offset": 9,
+      "topico": "cdc.core.parcela",
+      "regra": "DQ-06",
+      "correcao": false,
+      "acao": "reenviado"
+    }
+  ]
+}

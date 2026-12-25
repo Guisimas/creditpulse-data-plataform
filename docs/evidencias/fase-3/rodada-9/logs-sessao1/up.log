@@ -1,0 +1,238 @@
+docker compose up -d --build
+ Image prom/prometheus:v3.5.0 Pulling 
+ 9fa9226be034 Pulling fs layer 0B
+ a4e782810d03 Pulling fs layer 0B
+ 208063e2dcbb Pulling fs layer 0B
+ 1617e25568b2 Pulling fs layer 0B
+ 76619c1908eb Pulling fs layer 0B
+ 097a69c6efe6 Pulling fs layer 0B
+ 2dfc70ad9941 Pulling fs layer 0B
+ 2ee6cb77bebd Pulling fs layer 0B
+ fd1d3a5a5f79 Pulling fs layer 0B
+ 5e4c02bc6754 Pulling fs layer 0B
+ a4e782810d03 Download complete 0B
+ fd1d3a5a5f79 Download complete 0B
+ 9fa9226be034 Downloading 783kB
+ 9fa9226be034 Download complete 0B
+ 208063e2dcbb Download complete 0B
+ 097a69c6efe6 Downloading 10.49MB
+ 9fa9226be034 Pull complete 0B
+ 2dfc70ad9941 Download complete 0B
+ 5e4c02bc6754 Download complete 0B
+ 097a69c6efe6 Downloading 23.07MB
+ 097a69c6efe6 Downloading 33.55MB
+ 1617e25568b2 Download complete 0B
+ 2ee6cb77bebd Downloading 5.243MB
+ 1617e25568b2 Extracting 1B
+ 097a69c6efe6 Downloading 40.89MB
+ 76619c1908eb Download complete 0B
+ 2ee6cb77bebd Downloading 13.63MB
+ 1617e25568b2 Extracting 1B
+ 097a69c6efe6 Downloading 50.33MB
+ 2ee6cb77bebd Downloading 23.07MB
+ 1617e25568b2 Pull complete 0B
+ 2ee6cb77bebd Downloading 32.51MB
+ 097a69c6efe6 Downloading 60.82MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 46.14MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 097a69c6efe6 Downloading 64.04MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Downloading 58.42MB
+ 097a69c6efe6 Downloading 64.04MB
+ 2ee6cb77bebd Download complete 0B
+ 097a69c6efe6 Download complete 0B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 097a69c6efe6 Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 097a69c6efe6 Pull complete 0B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ 2ee6cb77bebd Extracting 1B
+ a4e782810d03 Pull complete 0B
+ 76619c1908eb Extracting 1B
+ 2ee6cb77bebd Pull complete 0B
+ fd1d3a5a5f79 Pull complete 0B
+ 2dfc70ad9941 Pull complete 0B
+ 5e4c02bc6754 Extracting 1B
+ 76619c1908eb Pull complete 0B
+ 208063e2dcbb Pull complete 0B
+ 5e4c02bc6754 Pull complete 0B
+ Image prom/prometheus:v3.5.0 Pulled 
+ Image creditpulse/connect:3.1.3 Building 
+ Image creditpulse/ops:0.3.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 985B done
+#1 DONE 0.0s
+
+#2 [monitor-slot internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.20kB done
+#2 DONE 0.0s
+
+#3 [connect internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.21kB done
+#3 DONE 0.1s
+
+#4 [connect internal] load metadata for quay.io/debezium/connect:3.1.3.Final
+#4 DONE 0.0s
+
+#5 [connect internal] load .dockerignore
+#5 transferring context:
+#5 transferring context: 2B done
+#5 DONE 0.1s
+
+#6 [connect internal] load build context
+#6 transferring context: 1.00kB done
+#6 DONE 0.1s
+
+#7 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#7 resolve quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8 0.1s done
+#7 ...
+
+#8 [monitor-slot internal] load metadata for ghcr.io/astral-sh/uv:0.8
+#8 DONE 0.7s
+
+#9 [monitor-slot internal] load metadata for docker.io/library/python:3.12-slim
+#9 DONE 0.7s
+
+#10 [monitor-slot internal] load .dockerignore
+#10 transferring context: 427B done
+#10 DONE 0.1s
+
+#7 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#7 ...
+
+#11 [monitor-slot internal] load build context
+#11 DONE 0.0s
+
+#12 [monitor-slot] FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#12 resolve ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6 0.1s done
+#12 DONE 0.1s
+
+#13 [monitor-slot stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#13 resolve docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 0.1s done
+#13 DONE 0.1s
+
+#11 [monitor-slot internal] load build context
+#11 transferring context: 205.90kB 0.0s done
+#11 DONE 0.1s
+
+#7 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#7 ...
+
+#14 [monitor-slot stage-0  3/10] COPY docker/ca-extra/ /tmp/ca-extra/
+#14 CACHED
+
+#15 [monitor-slot stage-0  4/10] RUN if ls /tmp/ca-extra/*.crt > /dev/null 2>&1; then         cat /tmp/ca-extra/*.crt >> /etc/ssl/certs/ca-certificates.crt;     fi; rm -rf /tmp/ca-extra
+#15 CACHED
+
+#16 [monitor-slot stage-0  5/10] WORKDIR /app
+#16 CACHED
+
+#17 [monitor-slot stage-0  6/10] COPY pyproject.toml uv.lock .python-version ./
+#17 CACHED
+
+#18 [monitor-slot stage-0  7/10] RUN uv sync --locked --no-dev --no-install-project
+#18 CACHED
+
+#19 [monitor-slot stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv
+#19 CACHED
+
+#20 [monitor-slot stage-0  8/10] COPY db ./db
+#20 CACHED
+
+#7 [connect 1/3] FROM quay.io/debezium/connect:3.1.3.Final@sha256:744082a865f582295ce304e0ad36643210ca5d34dae5b388de5c30fdde991fc8
+#7 DONE 1.2s
+
+#21 [connect 2/3] RUN cd /tmp     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/7.9.2/confluentinc-kafka-connect-avro-converter-7.9.2.zip"     && unzip -q avro.zip     && mkdir -p /kafka/connect/avro-converter     && cp confluentinc-kafka-connect-avro-converter-7.9.2/lib/*.jar /kafka/connect/avro-converter/     && rm -rf /tmp/avro.zip /tmp/confluentinc-*     && mkdir -p /kafka/jmx     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o /kafka/jmx/jmx_prometheus_javaagent.jar "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/1.0.1/jmx_prometheus_javaagent-1.0.1.jar"
+#21 ...
+
+#22 [monitor-slot stage-0  9/10] COPY connect ./connect
+#22 DONE 2.8s
+
+#23 [monitor-slot stage-0 10/10] RUN useradd --create-home --uid 10001 operador
+#23 DONE 0.5s
+
+#21 [connect 2/3] RUN cd /tmp     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/7.9.2/confluentinc-kafka-connect-avro-converter-7.9.2.zip"     && unzip -q avro.zip     && mkdir -p /kafka/connect/avro-converter     && cp confluentinc-kafka-connect-avro-converter-7.9.2/lib/*.jar /kafka/connect/avro-converter/     && rm -rf /tmp/avro.zip /tmp/confluentinc-*     && mkdir -p /kafka/jmx     && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o /kafka/jmx/jmx_prometheus_javaagent.jar "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/1.0.1/jmx_prometheus_javaagent-1.0.1.jar"
+#21 DONE 3.4s
+
+#24 [connect 3/3] COPY jmx-exporter.yml /kafka/jmx/config.yml
+#24 DONE 0.2s
+
+#25 [monitor-slot] exporting to image
+#25 exporting layers
+#25 exporting layers 0.4s done
+#25 exporting manifest sha256:01883c4b502eb123393b4460cb6f77d304a04b948168f249792bf219692c80e5 0.0s done
+#25 exporting config sha256:750c4473b582b02eb1fb494e56e3ed63e688658295c0812a023634441f480f12
+#25 exporting config sha256:750c4473b582b02eb1fb494e56e3ed63e688658295c0812a023634441f480f12 0.0s done
+#25 exporting attestation manifest sha256:7f16c99177fa7233aa14d9fdca0572452c0270904d60a297f780b3d3da1975d9 0.1s done
+#25 exporting manifest list sha256:046804a9e5ba5d75d3c512d40643711792c2c6ee004cdc78454606dad635f79b
+#25 exporting manifest list sha256:046804a9e5ba5d75d3c512d40643711792c2c6ee004cdc78454606dad635f79b 0.0s done
+#25 naming to docker.io/creditpulse/ops:0.3.0 0.0s done
+#25 unpacking to docker.io/creditpulse/ops:0.3.0 0.1s done
+#25 DONE 0.7s
+
+#26 [connect] exporting to image
+#26 ...
+
+#27 [monitor-slot] resolving provenance for metadata file
+#27 DONE 0.0s
+
+#26 [connect] exporting to image
+#26 exporting layers 0.8s done
+#26 exporting manifest sha256:ae75f16f15520b3db9ca568c6cb85ac60796173a27ff83d07a7e05be05f27ad6 0.0s done
+#26 exporting config sha256:20b7452cdf28c02fb2d85ee67ca8e5ac7169e3916ac46154226c427597e8d973 0.0s done
+#26 exporting attestation manifest sha256:cbc037fd2a496034b3187d00b81226d63b394976c14c9ee2d8ab8eaf037150c7 0.0s done
+#26 exporting manifest list sha256:d7e5b37228b53d715c99c2709abfa5bfb820d2bf9d6d8d5f3a6f0271ae06b1f6 0.0s done
+#26 naming to docker.io/creditpulse/connect:3.1.3 done
+#26 unpacking to docker.io/creditpulse/connect:3.1.3
+#26 unpacking to docker.io/creditpulse/connect:3.1.3 0.2s done
+#26 DONE 1.2s
+
+#28 [connect] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image creditpulse/ops:0.3.0 Built 
+ Image creditpulse/connect:3.1.3 Built 
+ Network creditpulse_default Creating 
+ Network creditpulse_default Created 
+ Container creditpulse-monitor-slot-1 Creating 
+ Container creditpulse-redpanda-1 Creating 
+ Container creditpulse-prometheus-1 Creating 
+ Container creditpulse-redpanda-1 Created 
+ Container creditpulse-connect-1 Creating 
+ Container creditpulse-prometheus-1 Created 
+ Container creditpulse-monitor-slot-1 Created 
+ Container creditpulse-connect-1 Created 
+ Container creditpulse-monitor-slot-1 Starting 
+ Container creditpulse-prometheus-1 Starting 
+ Container creditpulse-redpanda-1 Starting 
+ Container creditpulse-monitor-slot-1 Started 
+ Container creditpulse-prometheus-1 Started 
+ Container creditpulse-redpanda-1 Started 
+ Container creditpulse-redpanda-1 Waiting 
+ Container creditpulse-redpanda-1 Healthy 
+ Container creditpulse-connect-1 Starting 
+ Container creditpulse-connect-1 Started 

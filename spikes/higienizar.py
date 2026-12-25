@@ -1,4 +1,4 @@
-"""Higienização de evidências (FR-015).
+"""Higienização de evidências.
 
 Lê `spikes/evidencias/bruto/`, grava a versão mascarada em `spikes/evidencias/` e falha se
 sobrar padrão sensível nas evidências ou nos registros versionados. Capturas de tela não são

@@ -1,4 +1,4 @@
-"""Preparação para CDC, índices, produtos, triggers e privilégios (FR-015, FR-017, FR-018)."""
+"""Preparação para CDC, índices, produtos, triggers e privilégios."""
 
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ def test_proposta_exige_criado_em_explicito(banco_migrado):
 
 
 def test_monitoramento_privilegios_do_debezium(banco_migrado):
-    """O debezium lê a sonda e grava só no batimento (FR-003, research C6)."""
+    """O debezium lê a sonda e grava só no batimento."""
     dsn = dsn_papel(banco_migrado, "debezium")
     with psycopg.connect(dsn, autocommit=True) as conn:
         conn.execute("SELECT count(*) FROM monitoramento.sonda_latencia")
@@ -164,7 +164,7 @@ def test_monitoramento_privilegios_do_debezium(banco_migrado):
 
 
 def test_monitoramento_privilegios_do_simulador(banco_migrado):
-    """O simulador só insere na sonda: sem leitura, alteração nem remoção (research C5)."""
+    """O simulador só insere na sonda: sem leitura, alteração nem remoção."""
     dsn = dsn_papel(banco_migrado, "simulador")
     with psycopg.connect(dsn, autocommit=True) as conn:
         conn.execute(

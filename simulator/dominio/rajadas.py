@@ -1,11 +1,11 @@
-"""Agenda das rajadas e da concentração regional (FR-023)."""
+"""Agenda das rajadas e da concentração regional."""
 
 from __future__ import annotations
 
 import calendar
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 from typing import Any
 
@@ -47,10 +47,25 @@ def rajadas_do_dia(cfg: Mapping[str, Any], dia: date) -> tuple[Rajada, ...]:
     return agenda.get(dia, ())
 
 
+def periodo_concentracao(cfg: Mapping[str, Any], dia: date) -> Mapping[str, Any] | None:
+    """A concentração ativa no dia: a do histórico ou a do período ao vivo (FR-017a)."""
+    c = cfg["concentracao"]
+    if c["inicio"] <= dia <= c["fim"]:
+        return c
+    cv = cfg.get("concentracao_ao_vivo")
+    if cv is not None:
+        from simulator.configuracao import fim_do_historico
+
+        fim = fim_do_historico(cfg)
+        if fim + timedelta(days=cv["inicio_dia"]) <= dia <= fim + timedelta(days=cv["fim_dia"]):
+            return cv
+    return None
+
+
 def extras_concentracao(cfg: Mapping[str, Any], dia: date, base_por_dia: float) -> int:
     """Propostas extras da modalidade na UF dentro da janela: (multiplicador - 1) × o normal."""
-    c = cfg["concentracao"]
-    if not c["inicio"] <= dia <= c["fim"]:
+    c = periodo_concentracao(cfg, dia)
+    if c is None:
         return 0
     normal = base_por_dia * cfg["produtos"][c["modalidade"]]["peso"]
     normal *= PARTICIPACAO_UF.get(c["uf"], 0.04)

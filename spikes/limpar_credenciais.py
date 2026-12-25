@@ -1,4 +1,4 @@
-"""Remove credenciais e acessos da fase (FR-013, research R10).
+"""Remove credenciais e acessos da fase.
 
 Revoga a exceção de privilégio, remove o slot de replicação, apaga o secret scope `spike`, os
 notebooks importados no workspace do Databricks e os valores do `.env`.
@@ -51,7 +51,7 @@ def remover_slot_e_excecao() -> None:
         if registro.excecoes_ativas(V3):
             conexao.execute((SQL / "revogar_excecao.sql").read_text(encoding="utf-8"))
             registro.revogar_excecoes(V3)
-            log.info("exceção de privilégio revogada (FR-011)")
+            log.info("exceção de privilégio revogada")
         removidos = conexao.execute(
             "SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots "
             "WHERE slot_name = 'spike_slot' AND NOT active"

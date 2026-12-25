@@ -1,0 +1,89 @@
+docker compose --profile simulador run --rm --build simulator live \
+	 --max-minutos 125
+ Image creditpulse/simulator:0.2.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 528B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.21kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.8
+#3 DONE 0.6s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 427B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#7 resolve ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6 0.1s done
+#7 DONE 0.1s
+
+#8 [stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 76.44kB done
+#6 DONE 0.0s
+
+#9 [stage-0  9/10] COPY simulator ./simulator
+#9 CACHED
+
+#10 [stage-0  5/10] WORKDIR /app
+#10 CACHED
+
+#11 [stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv
+#11 CACHED
+
+#12 [stage-0  3/10] COPY docker/ca-extra/ /tmp/ca-extra/
+#12 CACHED
+
+#13 [stage-0  4/10] RUN if ls /tmp/ca-extra/*.crt > /dev/null 2>&1; then         cat /tmp/ca-extra/*.crt >> /etc/ssl/certs/ca-certificates.crt;     fi; rm -rf /tmp/ca-extra
+#13 CACHED
+
+#14 [stage-0  7/10] RUN uv sync --locked --no-dev --no-install-project
+#14 CACHED
+
+#15 [stage-0  6/10] COPY pyproject.toml uv.lock .python-version ./
+#15 CACHED
+
+#16 [stage-0  8/10] COPY db ./db
+#16 CACHED
+
+#17 [stage-0 10/10] RUN useradd --create-home --uid 10001 simulador
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:8bcd5e8202e1c19613f49a44dada9ba2208ed47fd33762eb56ed7edfeac8fc8f done
+#18 exporting config sha256:b038c56a6b218e6a596a7f67a0b9ec1b927acec9d83ad8d955da559707286fa3 done
+#18 exporting attestation manifest sha256:52961ddfb094d58259dfde07183b47312131dd671256a85ceeb0cf7f92356d57
+#18 exporting attestation manifest sha256:52961ddfb094d58259dfde07183b47312131dd671256a85ceeb0cf7f92356d57 0.0s done
+#18 exporting manifest list sha256:789986efa64d3a36232aa566f29afad268ef4d8867bd476fc2f811f450021337 0.0s done
+#18 naming to docker.io/creditpulse/simulator:0.2.0 done
+#18 unpacking to docker.io/creditpulse/simulator:0.2.0 0.0s done
+#18 DONE 0.2s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image creditpulse/simulator:0.2.0 Built 
+ Container creditpulse-simulator-run-98eef132f9aa Creating 
+ Container creditpulse-simulator-run-98eef132f9aa Created 
+{"momento": "2026-12-16T14:38:06.946+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-09", "linhas_originacao": 1218, "ritmo_medido": 20.27, "ritmo_configurado": 20, "linhas_pagamento": 2747, "linhas_fechamento": 144, "duracao_s": 60.09}
+{"momento": "2026-12-16T14:39:06.972+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-10", "linhas_originacao": 1212, "ritmo_medido": 20.16, "ritmo_configurado": 20, "linhas_pagamento": 2832, "linhas_fechamento": 161, "duracao_s": 60.11}
+{"momento": "2026-12-16T14:40:06.921+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-11", "linhas_originacao": 1215, "ritmo_medido": 20.23, "ritmo_configurado": 20, "linhas_pagamento": 2872, "linhas_fechamento": 170, "duracao_s": 60.06}
+{"momento": "2026-12-16T14:41:06.915+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-12", "linhas_originacao": 1231, "ritmo_medido": 20.5, "ritmo_configurado": 20, "linhas_pagamento": 2907, "linhas_fechamento": 144, "duracao_s": 60.05}
+{"momento": "2026-12-16T14:42:06.926+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-13", "linhas_originacao": 1249, "ritmo_medido": 20.79, "ritmo_configurado": 20, "linhas_pagamento": 2873, "linhas_fechamento": 157, "duracao_s": 60.07}
+{"momento": "2026-12-16T14:43:06.923+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-14", "linhas_originacao": 1207, "ritmo_medido": 20.1, "ritmo_configurado": 20, "linhas_pagamento": 2805, "linhas_fechamento": 165, "duracao_s": 60.06}
+{"momento": "2026-12-16T14:44:06.927+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-15", "linhas_originacao": 1203, "ritmo_medido": 20.03, "ritmo_configurado": 20, "linhas_pagamento": 2677, "linhas_fechamento": 176, "duracao_s": 60.07}
+{"momento": "2026-12-16T14:45:06.921+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-16", "linhas_originacao": 1214, "ritmo_medido": 20.21, "ritmo_configurado": 20, "linhas_pagamento": 2891, "linhas_fechamento": 171, "duracao_s": 60.06}
+{"momento": "2026-12-16T14:46:06.941+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-09-17", "linhas_originacao": 1210, "ritmo_medido": 20.14, "ritmo_configurado": 20, "linhas_pagamento": 2836, "linhas_fechamento": 155, "duracao_s": 60.08}
+make: *** [Makefile:79: live] Hangup

@@ -1,4 +1,4 @@
--- Colunas de auditoria mantidas pelo banco com a hora real (FR-015).
+-- Colunas de auditoria mantidas pelo banco com a hora real.
 
 CREATE OR REPLACE FUNCTION core.definir_atualizado_em()
 RETURNS TRIGGER

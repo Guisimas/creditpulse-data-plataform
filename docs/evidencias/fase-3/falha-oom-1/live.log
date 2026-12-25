@@ -1,0 +1,168 @@
+docker compose --profile simulador run --rm --build simulator live \
+	 --max-minutos 125
+ Image creditpulse/simulator:0.2.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 528B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.21kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 ...
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.8
+#4 DONE 0.7s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 427B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#7 resolve ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6 0.1s done
+#7 DONE 0.1s
+
+#8 [stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#8 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 216.21kB 0.0s done
+#6 DONE 0.0s
+
+#9 [stage-0  7/10] RUN uv sync --locked --no-dev --no-install-project
+#9 CACHED
+
+#10 [stage-0  6/10] COPY pyproject.toml uv.lock .python-version ./
+#10 CACHED
+
+#11 [stage-0  4/10] RUN if ls /tmp/ca-extra/*.crt > /dev/null 2>&1; then         cat /tmp/ca-extra/*.crt >> /etc/ssl/certs/ca-certificates.crt;     fi; rm -rf /tmp/ca-extra
+#11 CACHED
+
+#12 [stage-0  5/10] WORKDIR /app
+#12 CACHED
+
+#13 [stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv
+#13 CACHED
+
+#14 [stage-0  3/10] COPY docker/ca-extra/ /tmp/ca-extra/
+#14 CACHED
+
+#15 [stage-0  8/10] COPY db ./db
+#15 CACHED
+
+#16 [stage-0  9/10] COPY simulator ./simulator
+#16 DONE 0.6s
+
+#17 [stage-0 10/10] RUN useradd --create-home --uid 10001 simulador
+#17 DONE 1.0s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.5s done
+#18 exporting manifest sha256:8bcd5e8202e1c19613f49a44dada9ba2208ed47fd33762eb56ed7edfeac8fc8f 0.0s done
+#18 exporting config sha256:b038c56a6b218e6a596a7f67a0b9ec1b927acec9d83ad8d955da559707286fa3 0.0s done
+#18 exporting attestation manifest sha256:01078002a4170375bb30380478aa5ca09abdf4446af8568f4c406846ce59d52a 0.0s done
+#18 exporting manifest list sha256:7bf9a059b0bfe7bbeecdaf70c6816324332f327fe7c96e1fa097e8c5d29c74f6
+#18 exporting manifest list sha256:7bf9a059b0bfe7bbeecdaf70c6816324332f327fe7c96e1fa097e8c5d29c74f6 0.0s done
+#18 naming to docker.io/creditpulse/simulator:0.2.0 done
+#18 unpacking to docker.io/creditpulse/simulator:0.2.0 0.1s done
+#18 DONE 0.8s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image creditpulse/simulator:0.2.0 Built 
+ Container creditpulse-simulator-run-aac636fc09b2 Creating 
+ Container creditpulse-simulator-run-aac636fc09b2 Created 
+{"momento": "2026-12-15T17:32:49.123+00:00", "nivel": "info", "componente": "simulator", "evento": "dia_retomado", "mensagem": "", "data_referencia": "2026-01-07", "operacao": 42}
+{"momento": "2026-12-15T17:33:48.744+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-07", "linhas_originacao": 923, "ritmo_medido": 15.37, "ritmo_configurado": 20, "linhas_pagamento": 1598, "linhas_fechamento": 130, "duracao_s": 60.07}
+{"momento": "2026-12-15T17:34:48.716+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-08", "linhas_originacao": 1228, "ritmo_medido": 20.45, "ritmo_configurado": 20, "linhas_pagamento": 2526, "linhas_fechamento": 151, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:35:48.717+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-09", "linhas_originacao": 1206, "ritmo_medido": 20.09, "ritmo_configurado": 20, "linhas_pagamento": 2448, "linhas_fechamento": 122, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:36:48.719+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-10", "linhas_originacao": 1231, "ritmo_medido": 20.5, "ritmo_configurado": 20, "linhas_pagamento": 2418, "linhas_fechamento": 150, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:37:48.711+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-11", "linhas_originacao": 1232, "ritmo_medido": 20.52, "ritmo_configurado": 20, "linhas_pagamento": 2643, "linhas_fechamento": 154, "duracao_s": 60.03}
+{"momento": "2026-12-15T17:38:48.713+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-12", "linhas_originacao": 1202, "ritmo_medido": 20.02, "ritmo_configurado": 20, "linhas_pagamento": 2466, "linhas_fechamento": 138, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:39:48.720+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-13", "linhas_originacao": 1230, "ritmo_medido": 20.49, "ritmo_configurado": 20, "linhas_pagamento": 2700, "linhas_fechamento": 131, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:40:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-14", "linhas_originacao": 1214, "ritmo_medido": 20.22, "ritmo_configurado": 20, "linhas_pagamento": 2440, "linhas_fechamento": 136, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:41:48.771+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-15", "linhas_originacao": 1200, "ritmo_medido": 19.97, "ritmo_configurado": 20, "linhas_pagamento": 2434, "linhas_fechamento": 163, "duracao_s": 60.09}
+{"momento": "2026-12-15T17:42:48.788+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-16", "linhas_originacao": 1227, "ritmo_medido": 20.41, "ritmo_configurado": 20, "linhas_pagamento": 2481, "linhas_fechamento": 150, "duracao_s": 60.11}
+{"momento": "2026-12-15T17:43:48.717+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-17", "linhas_originacao": 1210, "ritmo_medido": 20.15, "ritmo_configurado": 20, "linhas_pagamento": 2550, "linhas_fechamento": 132, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:44:48.722+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-18", "linhas_originacao": 1203, "ritmo_medido": 20.03, "ritmo_configurado": 20, "linhas_pagamento": 2461, "linhas_fechamento": 162, "duracao_s": 60.05}
+{"momento": "2026-12-15T17:45:48.718+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-19", "linhas_originacao": 1212, "ritmo_medido": 20.19, "ritmo_configurado": 20, "linhas_pagamento": 2484, "linhas_fechamento": 122, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:46:48.718+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-20", "linhas_originacao": 1218, "ritmo_medido": 20.29, "ritmo_configurado": 20, "linhas_pagamento": 2606, "linhas_fechamento": 149, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:47:48.719+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-21", "linhas_originacao": 1231, "ritmo_medido": 20.5, "ritmo_configurado": 20, "linhas_pagamento": 2455, "linhas_fechamento": 151, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:48:48.717+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-22", "linhas_originacao": 1201, "ritmo_medido": 20.0, "ritmo_configurado": 20, "linhas_pagamento": 2540, "linhas_fechamento": 142, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:49:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-23", "linhas_originacao": 1203, "ritmo_medido": 20.04, "ritmo_configurado": 20, "linhas_pagamento": 2591, "linhas_fechamento": 147, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:50:48.717+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-24", "linhas_originacao": 1203, "ritmo_medido": 20.04, "ritmo_configurado": 20, "linhas_pagamento": 2529, "linhas_fechamento": 160, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:51:48.764+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-25", "linhas_originacao": 1209, "ritmo_medido": 20.12, "ritmo_configurado": 20, "linhas_pagamento": 2481, "linhas_fechamento": 182, "duracao_s": 60.09}
+{"momento": "2026-12-15T17:52:48.712+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-26", "linhas_originacao": 1216, "ritmo_medido": 20.25, "ritmo_configurado": 20, "linhas_pagamento": 2457, "linhas_fechamento": 144, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:53:48.723+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-27", "linhas_originacao": 1205, "ritmo_medido": 20.07, "ritmo_configurado": 20, "linhas_pagamento": 2445, "linhas_fechamento": 140, "duracao_s": 60.05}
+{"momento": "2026-12-15T17:54:48.725+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-28", "linhas_originacao": 1219, "ritmo_medido": 20.3, "ritmo_configurado": 20, "linhas_pagamento": 7874, "linhas_fechamento": 488, "duracao_s": 60.05}
+{"momento": "2026-12-15T17:55:48.709+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-29", "linhas_originacao": 1233, "ritmo_medido": 20.54, "ritmo_configurado": 20, "linhas_pagamento": 278, "linhas_fechamento": 10, "duracao_s": 60.03}
+{"momento": "2026-12-15T17:56:48.708+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-30", "linhas_originacao": 1231, "ritmo_medido": 20.51, "ritmo_configurado": 20, "linhas_pagamento": 282, "linhas_fechamento": 14, "duracao_s": 60.03}
+{"momento": "2026-12-15T17:57:48.713+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-01-31", "linhas_originacao": 1202, "ritmo_medido": 20.02, "ritmo_configurado": 20, "linhas_pagamento": 243, "linhas_fechamento": 8, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:58:48.714+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-01", "linhas_originacao": 1235, "ritmo_medido": 20.57, "ritmo_configurado": 20, "linhas_pagamento": 2490, "linhas_fechamento": 162, "duracao_s": 60.04}
+{"momento": "2026-12-15T17:59:48.712+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-02", "linhas_originacao": 1218, "ritmo_medido": 20.29, "ritmo_configurado": 20, "linhas_pagamento": 2493, "linhas_fechamento": 152, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:00:48.716+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-03", "linhas_originacao": 1203, "ritmo_medido": 20.04, "ritmo_configurado": 20, "linhas_pagamento": 2511, "linhas_fechamento": 147, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:01:48.762+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-04", "linhas_originacao": 1202, "ritmo_medido": 20.01, "ritmo_configurado": 20, "linhas_pagamento": 2538, "linhas_fechamento": 149, "duracao_s": 60.08}
+{"momento": "2026-12-15T18:02:48.724+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-05", "linhas_originacao": 1210, "ritmo_medido": 20.15, "ritmo_configurado": 20, "linhas_pagamento": 2624, "linhas_fechamento": 152, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:03:48.737+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-06", "linhas_originacao": 1204, "ritmo_medido": 20.05, "ritmo_configurado": 20, "linhas_pagamento": 2610, "linhas_fechamento": 153, "duracao_s": 60.06}
+{"momento": "2026-12-15T18:04:48.716+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-07", "linhas_originacao": 1206, "ritmo_medido": 20.09, "ritmo_configurado": 20, "linhas_pagamento": 2595, "linhas_fechamento": 128, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:05:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-08", "linhas_originacao": 1208, "ritmo_medido": 20.12, "ritmo_configurado": 20, "linhas_pagamento": 2662, "linhas_fechamento": 144, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:06:48.717+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-09", "linhas_originacao": 1202, "ritmo_medido": 20.02, "ritmo_configurado": 20, "linhas_pagamento": 2441, "linhas_fechamento": 130, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:07:48.750+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-10", "linhas_originacao": 1204, "ritmo_medido": 20.04, "ritmo_configurado": 20, "linhas_pagamento": 2467, "linhas_fechamento": 151, "duracao_s": 60.07}
+{"momento": "2026-12-15T18:08:48.716+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-11", "linhas_originacao": 1201, "ritmo_medido": 20.0, "ritmo_configurado": 20, "linhas_pagamento": 2639, "linhas_fechamento": 167, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:09:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-12", "linhas_originacao": 1215, "ritmo_medido": 20.24, "ritmo_configurado": 20, "linhas_pagamento": 2590, "linhas_fechamento": 134, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:10:48.716+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-13", "linhas_originacao": 1202, "ritmo_medido": 20.02, "ritmo_configurado": 20, "linhas_pagamento": 2757, "linhas_fechamento": 158, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:11:48.776+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-14", "linhas_originacao": 1221, "ritmo_medido": 20.32, "ritmo_configurado": 20, "linhas_pagamento": 2522, "linhas_fechamento": 161, "duracao_s": 60.1}
+{"momento": "2026-12-15T18:12:48.719+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-15", "linhas_originacao": 1211, "ritmo_medido": 20.17, "ritmo_configurado": 20, "linhas_pagamento": 2483, "linhas_fechamento": 158, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:13:48.727+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-16", "linhas_originacao": 1201, "ritmo_medido": 20.0, "ritmo_configurado": 20, "linhas_pagamento": 2591, "linhas_fechamento": 142, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:14:48.724+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-17", "linhas_originacao": 1215, "ritmo_medido": 20.23, "ritmo_configurado": 20, "linhas_pagamento": 2544, "linhas_fechamento": 153, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:15:48.720+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-18", "linhas_originacao": 1212, "ritmo_medido": 20.19, "ritmo_configurado": 20, "linhas_pagamento": 2575, "linhas_fechamento": 151, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:16:48.718+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-19", "linhas_originacao": 1202, "ritmo_medido": 20.02, "ritmo_configurado": 20, "linhas_pagamento": 2629, "linhas_fechamento": 129, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:17:48.721+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-20", "linhas_originacao": 1200, "ritmo_medido": 19.99, "ritmo_configurado": 20, "linhas_pagamento": 2596, "linhas_fechamento": 157, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:18:48.724+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-21", "linhas_originacao": 1210, "ritmo_medido": 20.15, "ritmo_configurado": 20, "linhas_pagamento": 2561, "linhas_fechamento": 159, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:19:48.714+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-22", "linhas_originacao": 1211, "ritmo_medido": 20.17, "ritmo_configurado": 20, "linhas_pagamento": 2626, "linhas_fechamento": 146, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:20:48.703+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-23", "linhas_originacao": 1205, "ritmo_medido": 20.07, "ritmo_configurado": 20, "linhas_pagamento": 2595, "linhas_fechamento": 136, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:21:48.787+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-24", "linhas_originacao": 1222, "ritmo_medido": 20.33, "ritmo_configurado": 20, "linhas_pagamento": 2590, "linhas_fechamento": 163, "duracao_s": 60.11}
+{"momento": "2026-12-15T18:22:48.705+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-25", "linhas_originacao": 1201, "ritmo_medido": 20.01, "ritmo_configurado": 20, "linhas_pagamento": 2641, "linhas_fechamento": 164, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:23:48.737+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-26", "linhas_originacao": 1201, "ritmo_medido": 20.0, "ritmo_configurado": 20, "linhas_pagamento": 2518, "linhas_fechamento": 140, "duracao_s": 60.06}
+{"momento": "2026-12-15T18:24:48.708+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-27", "linhas_originacao": 1204, "ritmo_medido": 20.06, "ritmo_configurado": 20, "linhas_pagamento": 2517, "linhas_fechamento": 150, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:25:48.720+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-02-28", "linhas_originacao": 1208, "ritmo_medido": 20.12, "ritmo_configurado": 20, "linhas_pagamento": 8198, "linhas_fechamento": 477, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:26:48.710+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-01", "linhas_originacao": 1206, "ritmo_medido": 20.09, "ritmo_configurado": 20, "linhas_pagamento": 2758, "linhas_fechamento": 130, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:27:48.711+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-02", "linhas_originacao": 1203, "ritmo_medido": 20.04, "ritmo_configurado": 20, "linhas_pagamento": 2606, "linhas_fechamento": 155, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:28:48.708+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-03", "linhas_originacao": 1206, "ritmo_medido": 20.09, "ritmo_configurado": 20, "linhas_pagamento": 2644, "linhas_fechamento": 138, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:29:48.712+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-04", "linhas_originacao": 1209, "ritmo_medido": 20.14, "ritmo_configurado": 20, "linhas_pagamento": 2625, "linhas_fechamento": 139, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:30:48.707+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-05", "linhas_originacao": 1218, "ritmo_medido": 20.29, "ritmo_configurado": 20, "linhas_pagamento": 2783, "linhas_fechamento": 158, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:31:48.767+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-06", "linhas_originacao": 1217, "ritmo_medido": 20.25, "ritmo_configurado": 20, "linhas_pagamento": 2718, "linhas_fechamento": 158, "duracao_s": 60.09}
+{"momento": "2026-12-15T18:32:48.710+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-07", "linhas_originacao": 1212, "ritmo_medido": 20.19, "ritmo_configurado": 20, "linhas_pagamento": 2638, "linhas_fechamento": 136, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:33:48.712+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-08", "linhas_originacao": 1224, "ritmo_medido": 20.39, "ritmo_configurado": 20, "linhas_pagamento": 2660, "linhas_fechamento": 172, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:34:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-09", "linhas_originacao": 1223, "ritmo_medido": 20.37, "ritmo_configurado": 20, "linhas_pagamento": 2594, "linhas_fechamento": 155, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:35:48.718+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-10", "linhas_originacao": 1222, "ritmo_medido": 20.35, "ritmo_configurado": 20, "linhas_pagamento": 2577, "linhas_fechamento": 165, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:36:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-11", "linhas_originacao": 1218, "ritmo_medido": 20.29, "ritmo_configurado": 20, "linhas_pagamento": 2675, "linhas_fechamento": 176, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:37:48.713+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-12", "linhas_originacao": 1210, "ritmo_medido": 20.15, "ritmo_configurado": 20, "linhas_pagamento": 2663, "linhas_fechamento": 140, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:38:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-13", "linhas_originacao": 1211, "ritmo_medido": 20.17, "ritmo_configurado": 20, "linhas_pagamento": 2776, "linhas_fechamento": 173, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:39:48.731+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-14", "linhas_originacao": 1221, "ritmo_medido": 20.33, "ritmo_configurado": 20, "linhas_pagamento": 2602, "linhas_fechamento": 161, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:40:48.714+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-15", "linhas_originacao": 1211, "ritmo_medido": 20.17, "ritmo_configurado": 20, "linhas_pagamento": 2659, "linhas_fechamento": 163, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:41:48.783+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-16", "linhas_originacao": 1224, "ritmo_medido": 20.36, "ritmo_configurado": 20, "linhas_pagamento": 2668, "linhas_fechamento": 144, "duracao_s": 60.11}
+{"momento": "2026-12-15T18:42:48.719+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-17", "linhas_originacao": 1228, "ritmo_medido": 20.45, "ritmo_configurado": 20, "linhas_pagamento": 2664, "linhas_fechamento": 153, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:43:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-18", "linhas_originacao": 1228, "ritmo_medido": 20.45, "ritmo_configurado": 20, "linhas_pagamento": 2654, "linhas_fechamento": 167, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:44:48.718+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-19", "linhas_originacao": 1200, "ritmo_medido": 19.99, "ritmo_configurado": 20, "linhas_pagamento": 2631, "linhas_fechamento": 126, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:45:48.715+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-20", "linhas_originacao": 1229, "ritmo_medido": 20.47, "ritmo_configurado": 20, "linhas_pagamento": 2753, "linhas_fechamento": 131, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:46:48.717+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-21", "linhas_originacao": 1200, "ritmo_medido": 19.99, "ritmo_configurado": 20, "linhas_pagamento": 2693, "linhas_fechamento": 143, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:47:48.725+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-22", "linhas_originacao": 1214, "ritmo_medido": 20.22, "ritmo_configurado": 20, "linhas_pagamento": 2668, "linhas_fechamento": 154, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:48:48.720+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-23", "linhas_originacao": 1204, "ritmo_medido": 20.05, "ritmo_configurado": 20, "linhas_pagamento": 2624, "linhas_fechamento": 145, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:49:48.782+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-24", "linhas_originacao": 1205, "ritmo_medido": 20.05, "ritmo_configurado": 20, "linhas_pagamento": 2664, "linhas_fechamento": 173, "duracao_s": 60.1}
+{"momento": "2026-12-15T18:50:48.719+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-25", "linhas_originacao": 1216, "ritmo_medido": 20.25, "ritmo_configurado": 20, "linhas_pagamento": 2692, "linhas_fechamento": 156, "duracao_s": 60.04}
+{"momento": "2026-12-15T18:51:48.778+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-26", "linhas_originacao": 1203, "ritmo_medido": 20.02, "ritmo_configurado": 20, "linhas_pagamento": 2549, "linhas_fechamento": 143, "duracao_s": 60.1}
+{"momento": "2026-12-15T18:52:48.725+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-27", "linhas_originacao": 1227, "ritmo_medido": 20.43, "ritmo_configurado": 20, "linhas_pagamento": 2611, "linhas_fechamento": 146, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:53:48.730+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-28", "linhas_originacao": 1208, "ritmo_medido": 20.12, "ritmo_configurado": 20, "linhas_pagamento": 8041, "linhas_fechamento": 523, "duracao_s": 60.05}
+{"momento": "2026-12-15T18:54:48.710+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-29", "linhas_originacao": 1201, "ritmo_medido": 20.01, "ritmo_configurado": 20, "linhas_pagamento": 355, "linhas_fechamento": 1, "duracao_s": 60.03}
+{"momento": "2026-12-15T18:55:48.732+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-30", "linhas_originacao": 1212, "ritmo_medido": 20.18, "ritmo_configurado": 20, "linhas_pagamento": 259, "linhas_fechamento": 1, "duracao_s": 60.05}
+make: *** [Makefile:79: live] Hangup

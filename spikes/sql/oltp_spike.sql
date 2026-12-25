@@ -1,5 +1,5 @@
--- Banco `oltp`: tabela de teste da V3, publicação e usuário de replicação com menor privilégio
--- (FR-011, research R6). `{senha}` é preenchido pelo `make seed-spike`.
+-- Banco `oltp`: tabela de teste da V3, publicação e usuário de replicação com menor privilégio.
+-- `{senha}` é preenchido pelo `make seed-spike`.
 
 CREATE SCHEMA IF NOT EXISTS spike;
 
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS spike.teste_cdc (
     atualizado_em  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- O `before` do update precisa vir completo (SC-005).
+-- O `before` do update precisa vir completo.
 ALTER TABLE spike.teste_cdc REPLICA IDENTITY FULL;
 
 DO $$

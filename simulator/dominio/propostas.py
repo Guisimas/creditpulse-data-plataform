@@ -1,4 +1,4 @@
-"""Originação: propostas, decisão e condições do contrato (data-model.md; research R11, R15).
+"""Originação: propostas, decisão e condições do contrato.
 
 Os instantes `criado_em` e `decidido_em` são simulados: o dia simulado mais uma fração do dia, no
 fuso de São Paulo (UTC-3, sem horário de verão desde 2019). O `Originador` monta o plano de um
@@ -20,7 +20,12 @@ from simulator.aleatorio import gerador, uuid_deterministico
 from simulator.dominio import clientes
 from simulator.dominio import cpf as gerador_cpf
 from simulator.dominio.clientes import NovoCliente
-from simulator.dominio.rajadas import Rajada, extras_concentracao, rajadas_do_dia
+from simulator.dominio.rajadas import (
+    Rajada,
+    extras_concentracao,
+    periodo_concentracao,
+    rajadas_do_dia,
+)
 
 FUSO = timezone(timedelta(hours=-3), "America/Sao_Paulo")
 QUATRO_CASAS = Decimal("0.0001")
@@ -176,7 +181,7 @@ class Originador:
         return self._proposta(rng, cliente, novo, instante(self.dia, rng.uniform(0, SEGUNDOS_DIA)))
 
     def _rajada(self, rajada: Rajada) -> list[PlanoProposta]:
-        """5 a 8 propostas do mesmo CPF ou do mesmo dispositivo em poucos minutos (FR-023)."""
+        """5 a 8 propostas do mesmo CPF ou do mesmo dispositivo em poucos minutos."""
         rng = gerador(self.semente, "rajada", self.dia, rajada.indice)
         inicio = rng.uniform(8 * 3600, 20 * 3600)
         janela = rajada.janela_minutos * 60 - 1
@@ -202,8 +207,10 @@ class Originador:
     def _concentracao(self) -> list[PlanoProposta]:
         """Crescimento forte de uma modalidade numa UF, com clientes novos daquela UF."""
         quantidade = extras_concentracao(self.cfg, self.dia, self.base_por_dia)
+        if quantidade == 0:
+            return []
         rng = gerador(self.semente, "concentracao", self.dia)
-        c = self.cfg["concentracao"]
+        c = periodo_concentracao(self.cfg, self.dia)
         plano = []
         for _ in range(quantidade):
             cliente = self._cliente_novo(c["uf"])

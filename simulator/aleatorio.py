@@ -1,4 +1,4 @@
-"""Aleatoriedade determinística (research R14).
+"""Aleatoriedade determinística.
 
 Cada fluxo usa o seu próprio gerador, com semente derivada de (semente, partes...). Assim, um dia
 ou um contrato sempre gera o mesmo resultado, qualquer que seja o ponto de reinício.
@@ -23,5 +23,5 @@ def uuid_deterministico(rng: random.Random) -> uuid.UUID:
 
 
 def chave_idempotencia(contrato_id: int, numero: int) -> uuid.UUID:
-    """Mesma parcela → mesma chave: uma nova tentativa bate na UNIQUE do banco (FR-028)."""
+    """Mesma parcela → mesma chave: uma nova tentativa bate na UNIQUE do banco."""
     return uuid.uuid5(NAMESPACE, f"{contrato_id}:{numero}:1")

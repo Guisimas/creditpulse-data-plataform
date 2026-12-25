@@ -1,0 +1,7 @@
+uv run python -m flink.operar down --sem-savepoint --tolerante
+{"momento": "2026-12-16T17:59:58.304+00:00", "nivel": "aviso", "componente": "flink", "evento": "jobmanager_ausente", "mensagem": "nada a parar"}
+uv run python -m connect.operar down --tolerante
+{"momento": "2026-12-16T17:59:58.912+00:00", "nivel": "info", "componente": "connect", "evento": "slot_removido", "mensagem": "", "slot": "creditpulse_slot", "tentativas": 0}
+docker compose --profile streaming --profile simulador --profile observabilidade down
+docker volume rm -f creditpulse_flink-checkpoints
+creditpulse_flink-checkpoints

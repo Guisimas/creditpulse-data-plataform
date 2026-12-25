@@ -7,7 +7,7 @@
 ## Contexto
 
 A fase 2 liga o banco `oltp` ao Redpanda pelo Debezium e põe os contratos Avro de todo evento sob
-checagem no CI. As decisões abaixo são as que não decorrem diretamente do PRD e que uma fase
+checagem no CI. As decisões abaixo são as que não decorrem diretamente dos requisitos e que uma fase
 futura precisa conhecer para não desfazê-las por engano.
 
 ## Decisões
@@ -32,7 +32,7 @@ Um slot que sobrou de uma sessão anterior (inativo e sem conector) é removido 
 conector registrado sem slot faz o `cdc-up` parar com instrução, porque o Debezium abriria uma
 lacuna silenciosa.
 
-Alternativas recusadas na clarificação da spec: manter slot e tópicos entre sessões, e desligar
+Alternativas recusadas: manter slot e tópicos entre sessões, e desligar
 drenado mantendo os tópicos. A escolhida nunca deixa o banco retendo WAL com a stack desligada e
 nunca abre lacuna, ao custo de alguns minutos de retrato por sessão. Os consumidores da fase 3 em
 diante precisam aceitar recomeçar do zero a cada subida; o histórico permanente fica no data
@@ -62,8 +62,7 @@ fase 0 chegou a 3,1 GB numa noite).
 O conector roda `heartbeat.action.query` a cada 10 s, com um upsert em `monitoramento.batimento`.
 A tabela está na publicação, mas fora do `table.include.list`, então não gera tópico. O papel
 `debezium` ganhou `INSERT`/`UPDATE` só nessa tabela de uma linha. É um desvio mínimo do "só
-replicação e leitura do `core`" do princípio VII, justificado no plano e emendado no FR-003 da
-spec.
+replicação e leitura do `core`", justificado e registrado aqui.
 
 O teste de integração `test_batimento_avanca_o_slot_com_wal_de_outro_banco` reproduz a condição do
 Azure, com escrita contínua num segundo banco do mesmo servidor. Se ele mostrar que a tabela
@@ -98,13 +97,13 @@ A verificação V4 da fase 0 (`make spike-v4`) mediu a stack completa; para repr
 
 ### 7. Símbolos de enum das faixas de atraso
 
-O Avro não aceita símbolo de enum que comece com dígito. As faixas do PRD
+O Avro não aceita símbolo de enum que comece com dígito. As faixas
 (`em_dia, 1_30, 31_60, 61_90, mais_90`) viraram `em_dia, atraso_1_30, atraso_31_60, atraso_61_90,
 mais_90` no contrato `credito.contrato.faixa_atraso.v1`. O mapeamento está no `doc` do enum, e o
-serving da fase 3 pode guardar os rótulos do PRD.
+serving da fase 3 pode guardar os rótulos originais.
 
 O enum se chama `Faixa`, porque `FaixaAtraso` é o nome do registro do evento. Os demais enums
-mantêm os valores do PRD, que já são símbolos válidos.
+mantêm os valores originais, que já são símbolos válidos.
 
 ### 8. Contratos de captura exportados do registro
 
@@ -154,7 +153,7 @@ conector falha com o motivo visível no estado (teste
 `test_mudanca_de_tipo_no_banco_derruba_o_conector_de_forma_visivel`). Remover uma coluna, ao
 contrário, gera uma versão aceita pelo `BACKWARD` em tempo de execução: a política do projeto
 que trata a remoção como incompatível só é aplicada pelo CI, no PR que traz a migração junto com
-os contratos exportados. A spec previa a recusa pelo registro nos dois casos; a diferença fica
+os contratos exportados. A previsão era a recusa pelo registro nos dois casos; a diferença fica
 registrada aqui e no `contracts/README.md`.
 
 ### 13. Rastreio nos logs pela posição no log do banco

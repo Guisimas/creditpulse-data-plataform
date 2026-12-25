@@ -1,0 +1,2 @@
+uv run python -m flink.memoria --duracao-min 120 --saida docs/evidencias/fase-3/memoria.json
+{"momento": "2026-12-15T22:57:26.559+00:00", "nivel": "info", "componente": "flink", "evento": "memoria_medida", "mensagem": "", "pico_soma_mib": 5247.6, "soma_limites_mib": 8064.0, "ok": true}

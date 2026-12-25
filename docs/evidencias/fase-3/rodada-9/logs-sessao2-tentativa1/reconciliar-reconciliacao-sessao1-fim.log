@@ -1,0 +1,5 @@
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+{"momento": "2026-12-24T19:14:54.479+00:00", "nivel": "erro", "componente": "flink", "evento": "reconciliacao_falhou", "mensagem": "TimeoutError: o atraso de consumo não zerou em 900 s: {'flink-concentracao': 0, 'flink-espelho': 13, 'flink-carteira': 0, 'flink-arquivamento': 0, 'flink-velocity': 0, 'flink-validador': 0, 'flink-posicao': 0}"}
+make: *** [Makefile:160: reconciliar-serving] Error 1
+uv run python -m flink.reconciliar --saida docs/evidencias/fase-3/reconciliacao-sessao1-fim.json
+make: *** [Makefile:160: reconciliar-serving] Error 129

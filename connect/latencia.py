@@ -1,4 +1,4 @@
-"""Sonda de latência commit → tópico com um relógio só (FR-028, SC-002; research C5).
+"""Sonda de latência commit → tópico com um relógio só.
 
 Uso: python -m connect.latencia [--duracao-min 30] [--intervalo-s 2] [--saida ARQUIVO]
 
@@ -37,7 +37,7 @@ log = Log("connect")
 
 
 def percentil(valores: list[float], p: float) -> float | None:
-    """Percentil nearest-rank (data-model.md, seção 3.2)."""
+    """Percentil nearest-rank."""
     if not valores:
         return None
     ordenados = sorted(valores)

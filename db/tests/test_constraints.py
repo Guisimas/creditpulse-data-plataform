@@ -1,4 +1,4 @@
-"""Cada regra de integridade do `core` recusa o dado inválido e aceita o válido (FR-014, SC-004).
+"""Cada regra de integridade do `core` recusa o dado inválido e aceita o válido.
 
 O meta-teste no fim compara o catálogo de casos com o catálogo do Postgres: uma constraint ou
 coluna NOT NULL nova sem caso faz a suíte falhar.
@@ -76,7 +76,7 @@ def test_coluna_obrigatoria_aceita_valor(ctx: Ctx, tabela, coluna):
     "tabela,coluna", [(t, c) for t, cs in AUDITORIA.items() for c in cs], ids=lambda v: str(v)
 )
 def test_auditoria_e_preenchida_pelo_banco(ctx: Ctx, tabela, coluna):
-    """FR-015: um NULL explícito numa coluna de auditoria vira a hora real do banco."""
+    """Um NULL explícito numa coluna de auditoria vira a hora real do banco."""
     chave = {"cliente": "cliente_id", "contrato": "contrato_id"}[tabela]
     linha = base(tabela, ctx) | {coluna: None}
     with ctx.conn.transaction():
@@ -95,7 +95,7 @@ def test_taxa_fora_da_faixa_do_produto_e_aceita_pelo_banco(ctx: Ctx):
     _tentar(ctx, "contrato", base("contrato", ctx) | {"taxa_juros_mensal": Decimal("0.9999")})
 
 
-# ---------------------------------------------------------------- cobertura (SC-004)
+# ---------------------------------------------------------------- cobertura
 
 
 def test_toda_constraint_do_core_tem_caso(banco_migrado: str):

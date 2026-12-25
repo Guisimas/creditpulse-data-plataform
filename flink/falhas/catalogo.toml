@@ -1,0 +1,135 @@
+# Catálogo do injetor de falhas (`python -m flink.falhas injetar`).
+#
+# Cada caso publica uma mensagem direto num tópico `cdc.core.*`, com o cabeçalho
+# `creditpulse.injecao=<execucao_id>:<id>`, e o `conferir` espera vê-la na DLQ indicada com a regra
+# indicada. As chaves de negócio são negativas (reservadas para teste): não existem no banco e não
+# entram na reconciliação. Só DQ-04 e DQ-05 referenciam um contrato e uma parcela reais, lidos do
+# banco pelo papel `debezium` (ajuste `vencimento_antes_da_contratacao` e
+# `pagamento_maior_que_parcela`).
+#
+# Tipos: `bytes_aleatorios`, `magico_errado`, `schema_inexistente` (DQ-01, bytes crus), `avro`
+# (Avro válido com o schema registrado do tópico) e `dominio` (gerado pelo job `teste_dominio`,
+# conferido só com `teste_dominio.ativo = true` em `flink/config/regras.toml`).
+#
+# Desvio: o DQ-02 de contrato usa saldo negativo, não nulo. O schema Avro da
+# captura não aceita nulo numa coluna NOT NULL, então um nulo não sai como "Avro válido com o
+# schema registrado"; o caso do nulo fica coberto no `RegrasDqTest`.
+
+# ------------------------------------------------------------------ linhas-base (todas as colunas)
+
+[base.contrato]
+contrato_id = -1001
+proposta_id = -1001
+cliente_id = -1001
+produto_id = 1
+valor_principal = "1000.00"
+taxa_juros_mensal = "0.0199"
+prazo_meses = 12
+data_contratacao = "2026-01-02"
+saldo_devedor = "1000.00"
+status = "ativo"
+atualizado_em = "2026-01-02T12:00:00.000000Z"
+
+[base.parcela]
+parcela_id = -2001
+contrato_id = -1001
+numero = 1
+data_vencimento = "2026-02-02"
+valor_parcela = "100.00"
+valor_pago = "0.00"
+status = "aberta"
+
+[base.pagamento]
+pagamento_id = -3001
+parcela_id = -2001
+valor = "10.00"
+meio = "pix"
+idempotency_key = "00000000-0000-4000-8000-000000000001"
+pago_em = "2026-02-01T12:00:00.000000Z"
+
+# ------------------------------------------------------------------ casos
+
+[[caso]]
+id = "DQ-01-bytes-aleatorios"
+regra = "DQ-01"
+dlq = "dlq.cdc"
+tabela = "pagamento"
+tipo = "bytes_aleatorios"
+
+[[caso]]
+id = "DQ-01-magico-errado"
+regra = "DQ-01"
+dlq = "dlq.cdc"
+tabela = "pagamento"
+tipo = "magico_errado"
+
+[[caso]]
+id = "DQ-01-schema-inexistente"
+regra = "DQ-01"
+dlq = "dlq.cdc"
+tabela = "pagamento"
+tipo = "schema_inexistente"
+
+[[caso]]
+id = "DQ-02-pagamento-valor-negativo"
+regra = "DQ-02"
+dlq = "dlq.cdc"
+tabela = "pagamento"
+tipo = "avro"
+valores = { pagamento_id = -3002, valor = "-10.00" }
+
+[[caso]]
+id = "DQ-02-contrato-saldo-negativo"
+regra = "DQ-02"
+dlq = "dlq.cdc"
+tabela = "contrato"
+tipo = "avro"
+valores = { contrato_id = -1002, saldo_devedor = "-5.00" }
+
+[[caso]]
+id = "DQ-03-parcela-status-atrasada"
+regra = "DQ-03"
+dlq = "dlq.cdc"
+tabela = "parcela"
+tipo = "avro"
+valores = { parcela_id = -2002, status = "atrasada" }
+
+[[caso]]
+id = "DQ-03-pagamento-meio-cheque"
+regra = "DQ-03"
+dlq = "dlq.cdc"
+tabela = "pagamento"
+tipo = "avro"
+valores = { pagamento_id = -3003, meio = "cheque" }
+
+[[caso]]
+id = "DQ-04-vencimento-antes-da-contratacao"
+regra = "DQ-04"
+dlq = "dlq.cdc"
+tabela = "parcela"
+tipo = "avro"
+valores = { parcela_id = -2003 }
+ajuste = "vencimento_antes_da_contratacao"
+
+[[caso]]
+id = "DQ-05-pagamento-maior-que-parcela"
+regra = "DQ-05"
+dlq = "dlq.cdc"
+tabela = "pagamento"
+tipo = "avro"
+valores = { pagamento_id = -3004 }
+ajuste = "pagamento_maior_que_parcela"
+
+[[caso]]
+id = "DQ-06-parcela-de-contrato-inexistente"
+regra = "DQ-06"
+dlq = "dlq.cdc"
+tabela = "parcela"
+tipo = "avro"
+valores = { parcela_id = -2004, contrato_id = -9999 }
+
+[[caso]]
+id = "DOMINIO-severidade-fora-do-enum"
+regra = "DOMINIO"
+dlq = "dlq.dominio"
+tipo = "dominio"

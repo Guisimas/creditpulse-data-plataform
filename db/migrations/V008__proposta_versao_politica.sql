@@ -1,4 +1,4 @@
--- Fase 2, migração controlada (US4; research C12): coluna opcional numa tabela capturada, aplicada
+-- Fase 2, migração controlada: coluna opcional numa tabela capturada, aplicada
 -- com a captura e o simulador ligados para provar que o contrato evolui sem parar o conector.
 -- Aceita nulo e não tem default: o ADD COLUMN só muda metadados. O simulador grava com lista
 -- explícita de colunas e não precisa mudar.

@@ -1,5 +1,5 @@
 # Log Analytics: logs do Postgres e da Function App. A cota diária fica abaixo dos 5 GB/mês
-# gratuitos (research R7).
+# gratuitos.
 
 variable "nome" {
   type = string

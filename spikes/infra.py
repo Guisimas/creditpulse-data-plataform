@@ -1,4 +1,4 @@
-"""Criação, janelas de acesso e remoção da infraestrutura da fase (FR-007, FR-009, FR-012, FR-013).
+"""Criação, janelas de acesso e remoção da infraestrutura da fase.
 
 Uso: `python -m spikes.infra up | acesso-amplo-on --motivo M | acesso-amplo-off | down-banco | down`
 """
@@ -45,7 +45,7 @@ def _aplicar(env: dict[str, str]) -> None:
 
 def up() -> int:
     if not registro.caminho(P3).exists():
-        log.erro("rode a conferência da gratuidade antes (make spike-p3), FR-004")
+        log.erro("rode a conferência da gratuidade antes (make spike-p3)")
         return 2
     env = variaveis_terraform()
     _gravar_estado(acesso_amplo_temporario=False)
@@ -53,7 +53,7 @@ def up() -> int:
         log.aviso(
             "gratuidade reprovada: o servidor de banco será pago; rode "
             "`make spike-infra-down-banco` logo depois da V3 e da V4 "
-            "(máximo de 8 horas de servidor, FR-007)"
+            "(máximo de 8 horas de servidor)"
         )
     try:
         _aplicar(env)
@@ -102,7 +102,7 @@ def acesso_amplo(ligar: bool, motivo: str | None) -> int:
         log.aviso(str(erro))
         return 0
     if janela["violacao"]:
-        log.erro("a janela passou de 60 minutos: violação registrada (SC-010)", **janela)
+        log.erro("a janela passou de 60 minutos: violação registrada", **janela)
         return 1
     log.info("regra ampla desligada", **janela)
     return 0
@@ -118,7 +118,7 @@ def down_banco() -> int:
     vida = recursos.vida_do_servidor()
     horas = round(vida.total_seconds() / 3600, 2)
     if vida > recursos.VIDA_MAXIMA_SERVIDOR:
-        log.erro("o servidor passou de 8 horas de vida somadas (FR-007)", horas=horas)
+        log.erro("o servidor passou de 8 horas de vida somadas", horas=horas)
         return 1
     log.info("servidor de banco removido; storage e identidade mantidos", horas_de_servidor=horas)
     return 0
@@ -141,7 +141,7 @@ def down() -> int:
         )
         return 1
     recursos.sincronizar([])
-    # O state guarda senhas: só é apagado depois de um destroy bem-sucedido (FR-013).
+    # O state guarda senhas: só é apagado depois de um destroy bem-sucedido.
     for arquivo in [*TF_DIR.glob("terraform.tfstate*"), ESTADO]:
         arquivo.unlink(missing_ok=True)
     limpar_credenciais.limpar_env()

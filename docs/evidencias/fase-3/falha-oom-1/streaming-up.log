@@ -1,0 +1,665 @@
+uv run python -m flink.operar up  
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.cliente"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.proposta"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.contrato"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.parcela"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.calendario_operacional"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "credito.contrato.faixa_atraso.v1"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "credito.alerta.v1"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "dlq.cdc"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "dlq.dominio"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.monitoramento.sonda_latencia"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "__debezium-heartbeat.cdc"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.cliente"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.proposta"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.contrato"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.parcela"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.pagamento"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.calendario_operacional"}
+{"momento": "2026-12-15T17:00:59.017+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "interno.posicao_contrato"}
+{"momento": "2026-12-15T17:00:59.020+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.cliente-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.021+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.cliente-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.022+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.proposta-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.023+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.proposta-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.024+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.025+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.026+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.parcela-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.027+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.parcela-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.027+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.pagamento-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.028+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.pagamento-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.029+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.calendario_operacional-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.030+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.calendario_operacional-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.031+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-key", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:59.032+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-value", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:59.033+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.alerta.v1-key", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:59.034+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.alerta.v1-value", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:59.035+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.monitoramento.sonda_latencia-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.035+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.monitoramento.sonda_latencia-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.036+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "__debezium-heartbeat.cdc-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.037+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "__debezium-heartbeat.cdc-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.038+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.cliente-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.039+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.cliente-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.040+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.proposta-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.040+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.proposta-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.041+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.042+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.043+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.parcela-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.044+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.parcela-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.045+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.pagamento-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.045+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.pagamento-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.046+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.calendario_operacional-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.047+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.calendario_operacional-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.048+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "interno.posicao_contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.049+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "interno.posicao_contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:59.050+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.alerta.v1-key", "id": 1}
+{"momento": "2026-12-15T17:00:59.051+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.alerta.v1-value", "id": 2}
+{"momento": "2026-12-15T17:00:59.052+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-key", "id": 3}
+{"momento": "2026-12-15T17:00:59.053+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-value", "id": 4}
+{"momento": "2026-12-15T17:00:59.054+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "interno.posicao_contrato-key", "id": 5}
+{"momento": "2026-12-15T17:00:59.055+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "interno.posicao_contrato-value", "id": 6}
+{"momento": "2026-12-15T17:00:59.056+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.calendario_operacional-key", "id": 7}
+{"momento": "2026-12-15T17:00:59.057+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.calendario_operacional-value", "id": 8}
+{"momento": "2026-12-15T17:00:59.058+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.cliente-key", "id": 9}
+{"momento": "2026-12-15T17:00:59.059+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.cliente-value", "id": 10}
+{"momento": "2026-12-15T17:00:59.060+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.contrato-key", "id": 11}
+{"momento": "2026-12-15T17:00:59.061+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.contrato-value", "id": 12}
+{"momento": "2026-12-15T17:00:59.062+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.pagamento-key", "id": 13}
+{"momento": "2026-12-15T17:00:59.063+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.pagamento-value", "id": 14}
+{"momento": "2026-12-15T17:00:59.064+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.parcela-key", "id": 15}
+{"momento": "2026-12-15T17:00:59.065+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.parcela-value", "id": 16}
+{"momento": "2026-12-15T17:00:59.066+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.proposta-key", "id": 17}
+{"momento": "2026-12-15T17:00:59.067+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.proposta-value", "id": 18}
+ Image creditpulse/flink:0.4.0 Pulling 
+ Image creditpulse/flink:0.4.0 Pulling 
+ Image creditpulse/flink:0.4.0 Error pull access denied for creditpulse/flink, repository does not exist or may require 'docker login'
+ Image creditpulse/flink:0.4.0 pull access denied for creditpulse/flink, repository does not exist or may require 'docker login' 
+ Image creditpulse/flink:0.4.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 523B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.97kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/flink:1.20.2-scala_2.12-java17
+#3 DONE 1.5s
+
+#4 [internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-17
+#4 DONE 1.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 427B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 423.41kB 0.0s done
+#6 DONE 0.1s
+
+#7 [stage-1 1/7] FROM docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 resolve docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 resolve docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0 0.1s done
+#7 ...
+
+#8 [build  1/11] FROM docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#8 resolve docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 0.1s done
+#8 DONE 1.4s
+
+#7 [stage-1 1/7] FROM docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 sha256:1d408ebb94550e9957f597dda4a5e6f4e0cdf9dd18237936264d53e4512e5e0d 2.27kB / 2.27kB 0.1s done
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 0B / 484.33MB 0.2s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 30.41MB / 484.33MB 0.5s
+#7 sha256:71168f5260ada3a7ff97410049f514e977215016aea088358e50f116415cf086 115B / 115B 0.2s done
+#7 sha256:6bf7d8dacc08f8d3953c20e26ec8b6c692201ed9fcd012f5761d34c7a733d24d 0B / 4.58kB 0.2s
+#7 sha256:9dea8883bbf748afdbd9bcb16110eb2efc9e903b507c38e2d218ccde1d965767 0B / 900.49kB 0.2s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 81.79MB / 484.33MB 0.9s
+#7 sha256:6bf7d8dacc08f8d3953c20e26ec8b6c692201ed9fcd012f5761d34c7a733d24d 4.58kB / 4.58kB 0.2s done
+#7 sha256:f200dd8b6e87c460853832049582026adffce867ed147d4eb34565369b35bb9c 0B / 1.17MB 0.2s
+#7 sha256:f200dd8b6e87c460853832049582026adffce867ed147d4eb34565369b35bb9c 1.17MB / 1.17MB 0.3s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 110.10MB / 484.33MB 2.0s
+#7 sha256:9dea8883bbf748afdbd9bcb16110eb2efc9e903b507c38e2d218ccde1d965767 900.49kB / 900.49kB 0.3s done
+#7 sha256:f200dd8b6e87c460853832049582026adffce867ed147d4eb34565369b35bb9c 1.17MB / 1.17MB 1.1s done
+#7 sha256:601f2c23751f6ef5043f76650593a141fb9eeb8fb9ae70269595b12d1e5d8069 2.28kB / 2.28kB 0.2s done
+#7 sha256:66b76b382631799417a3c67471e880b5248f8398eeee30b9bfc9903c52f0c211 0B / 157B 0.2s
+#7 sha256:66b76b382631799417a3c67471e880b5248f8398eeee30b9bfc9903c52f0c211 157B / 157B 0.2s done
+#7 sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be 0B / 46.99MB 0.2s
+#7 sha256:cb0efb96dabddfc76bb255f2062ea58cc0d71a35402242455e6ff541f2dd8c6e 0B / 16.15MB 0.2s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 140.51MB / 484.33MB 2.3s
+#7 sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be 12.58MB / 46.99MB 0.3s
+#7 sha256:cb0efb96dabddfc76bb255f2062ea58cc0d71a35402242455e6ff541f2dd8c6e 7.34MB / 16.15MB 0.3s
+#7 sha256:af6eca94c8104c8e90d3f9efe59c2b3a02b20aad3d985e31c7cd009ea104c447 0B / 29.54MB 0.2s
+#7 sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be 23.07MB / 46.99MB 0.5s
+#7 sha256:cb0efb96dabddfc76bb255f2062ea58cc0d71a35402242455e6ff541f2dd8c6e 16.15MB / 16.15MB 0.5s
+#7 sha256:af6eca94c8104c8e90d3f9efe59c2b3a02b20aad3d985e31c7cd009ea104c447 9.44MB / 29.54MB 0.3s
+#7 sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be 33.55MB / 46.99MB 0.6s
+#7 sha256:cb0efb96dabddfc76bb255f2062ea58cc0d71a35402242455e6ff541f2dd8c6e 16.15MB / 16.15MB 0.5s done
+#7 sha256:af6eca94c8104c8e90d3f9efe59c2b3a02b20aad3d985e31c7cd009ea104c447 18.87MB / 29.54MB 0.5s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 173.02MB / 484.33MB 2.7s
+#7 sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be 46.99MB / 46.99MB 0.9s
+#7 sha256:af6eca94c8104c8e90d3f9efe59c2b3a02b20aad3d985e31c7cd009ea104c447 29.54MB / 29.54MB 0.6s
+#7 sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be 46.99MB / 46.99MB 1.3s done
+#7 sha256:af6eca94c8104c8e90d3f9efe59c2b3a02b20aad3d985e31c7cd009ea104c447 29.54MB / 29.54MB 1.1s done
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 230.69MB / 484.33MB 3.5s
+#7 extracting sha256:af6eca94c8104c8e90d3f9efe59c2b3a02b20aad3d985e31c7cd009ea104c447
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 261.10MB / 484.33MB 3.8s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 293.60MB / 484.33MB 4.1s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 328.20MB / 484.33MB 4.4s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 361.76MB / 484.33MB 4.7s
+#7 extracting sha256:af6eca94c8104c8e90d3f9efe59c2b3a02b20aad3d985e31c7cd009ea104c447 1.4s done
+#7 extracting sha256:cb0efb96dabddfc76bb255f2062ea58cc0d71a35402242455e6ff541f2dd8c6e
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 393.22MB / 484.33MB 5.0s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 424.67MB / 484.33MB 5.3s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 458.23MB / 484.33MB 5.6s
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 484.33MB / 484.33MB 5.9s
+#7 extracting sha256:cb0efb96dabddfc76bb255f2062ea58cc0d71a35402242455e6ff541f2dd8c6e 2.6s done
+#7 extracting sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be
+#7 ...
+
+#8 [build  1/11] FROM docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#8 sha256:4fe30289cca7ad88561d2fd5028f587b6089f314c9ef89c81166202dbd18ed26 154B / 154B 0.1s done
+#8 sha256:021db8d0ef42ba2ac0d1304afe6b7ebcc7a91b31c61d21c849976c83a4af3935 355B / 355B 0.2s done
+#8 sha256:67f774a47cb5f1b0e174ed3c41b21e8cb9df75ccf312e886bb784ab409447775 849B / 849B 0.4s done
+#8 sha256:b2a6841fdc6cbd085097deb1d9c720069dbacee84cf1687213de59da32ae5805 9.36MB / 9.36MB 0.5s done
+#8 sha256:0d6621ed68d388094866adb9ba01b741a60d2bb48ebf618655da32db30bc613f 24.96MB / 24.96MB 0.7s done
+#8 sha256:528b48a07f784fe320d419ad522c6ea0b720de09023f17b205ceb39b82259996 2.46kB / 2.46kB 0.2s done
+#8 sha256:dd1380fd83f09a4e55ae12e3e7ad45b77ab8bd2670e34e271f271a3533200b34 158B / 158B 0.3s done
+#8 sha256:0187a0cde513bac1578240fe660c2923c2c5eab87249c03ac120b45580519ee9 145.83MB / 145.83MB 2.4s done
+#8 sha256:6ed9971a62fa977a56b299303af6d9bd1a25e1c68c7eec80c15b38deb612c755 22.95MB / 22.95MB 0.5s done
+#8 sha256:edd1ed89f0d443580bd42e5a10cd8736aba5a3438b2a0645c2ebb50119bb0eba 29.76MB / 29.76MB 0.7s done
+#8 extracting sha256:edd1ed89f0d443580bd42e5a10cd8736aba5a3438b2a0645c2ebb50119bb0eba 2.6s done
+#8 extracting sha256:6ed9971a62fa977a56b299303af6d9bd1a25e1c68c7eec80c15b38deb612c755 1.2s done
+#8 extracting sha256:0187a0cde513bac1578240fe660c2923c2c5eab87249c03ac120b45580519ee9
+#8 extracting sha256:0187a0cde513bac1578240fe660c2923c2c5eab87249c03ac120b45580519ee9 4.6s done
+#8 extracting sha256:dd1380fd83f09a4e55ae12e3e7ad45b77ab8bd2670e34e271f271a3533200b34 0.1s done
+#8 extracting sha256:528b48a07f784fe320d419ad522c6ea0b720de09023f17b205ceb39b82259996 0.1s done
+#8 DONE 11.8s
+
+#7 [stage-1 1/7] FROM docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 484.33MB / 484.33MB 9.0s done
+#7 extracting sha256:3e9d91201f400dafb912bd4f1706e04991b2937d459b71d1c80ebf821ecb75be 2.8s done
+#7 DONE 12.7s
+
+#8 [build  1/11] FROM docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#8 extracting sha256:0d6621ed68d388094866adb9ba01b741a60d2bb48ebf618655da32db30bc613f
+#8 extracting sha256:0d6621ed68d388094866adb9ba01b741a60d2bb48ebf618655da32db30bc613f 1.1s done
+#8 DONE 12.8s
+
+#7 [stage-1 1/7] FROM docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 extracting sha256:66b76b382631799417a3c67471e880b5248f8398eeee30b9bfc9903c52f0c211 0.1s done
+#7 extracting sha256:601f2c23751f6ef5043f76650593a141fb9eeb8fb9ae70269595b12d1e5d8069 0.0s done
+#7 extracting sha256:f200dd8b6e87c460853832049582026adffce867ed147d4eb34565369b35bb9c
+#7 extracting sha256:f200dd8b6e87c460853832049582026adffce867ed147d4eb34565369b35bb9c 0.1s done
+#7 extracting sha256:9dea8883bbf748afdbd9bcb16110eb2efc9e903b507c38e2d218ccde1d965767 0.1s done
+#7 DONE 13.0s
+
+#8 [build  1/11] FROM docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#8 extracting sha256:b2a6841fdc6cbd085097deb1d9c720069dbacee84cf1687213de59da32ae5805
+#8 extracting sha256:b2a6841fdc6cbd085097deb1d9c720069dbacee84cf1687213de59da32ae5805 0.2s done
+#8 extracting sha256:67f774a47cb5f1b0e174ed3c41b21e8cb9df75ccf312e886bb784ab409447775 0.1s done
+#8 DONE 13.1s
+
+#7 [stage-1 1/7] FROM docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 extracting sha256:6bf7d8dacc08f8d3953c20e26ec8b6c692201ed9fcd012f5761d34c7a733d24d 0.1s done
+#7 extracting sha256:71168f5260ada3a7ff97410049f514e977215016aea088358e50f116415cf086
+#7 ...
+
+#8 [build  1/11] FROM docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#8 extracting sha256:021db8d0ef42ba2ac0d1304afe6b7ebcc7a91b31c61d21c849976c83a4af3935 0.1s done
+#8 extracting sha256:4fe30289cca7ad88561d2fd5028f587b6089f314c9ef89c81166202dbd18ed26 0.1s done
+#8 DONE 13.3s
+
+#7 [stage-1 1/7] FROM docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 extracting sha256:71168f5260ada3a7ff97410049f514e977215016aea088358e50f116415cf086 0.1s done
+#7 extracting sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6
+#7 extracting sha256:059d9d34b3e39f0674bf8003fe93d0d49154be3c85d75c26861a946ef377eba6 3.1s done
+#7 DONE 16.4s
+
+#9 [build  2/11] COPY docker/ca-extra/ /tmp/ca-extra/
+#9 ...
+
+#7 [stage-1 1/7] FROM docker.io/library/flink:1.20.2-scala_2.12-java17@sha256:f0f0a1bcdad2b1b21246256b4c3754c527833930750a5189270aa639043a25c0
+#7 extracting sha256:1d408ebb94550e9957f597dda4a5e6f4e0cdf9dd18237936264d53e4512e5e0d 0.6s done
+#7 DONE 17.0s
+
+#9 [build  2/11] COPY docker/ca-extra/ /tmp/ca-extra/
+#9 DONE 12.1s
+
+#10 [build  3/11] RUN for c in /tmp/ca-extra/*.crt; do         [ -f "$c" ] && keytool -importcert -noprompt -cacerts -storepass changeit             -alias "$(basename "$c")" -file "$c";     done; rm -rf /tmp/ca-extra; true
+#10 DONE 2.0s
+
+#11 [build  4/11] WORKDIR /src/flink
+#11 DONE 0.3s
+
+#12 [build  5/11] COPY flink/pom.xml ./pom.xml
+#12 DONE 0.2s
+
+#13 [build  6/11] RUN mvn -B -q dependency:go-offline -DexcludeReactor=false || true
+#13 DONE 49.4s
+
+#14 [build  7/11] COPY contracts/ /src/contracts/
+#14 DONE 0.3s
+
+#15 [build  8/11] COPY flink/src ./src
+#15 DONE 0.2s
+
+#16 [build  9/11] COPY flink/sql ./sql
+#16 DONE 0.2s
+
+#17 [build 10/11] COPY flink/config ./config
+#17 DONE 0.2s
+
+#18 [build 11/11] RUN mvn -B -DskipTests package     && mvn -B -q dependency:copy -Dartifact=org.apache.logging.log4j:log4j-layout-template-json:2.24.3         -DoutputDirectory=/src/extra
+#18 1.799 [INFO] Scanning for projects...
+#18 1.872 [WARNING] 
+#18 1.872 [WARNING] Some problems were encountered while building the effective model for br.creditpulse:creditpulse-flink:jar:0.4.0
+#18 1.872 [WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.apache.flink:flink-connector-files:jar -> duplicate declaration of version ${flink.version} @ line 201, column 17
+#18 1.873 [WARNING] 
+#18 1.873 [WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+#18 1.873 [WARNING] 
+#18 1.873 [WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+#18 1.873 [WARNING] 
+#18 1.896 [INFO] 
+#18 1.896 [INFO] ------------------< br.creditpulse:creditpulse-flink >------------------
+#18 1.896 [INFO] Building creditpulse-flink 0.4.0
+#18 1.896 [INFO]   from pom.xml
+#18 1.896 [INFO] --------------------------------[ jar ]---------------------------------
+#18 2.548 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/esotericsoftware/kryo/kryo/2.21/kryo-2.21.pom
+#18 2.870 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/esotericsoftware/kryo/kryo/2.21/kryo-2.21.pom (5.7 kB at 17 kB/s)
+#18 2.889 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/esotericsoftware/reflectasm/reflectasm/1.07/reflectasm-1.07.pom
+#18 2.920 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/esotericsoftware/reflectasm/reflectasm/1.07/reflectasm-1.07.pom (3.1 kB at 99 kB/s)
+#18 2.925 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm/4.0/asm-4.0.pom
+#18 2.952 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm/4.0/asm-4.0.pom (1.9 kB at 74 kB/s)
+#18 2.956 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm-parent/4.0/asm-parent-4.0.pom
+#18 2.985 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm-parent/4.0/asm-parent-4.0.pom (5.5 kB at 183 kB/s)
+#18 2.994 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/objenesis/objenesis/1.2/objenesis-1.2.pom
+#18 3.077 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/objenesis/objenesis/1.2/objenesis-1.2.pom (3.0 kB at 36 kB/s)
+#18 3.080 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/objenesis/objenesis-parent/1.2/objenesis-parent-1.2.pom
+#18 3.114 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/objenesis/objenesis-parent/1.2/objenesis-parent-1.2.pom (10 kB at 314 kB/s)
+#18 3.257 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/xerial/snappy/snappy-java/1.1.8.4/snappy-java-1.1.8.4.pom
+#18 3.292 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/xerial/snappy/snappy-java/1.1.8.4/snappy-java-1.1.8.4.pom (3.5 kB at 101 kB/s)
+#18 3.473 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.14.3/jackson-core-2.14.3.pom
+#18 3.501 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.14.3/jackson-core-2.14.3.pom (7.0 kB at 242 kB/s)
+#18 3.506 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.14.3/jackson-base-2.14.3.pom
+#18 3.532 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.14.3/jackson-base-2.14.3.pom (10 kB at 393 kB/s)
+#18 3.541 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.14.3/jackson-databind-2.14.3.pom
+#18 3.568 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.14.3/jackson-databind-2.14.3.pom (19 kB at 722 kB/s)
+#18 3.576 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.14.3/jackson-annotations-2.14.3.pom
+#18 3.618 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.14.3/jackson-annotations-2.14.3.pom (6.2 kB at 148 kB/s)
+#18 3.625 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.26.2/commons-compress-1.26.2.pom
+#18 3.661 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.26.2/commons-compress-1.26.2.pom (23 kB at 637 kB/s)
+#18 3.675 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.pom
+#18 3.699 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.pom (18 kB at 687 kB/s)
+#18 3.776 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/2.0/snakeyaml-2.0.pom
+#18 3.808 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/2.0/snakeyaml-2.0.pom (21 kB at 631 kB/s)
+#18 3.836 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.14.2/jackson-databind-2.14.2.pom
+#18 3.863 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.14.2/jackson-databind-2.14.2.pom (19 kB at 696 kB/s)
+#18 3.871 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.14.2/jackson-base-2.14.2.pom
+#18 3.896 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.14.2/jackson-base-2.14.2.pom (10 kB at 409 kB/s)
+#18 3.906 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.14.2/jackson-annotations-2.14.2.pom
+#18 3.934 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.14.2/jackson-annotations-2.14.2.pom (6.2 kB at 230 kB/s)
+#18 3.942 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.14.2/jackson-core-2.14.2.pom
+#18 3.968 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.14.2/jackson-core-2.14.2.pom (7.0 kB at 260 kB/s)
+#18 4.039 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.33/slf4j-api-1.7.33.pom
+#18 4.064 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.33/slf4j-api-1.7.33.pom (3.8 kB at 153 kB/s)
+#18 4.067 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.33/slf4j-parent-1.7.33.pom
+#18 4.097 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.33/slf4j-parent-1.7.33.pom (14 kB at 454 kB/s)
+#18 4.284 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.12.10/byte-buddy-1.12.10.pom
+#18 4.312 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.12.10/byte-buddy-1.12.10.pom (17 kB at 639 kB/s)
+#18 4.314 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-parent/1.12.10/byte-buddy-parent-1.12.10.pom
+#18 4.350 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-parent/1.12.10/byte-buddy-parent-1.12.10.pom (45 kB at 1.3 MB/s)
+#18 4.361 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0.pom
+#18 4.385 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0.pom (22 kB at 872 kB/s)
+#18 4.389 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/61/commons-parent-61.pom
+#18 4.415 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/61/commons-parent-61.pom (81 kB at 3.0 MB/s)
+#18 4.427 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.10.3/jackson-annotations-2.10.3.pom
+#18 4.453 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.10.3/jackson-annotations-2.10.3.pom (3.4 kB at 132 kB/s)
+#18 4.460 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom
+#18 4.486 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom (3.8 kB at 137 kB/s)
+#18 4.490 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.30/slf4j-parent-1.7.30.pom
+#18 4.522 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.30/slf4j-parent-1.7.30.pom (14 kB at 431 kB/s)
+#18 4.568 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-handler/4.1.76.Final/netty-handler-4.1.76.Final.pom
+#18 4.590 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-handler/4.1.76.Final/netty-handler-4.1.76.Final.pom (3.7 kB at 162 kB/s)
+#18 4.593 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-parent/4.1.76.Final/netty-parent-4.1.76.Final.pom
+#18 4.627 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-parent/4.1.76.Final/netty-parent-4.1.76.Final.pom (75 kB at 2.2 MB/s)
+#18 4.634 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-common/4.1.76.Final/netty-common-4.1.76.Final.pom
+#18 4.658 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-common/4.1.76.Final/netty-common-4.1.76.Final.pom (13 kB at 521 kB/s)
+#18 4.669 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-resolver/4.1.76.Final/netty-resolver-4.1.76.Final.pom
+#18 4.697 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-resolver/4.1.76.Final/netty-resolver-4.1.76.Final.pom (1.6 kB at 57 kB/s)
+#18 4.702 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-buffer/4.1.76.Final/netty-buffer-4.1.76.Final.pom
+#18 4.726 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-buffer/4.1.76.Final/netty-buffer-4.1.76.Final.pom (1.6 kB at 72 kB/s)
+#18 4.742 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport/4.1.76.Final/netty-transport-4.1.76.Final.pom
+#18 4.767 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport/4.1.76.Final/netty-transport-4.1.76.Final.pom (1.9 kB at 74 kB/s)
+#18 4.776 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-codec/4.1.76.Final/netty-codec-4.1.76.Final.pom
+#18 4.807 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-codec/4.1.76.Final/netty-codec-4.1.76.Final.pom (4.4 kB at 138 kB/s)
+#18 4.814 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-epoll/4.1.76.Final/netty-transport-native-epoll-4.1.76.Final.pom
+#18 4.838 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-epoll/4.1.76.Final/netty-transport-native-epoll-4.1.76.Final.pom (19 kB at 771 kB/s)
+#18 4.844 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-unix-common/4.1.76.Final/netty-transport-native-unix-common-4.1.76.Final.pom
+#18 4.867 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-unix-common/4.1.76.Final/netty-transport-native-unix-common-4.1.76.Final.pom (26 kB at 1.1 MB/s)
+#18 4.875 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-classes-epoll/4.1.76.Final/netty-transport-classes-epoll-4.1.76.Final.pom
+#18 4.899 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-classes-epoll/4.1.76.Final/netty-transport-classes-epoll-4.1.76.Final.pom (2.1 kB at 82 kB/s)
+#18 4.905 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.35/slf4j-api-1.7.35.pom
+#18 4.932 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.35/slf4j-api-1.7.35.pom (3.8 kB at 148 kB/s)
+#18 4.935 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.35/slf4j-parent-1.7.35.pom
+#18 4.957 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.35/slf4j-parent-1.7.35.pom (14 kB at 607 kB/s)
+#18 4.964 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/xerial/snappy/snappy-java/1.1.7/snappy-java-1.1.7.pom
+#18 4.990 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/xerial/snappy/snappy-java/1.1.7/snappy-java-1.1.7.pom (4.0 kB at 159 kB/s)
+#18 5.001 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-api/5.6.2/junit-jupiter-api-5.6.2.pom
+#18 5.025 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-api/5.6.2/junit-jupiter-api-5.6.2.pom (3.2 kB at 133 kB/s)
+#18 5.028 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.6.2/junit-bom-5.6.2.pom
+#18 5.055 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.6.2/junit-bom-5.6.2.pom (4.9 kB at 183 kB/s)
+#18 5.059 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.pom
+#18 5.084 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.pom (1.2 kB at 45 kB/s)
+#18 5.087 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.pom
+#18 5.110 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.pom (1.7 kB at 73 kB/s)
+#18 5.112 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.6.2/junit-platform-commons-1.6.2.pom
+#18 5.140 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.6.2/junit-platform-commons-1.6.2.pom (2.8 kB at 105 kB/s)
+#18 5.160 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/2.12.0/scala-library-2.12.0.pom
+#18 5.187 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/2.12.0/scala-library-2.12.0.pom (1.6 kB at 61 kB/s)
+#18 5.278 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/2.0/snakeyaml-2.0.jar
+#18 5.321 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/2.0/snakeyaml-2.0.jar (335 kB at 7.6 MB/s)
+#18 5.323 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.12.10/byte-buddy-1.12.10.jar
+#18 5.324 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-common/4.1.76.Final/netty-common-4.1.76.Final.jar
+#18 5.325 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-handler/4.1.76.Final/netty-handler-4.1.76.Final.jar
+#18 5.329 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-resolver/4.1.76.Final/netty-resolver-4.1.76.Final.jar
+#18 5.330 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-buffer/4.1.76.Final/netty-buffer-4.1.76.Final.jar
+#18 5.417 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-resolver/4.1.76.Final/netty-resolver-4.1.76.Final.jar (38 kB at 411 kB/s)
+#18 5.417 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport/4.1.76.Final/netty-transport-4.1.76.Final.jar
+#18 5.430 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-buffer/4.1.76.Final/netty-buffer-4.1.76.Final.jar (304 kB at 3.0 MB/s)
+#18 5.431 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-codec/4.1.76.Final/netty-codec-4.1.76.Final.jar
+#18 5.471 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-common/4.1.76.Final/netty-common-4.1.76.Final.jar (651 kB at 4.5 MB/s)
+#18 5.471 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-epoll/4.1.76.Final/netty-transport-native-epoll-4.1.76.Final.jar
+#18 5.478 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-codec/4.1.76.Final/netty-codec-4.1.76.Final.jar (337 kB at 2.3 MB/s)
+#18 5.479 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-unix-common/4.1.76.Final/netty-transport-native-unix-common-4.1.76.Final.jar
+#18 5.481 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-handler/4.1.76.Final/netty-handler-4.1.76.Final.jar (528 kB at 3.4 MB/s)
+#18 5.482 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-classes-epoll/4.1.76.Final/netty-transport-classes-epoll-4.1.76.Final.jar
+#18 5.496 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport/4.1.76.Final/netty-transport-4.1.76.Final.jar (481 kB at 2.9 MB/s)
+#18 5.498 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-epoll/4.1.76.Final/netty-transport-native-epoll-4.1.76.Final.jar (5.5 kB at 33 kB/s)
+#18 5.519 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-classes-epoll/4.1.76.Final/netty-transport-classes-epoll-4.1.76.Final.jar (140 kB at 747 kB/s)
+#18 5.522 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/netty/netty-transport-native-unix-common/4.1.76.Final/netty-transport-native-unix-common-4.1.76.Final.jar (43 kB at 227 kB/s)
+#18 5.563 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.12.10/byte-buddy-1.12.10.jar (3.8 MB at 16 MB/s)
+#18 5.577 [INFO] 
+#18 5.577 [INFO] --- resources:3.4.0:resources (default-resources) @ creditpulse-flink ---
+#18 5.711 [INFO] Copying 2 resources from src/main/resources to target/classes
+#18 5.718 [INFO] Copying 30 resources from ../contracts to target/classes/contratos
+#18 5.725 [INFO] Copying 1 resource from config to target/classes/config
+#18 5.726 [INFO] Copying 6 resources from sql to target/classes/sql
+#18 5.728 [INFO] 
+#18 5.728 [INFO] --- compiler:3.13.0:compile (default-compile) @ creditpulse-flink ---
+#18 5.854 [INFO] Recompiling the module because of changed source code.
+#18 5.862 [INFO] Compiling 42 source files with javac [debug release 17] to target/classes
+#18 8.321 [INFO] /src/flink/src/main/java/br/creditpulse/flink/comum/Ambiente.java: Some input files use or override a deprecated API.
+#18 8.322 [INFO] /src/flink/src/main/java/br/creditpulse/flink/comum/Ambiente.java: Recompile with -Xlint:deprecation for details.
+#18 8.322 [INFO] 
+#18 8.322 [INFO] --- resources:3.4.0:testResources (default-testResources) @ creditpulse-flink ---
+#18 8.327 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+#18 8.329 [INFO] 
+#18 8.329 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ creditpulse-flink ---
+#18 8.342 [INFO] Recompiling the module because of changed dependency.
+#18 8.343 [INFO] Compiling 22 source files with javac [debug release 17] to target/test-classes
+#18 10.16 [INFO] 
+#18 10.16 [INFO] --- surefire:3.2.5:test (default-test) @ creditpulse-flink ---
+#18 10.33 [INFO] Tests are skipped.
+#18 10.33 [INFO] 
+#18 10.33 [INFO] --- jar:3.5.0:jar (default-jar) @ creditpulse-flink ---
+#18 10.63 [INFO] Building jar: /src/flink/target/creditpulse-flink.jar
+#18 10.70 [INFO] 
+#18 10.70 [INFO] --- shade:3.5.3:shade (default) @ creditpulse-flink ---
+#18 10.79 [INFO] Including org.apache.commons:commons-compress:jar:1.26.0 in the shaded jar.
+#18 10.79 [INFO] Including org.apache.flink:flink-connector-kafka:jar:3.4.0-1.20 in the shaded jar.
+#18 10.79 [INFO] Including org.apache.kafka:kafka-clients:jar:3.4.0 in the shaded jar.
+#18 10.79 [INFO] Including com.github.luben:zstd-jni:jar:1.5.2-1 in the shaded jar.
+#18 10.79 [INFO] Including com.google.guava:guava:jar:32.1.2-jre in the shaded jar.
+#18 10.79 [INFO] Including com.google.guava:failureaccess:jar:1.0.1 in the shaded jar.
+#18 10.79 [INFO] Including com.google.guava:listenablefuture:jar:9999.0-empty-to-avoid-conflict-with-guava in the shaded jar.
+#18 10.79 [INFO] Including com.google.errorprone:error_prone_annotations:jar:2.18.0 in the shaded jar.
+#18 10.79 [INFO] Including com.google.j2objc:j2objc-annotations:jar:2.8 in the shaded jar.
+#18 10.79 [INFO] Including com.fasterxml.jackson.core:jackson-core:jar:2.15.2 in the shaded jar.
+#18 10.80 [INFO] Including com.fasterxml.jackson.core:jackson-databind:jar:2.15.2 in the shaded jar.
+#18 10.80 [INFO] Including com.fasterxml.jackson.core:jackson-annotations:jar:2.15.2 in the shaded jar.
+#18 10.80 [INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.15.2 in the shaded jar.
+#18 10.80 [INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.15.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-core:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-cratedb:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-db2:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-mysql:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-oceanbase:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-oracle:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-postgres:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-sqlserver:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-jdbc-trino:jar:3.3.0-1.20 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-connector-base:jar:1.20.0 in the shaded jar.
+#18 10.80 [INFO] Including org.postgresql:postgresql:jar:42.7.4 in the shaded jar.
+#18 10.80 [INFO] Including org.checkerframework:checker-qual:jar:3.42.0 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-avro:jar:1.20.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.avro:avro:jar:1.11.4 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-avro-confluent-registry:jar:1.20.2 in the shaded jar.
+#18 10.80 [INFO] Including io.confluent:kafka-schema-registry-client:jar:7.5.3 in the shaded jar.
+#18 10.80 [INFO] Including org.yaml:snakeyaml:jar:2.0 in the shaded jar.
+#18 10.80 [INFO] Including io.confluent:common-utils:jar:7.5.3 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-json:jar:1.20.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.flink:flink-parquet:jar:1.20.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.parquet:parquet-hadoop:jar:1.15.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.parquet:parquet-column:jar:1.15.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.parquet:parquet-encoding:jar:1.15.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.parquet:parquet-format-structures:jar:1.15.2 in the shaded jar.
+#18 10.80 [INFO] Including javax.annotation:javax.annotation-api:jar:1.3.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.parquet:parquet-common:jar:1.15.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.parquet:parquet-jackson:jar:1.15.2 in the shaded jar.
+#18 10.80 [INFO] Including io.airlift:aircompressor:jar:2.0.2 in the shaded jar.
+#18 10.80 [INFO] Including commons-pool:commons-pool:jar:1.6 in the shaded jar.
+#18 10.80 [INFO] Including com.google.protobuf:protobuf-java:jar:3.21.7 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.hadoop:hadoop-common:jar:3.3.6 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.hadoop:hadoop-auth:jar:3.3.6 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.hadoop.thirdparty:hadoop-shaded-guava:jar:1.1.1 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.hadoop:hadoop-mapreduce-client-core:jar:3.3.6 in the shaded jar.
+#18 10.80 [INFO] Including commons-logging:commons-logging:jar:1.2 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.commons:commons-configuration2:jar:2.10.1 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.commons:commons-lang3:jar:3.14.0 in the shaded jar.
+#18 10.80 [INFO] Including org.apache.commons:commons-text:jar:1.11.0 in the shaded jar.
+#18 10.80 [INFO] Including com.fasterxml.woodstox:woodstox-core:jar:6.5.1 in the shaded jar.
+#18 10.80 [INFO] Including org.codehaus.woodstox:stax2-api:jar:4.2.1 in the shaded jar.
+#18 10.80 [INFO] Including org.tomlj:tomlj:jar:1.1.1 in the shaded jar.
+#18 10.80 [INFO] Including org.antlr:antlr4-runtime:jar:4.11.1 in the shaded jar.
+#18 10.80 [INFO] Including commons-io:commons-io:jar:2.15.1 in the shaded jar.
+#18 10.80 [INFO] Including org.xerial.snappy:snappy-java:jar:1.1.10.4 in the shaded jar.
+#18 10.80 [INFO] Including org.lz4:lz4-java:jar:1.8.0 in the shaded jar.
+#18 10.80 [INFO] Excluding org.slf4j:slf4j-api:jar:1.7.36 from the shaded jar.
+#18 10.80 [INFO] Excluding com.google.code.findbugs:jsr305:jar:1.3.9 from the shaded jar.
+#18 13.10 [WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+#18 15.88 [WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+#18 15.90 [WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-db2-3.3.0-1.20.jar define 3 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.db2.database.Db2Factory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.db2.database.dialect.Db2Dialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.db2.database.dialect.Db2DialectConverter
+#18 16.42 [WARNING] jackson-annotations-2.15.2.jar, parquet-jackson-1.15.2.jar define 2 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.xml
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-oracle-3.3.0-1.20.jar define 4 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oracle.database.OracleFactory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oracle.database.dialect.OracleDialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oracle.database.dialect.OracleDialectConverter
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oracle.database.dialect.OracleDialectConverter$1
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-postgres-3.3.0-1.20.jar define 10 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.PostgresFactory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.catalog.PostgresCatalog
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.catalog.PostgresCatalog$1
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.catalog.PostgresCatalog$2
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.catalog.PostgresTablePath
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.catalog.PostgresTypeMapper
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.dialect.CompatiblePostgresDialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.dialect.CompatiblePostgresDialectConverter
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.dialect.PostgresDialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.postgres.database.dialect.PostgresDialectConverter
+#18 16.42 [WARNING] hadoop-shaded-guava-1.1.1.jar, listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar define 2 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/maven/com.google.guava/listenablefuture/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.google.guava/listenablefuture/pom.xml
+#18 16.42 [WARNING] guava-32.1.2-jre.jar, hadoop-shaded-guava-1.1.1.jar define 2 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/maven/com.google.guava/guava/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.google.guava/guava/pom.xml
+#18 16.42 [WARNING] jackson-core-2.15.2.jar, parquet-jackson-1.15.2.jar define 4 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/FastDoubleParser-LICENSE
+#18 16.42 [WARNING]   - META-INF/FastDoubleParser-NOTICE
+#18 16.42 [WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.xml
+#18 16.42 [WARNING] hadoop-shaded-guava-1.1.1.jar, j2objc-annotations-2.8.jar define 2 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/maven/com.google.j2objc/j2objc-annotations/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.google.j2objc/j2objc-annotations/pom.xml
+#18 16.42 [WARNING] avro-1.11.4.jar, flink-avro-1.20.2.jar, flink-avro-confluent-registry-1.20.2.jar, flink-connector-base-1.20.0.jar, flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-core-3.3.0-1.20.jar, flink-connector-jdbc-cratedb-3.3.0-1.20.jar, flink-connector-jdbc-db2-3.3.0-1.20.jar, flink-connector-jdbc-mysql-3.3.0-1.20.jar, flink-connector-jdbc-oceanbase-3.3.0-1.20.jar, flink-connector-jdbc-oracle-3.3.0-1.20.jar, flink-connector-jdbc-postgres-3.3.0-1.20.jar, flink-connector-jdbc-sqlserver-3.3.0-1.20.jar, flink-connector-jdbc-trino-3.3.0-1.20.jar, flink-connector-kafka-3.4.0-1.20.jar, flink-json-1.20.2.jar, flink-parquet-1.20.2.jar, guava-32.1.2-jre.jar, jackson-annotations-2.15.2.jar, jackson-core-2.15.2.jar, jackson-databind-2.15.2.jar, jackson-datatype-jdk8-2.15.2.jar, jackson-datatype-jsr310-2.15.2.jar, parquet-column-1.15.2.jar, parquet-encoding-1.15.2.jar, parquet-hadoop-1.15.2.jar, parquet-jackson-1.15.2.jar, postgresql-42.7.4.jar, stax2-api-4.2.1.jar, woodstox-core-6.5.1.jar define 1 overlapping resource: 
+#18 16.42 [WARNING]   - META-INF/LICENSE
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-mysql-3.3.0-1.20.jar define 6 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.mysql.database.MySqlFactory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.mysql.database.catalog.MySqlCatalog
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.mysql.database.catalog.MySqlCatalog$1
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.mysql.database.catalog.MySqlTypeMapper
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.mysql.database.dialect.MySQLDialectConverter
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.mysql.database.dialect.MySqlDialect
+#18 16.42 [WARNING] commons-compress-1.26.0.jar, commons-configuration2-2.10.1.jar, commons-io-2.15.1.jar, commons-lang3-3.14.0.jar, commons-logging-1.2.jar, commons-pool-1.6.jar, commons-text-1.11.0.jar, hadoop-auth-3.3.6.jar, hadoop-common-3.3.6.jar, hadoop-mapreduce-client-core-3.3.6.jar, hadoop-shaded-guava-1.1.1.jar define 1 overlapping resource: 
+#18 16.42 [WARNING]   - META-INF/NOTICE.txt
+#18 16.42 [WARNING] avro-1.11.4.jar, flink-avro-1.20.2.jar, flink-avro-confluent-registry-1.20.2.jar, flink-connector-base-1.20.0.jar, flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-core-3.3.0-1.20.jar, flink-connector-jdbc-cratedb-3.3.0-1.20.jar, flink-connector-jdbc-db2-3.3.0-1.20.jar, flink-connector-jdbc-mysql-3.3.0-1.20.jar, flink-connector-jdbc-oceanbase-3.3.0-1.20.jar, flink-connector-jdbc-oracle-3.3.0-1.20.jar, flink-connector-jdbc-postgres-3.3.0-1.20.jar, flink-connector-jdbc-sqlserver-3.3.0-1.20.jar, flink-connector-jdbc-trino-3.3.0-1.20.jar, flink-connector-kafka-3.4.0-1.20.jar, flink-json-1.20.2.jar, flink-parquet-1.20.2.jar, hadoop-shaded-guava-1.1.1.jar define 1 overlapping resource: 
+#18 16.42 [WARNING]   - META-INF/DEPENDENCIES
+#18 16.42 [WARNING] aircompressor-2.0.2.jar, antlr4-runtime-4.11.1.jar, avro-1.11.4.jar, checker-qual-3.42.0.jar, common-utils-7.5.3.jar, commons-compress-1.26.0.jar, commons-configuration2-2.10.1.jar, commons-io-2.15.1.jar, commons-lang3-3.14.0.jar, commons-logging-1.2.jar, commons-pool-1.6.jar, commons-text-1.11.0.jar, creditpulse-flink.jar, error_prone_annotations-2.18.0.jar, failureaccess-1.0.1.jar, flink-avro-1.20.2.jar, flink-avro-confluent-registry-1.20.2.jar, flink-connector-base-1.20.0.jar, flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-core-3.3.0-1.20.jar, flink-connector-jdbc-cratedb-3.3.0-1.20.jar, flink-connector-jdbc-db2-3.3.0-1.20.jar, flink-connector-jdbc-mysql-3.3.0-1.20.jar, flink-connector-jdbc-oceanbase-3.3.0-1.20.jar, flink-connector-jdbc-oracle-3.3.0-1.20.jar, flink-connector-jdbc-postgres-3.3.0-1.20.jar, flink-connector-jdbc-sqlserver-3.3.0-1.20.jar, flink-connector-jdbc-trino-3.3.0-1.20.jar, flink-connector-kafka-3.4.0-1.20.jar, flink-json-1.20.2.jar, flink-parquet-1.20.2.jar, guava-32.1.2-jre.jar, hadoop-auth-3.3.6.jar, hadoop-common-3.3.6.jar, hadoop-mapreduce-client-core-3.3.6.jar, hadoop-shaded-guava-1.1.1.jar, j2objc-annotations-2.8.jar, jackson-annotations-2.15.2.jar, jackson-core-2.15.2.jar, jackson-databind-2.15.2.jar, jackson-datatype-jdk8-2.15.2.jar, jackson-datatype-jsr310-2.15.2.jar, javax.annotation-api-1.3.2.jar, kafka-clients-3.4.0.jar, kafka-schema-registry-client-7.5.3.jar, listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar, lz4-java-1.8.0.jar, parquet-column-1.15.2.jar, parquet-common-1.15.2.jar, parquet-encoding-1.15.2.jar, parquet-format-structures-1.15.2.jar, parquet-hadoop-1.15.2.jar, parquet-jackson-1.15.2.jar, postgresql-42.7.4.jar, protobuf-java-3.21.7.jar, snakeyaml-2.0.jar, snappy-java-1.1.10.4.jar, stax2-api-4.2.1.jar, tomlj-1.1.1.jar, woodstox-core-6.5.1.jar, zstd-jni-1.5.2-1.jar define 1 overlapping resource: 
+#18 16.42 [WARNING]   - META-INF/MANIFEST.MF
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-cratedb-3.3.0-1.20.jar define 7 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.cratedb.database.CrateDBFactory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.cratedb.database.catalog.CrateDBCatalog
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.cratedb.database.catalog.CrateDBCatalog$1
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.cratedb.database.catalog.CrateDBTablePath
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.cratedb.database.catalog.CrateDBTypeMapper
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.cratedb.database.dialect.CrateDBDialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.cratedb.database.dialect.CrateDBDialectConverter
+#18 16.42 [WARNING] error_prone_annotations-2.18.0.jar, hadoop-shaded-guava-1.1.1.jar define 2 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/maven/com.google.errorprone/error_prone_annotations/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.google.errorprone/error_prone_annotations/pom.xml
+#18 16.42 [WARNING] jackson-databind-2.15.2.jar, parquet-jackson-1.15.2.jar define 2 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.xml
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-trino-3.3.0-1.20.jar define 4 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.trino.database.TrinoFactory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.trino.database.dialect.TrinoDialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.trino.database.dialect.TrinoDialectConverter
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.trino.database.dialect.TrinoDialectConverter$1
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-sqlserver-3.3.0-1.20.jar define 4 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.sqlserver.database.SqlServerFactory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.sqlserver.database.dialect.SqlServerDialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.sqlserver.database.dialect.SqlServerDialectConverter
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.sqlserver.database.dialect.SqlServerDialectConverter$1
+#18 16.42 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-oceanbase-3.3.0-1.20.jar define 8 overlapping classes: 
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.OceanBaseFactory
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.catalog.OceanBaseCatalog
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.catalog.OceanBaseCatalog$1
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.catalog.OceanBaseTypeMapper
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.dialect.OceanBaseCompatibleMode
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.dialect.OceanBaseDialect
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.dialect.OceanBaseDialectConverter
+#18 16.42 [WARNING]   - org.apache.flink.connector.jdbc.oceanbase.database.dialect.OceanBaseDialectConverter$1
+#18 16.42 [WARNING] failureaccess-1.0.1.jar, hadoop-shaded-guava-1.1.1.jar define 2 overlapping resources: 
+#18 16.42 [WARNING]   - META-INF/maven/com.google.guava/failureaccess/pom.properties
+#18 16.42 [WARNING]   - META-INF/maven/com.google.guava/failureaccess/pom.xml
+#18 16.43 [WARNING] parquet-column-1.15.2.jar, parquet-hadoop-1.15.2.jar define 282 overlapping classes: 
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays$ForkJoinGenericQuickSort
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BidirectionalIterator
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigArrays
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigListIterator
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigSwapper
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash$Strategy
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.SafeMath
+#18 16.43 [WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Size64
+#18 16.43 [WARNING]   - 272 more...
+#18 16.43 [WARNING] checker-qual-3.42.0.jar, commons-compress-1.26.0.jar, commons-configuration2-2.10.1.jar, commons-io-2.15.1.jar, commons-lang3-3.14.0.jar, commons-logging-1.2.jar, commons-pool-1.6.jar, commons-text-1.11.0.jar, hadoop-auth-3.3.6.jar, hadoop-common-3.3.6.jar, hadoop-mapreduce-client-core-3.3.6.jar, hadoop-shaded-guava-1.1.1.jar, javax.annotation-api-1.3.2.jar define 1 overlapping resource: 
+#18 16.43 [WARNING]   - META-INF/LICENSE.txt
+#18 16.43 [WARNING] commons-compress-1.26.0.jar, commons-configuration2-2.10.1.jar, commons-io-2.15.1.jar, commons-lang3-3.14.0.jar, commons-text-1.11.0.jar, jackson-core-2.15.2.jar, jackson-databind-2.15.2.jar, jackson-datatype-jdk8-2.15.2.jar, jackson-datatype-jsr310-2.15.2.jar, parquet-jackson-1.15.2.jar, snakeyaml-2.0.jar define 1 overlapping classes: 
+#18 16.43 [WARNING]   - META-INF.versions.9.module-info
+#18 16.43 [WARNING] avro-1.11.4.jar, flink-avro-1.20.2.jar, flink-avro-confluent-registry-1.20.2.jar, flink-connector-base-1.20.0.jar, flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-core-3.3.0-1.20.jar, flink-connector-jdbc-cratedb-3.3.0-1.20.jar, flink-connector-jdbc-db2-3.3.0-1.20.jar, flink-connector-jdbc-mysql-3.3.0-1.20.jar, flink-connector-jdbc-oceanbase-3.3.0-1.20.jar, flink-connector-jdbc-oracle-3.3.0-1.20.jar, flink-connector-jdbc-postgres-3.3.0-1.20.jar, flink-connector-jdbc-sqlserver-3.3.0-1.20.jar, flink-connector-jdbc-trino-3.3.0-1.20.jar, flink-connector-kafka-3.4.0-1.20.jar, flink-json-1.20.2.jar, flink-parquet-1.20.2.jar, jackson-annotations-2.15.2.jar, jackson-core-2.15.2.jar, jackson-databind-2.15.2.jar, jackson-datatype-jdk8-2.15.2.jar, jackson-datatype-jsr310-2.15.2.jar, parquet-jackson-1.15.2.jar define 1 overlapping resource: 
+#18 16.43 [WARNING]   - META-INF/NOTICE
+#18 16.43 [WARNING] flink-connector-jdbc-3.3.0-1.20.jar, flink-connector-jdbc-core-3.3.0-1.20.jar define 134 overlapping classes: 
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcConnectionOptions
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcConnectionOptions$JdbcConnectionOptionsBuilder
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcExactlyOnceOptions
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcExactlyOnceOptions$1
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcExactlyOnceOptions$JDBCExactlyOnceOptionsBuilder
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcExecutionOptions
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcExecutionOptions$1
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcExecutionOptions$Builder
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcInputFormat
+#18 16.43 [WARNING]   - org.apache.flink.connector.jdbc.JdbcInputFormat$JdbcInputFormatBuilder
+#18 16.43 [WARNING]   - 124 more...
+#18 16.43 [WARNING] maven-shade-plugin has detected that some files are
+#18 16.43 [WARNING] present in two or more JARs. When this happens, only one
+#18 16.43 [WARNING] single version of the file is copied to the uber jar.
+#18 16.43 [WARNING] Usually this is not harmful and you can skip these warnings,
+#18 16.43 [WARNING] otherwise try to manually exclude artifacts based on
+#18 16.43 [WARNING] mvn dependency:tree -Ddetail=true and the above output.
+#18 16.43 [WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+#18 16.47 [INFO] Replacing original artifact with shaded artifact.
+#18 16.47 [INFO] Replacing /src/flink/target/creditpulse-flink.jar with /src/flink/target/creditpulse-flink-0.4.0-shaded.jar
+#18 16.47 [INFO] ------------------------------------------------------------------------
+#18 16.47 [INFO] BUILD SUCCESS
+#18 16.47 [INFO] ------------------------------------------------------------------------
+#18 16.47 [INFO] Total time:  14.699 s
+#18 16.47 [INFO] Finished at: 2026-12-15T17:02:36Z
+#18 16.47 [INFO] ------------------------------------------------------------------------
+#18 DONE 20.1s
+
+#19 [stage-1 2/7] COPY --from=build /src/flink/target/creditpulse-flink.jar /opt/flink/usrlib/creditpulse-flink.jar
+#19 DONE 0.6s
+
+#20 [stage-1 3/7] COPY --from=build /src/extra/log4j-layout-template-json-2.24.3.jar /opt/flink/lib/
+#20 DONE 0.3s
+
+#21 [stage-1 4/7] RUN mkdir -p /opt/flink/plugins/azure-fs-hadoop     && cp /opt/flink/opt/flink-azure-fs-hadoop-1.20.2.jar /opt/flink/plugins/azure-fs-hadoop/     && mkdir -p /opt/flink/checkpoints /opt/flink/creditpulse     && chown -R flink:flink /opt/flink/checkpoints /opt/flink/creditpulse /opt/flink/usrlib
+#21 DONE 1.0s
+
+#22 [stage-1 5/7] COPY flink/src/main/resources/log4j2.properties /opt/flink/conf/log4j-console.properties
+#22 DONE 0.4s
+
+#23 [stage-1 6/7] COPY flink/sql/ /opt/flink/creditpulse/sql/
+#23 DONE 0.3s
+
+#24 [stage-1 7/7] COPY flink/config/ /opt/flink/creditpulse/config/
+#24 DONE 0.3s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 4.2s done
+#25 exporting manifest sha256:fe02bdab5e9365555c481259105d74d0fa1e555e7a340412f80048fcc48c86be 0.1s done
+#25 exporting config sha256:45b7007db5aab568bb820b6103c64251bb700ef95431b63550c05ff49388ec37 0.0s done
+#25 exporting attestation manifest sha256:0784e78de2fd14eac9e25975de74537c0cc2133df432ab8d65bb119fe7c638d1
+#25 exporting attestation manifest sha256:0784e78de2fd14eac9e25975de74537c0cc2133df432ab8d65bb119fe7c638d1 0.0s done
+#25 exporting manifest list sha256:65db74a74393069b5575048444fec5fea5e377c8dd3b0b269f82d7f7675a2ce3 0.0s done
+#25 naming to docker.io/creditpulse/flink:0.4.0 done
+#25 unpacking to docker.io/creditpulse/flink:0.4.0
+#25 unpacking to docker.io/creditpulse/flink:0.4.0 1.1s done
+#25 DONE 5.6s
+
+#26 resolving provenance for metadata file
+#26 DONE 0.0s
+ Image creditpulse/flink:0.4.0 Built 
+ Volume creditpulse_flink-checkpoints Creating 
+ Volume creditpulse_flink-checkpoints Created 
+ Container creditpulse-jobmanager-1 Creating 
+ Container creditpulse-jobmanager-1 Created 
+ Container creditpulse-taskmanager-1 Creating 
+ Container creditpulse-taskmanager-1 Created 
+ Container creditpulse-jobmanager-1 Starting 
+ Container creditpulse-jobmanager-1 Started 
+ Container creditpulse-jobmanager-1 Waiting 
+ Container creditpulse-jobmanager-1 Healthy 
+ Container creditpulse-taskmanager-1 Starting 
+ Container creditpulse-taskmanager-1 Started 
+ Container creditpulse-taskmanager-1 Waiting 
+ Container creditpulse-jobmanager-1 Waiting 
+ Container creditpulse-jobmanager-1 Healthy 
+ Container creditpulse-taskmanager-1 Healthy 
+{"momento": "2026-12-15T17:03:05.415+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "validador", "id": "6cc5b7e18000c097dad3786167b9f9b8"}
+{"momento": "2026-12-15T17:03:14.709+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "posicao", "id": "eb1ce1a55a8fbe772de9a79ff0be9296"}
+{"momento": "2026-12-15T17:03:37.010+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "carteira", "id": "9bd7445044120688ae120fbd627f6604"}
+{"momento": "2026-12-15T17:03:51.022+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "velocity", "id": "d9b91efa6e161e0216f125303d6059ae"}
+{"momento": "2026-12-15T17:03:58.658+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "concentracao", "id": "25dd374959ef281f5a195edda759f68f"}
+{"momento": "2026-12-15T17:04:03.689+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "espelho", "id": "6f5c40d3de41c962a07ac807ad592fa5"}
+{"momento": "2026-12-15T17:04:10.134+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "arquivamento", "id": "4641977a4cbb34243174d29e8e267258"}
+{"momento": "2026-12-15T17:04:14.151+00:00", "nivel": "info", "componente": "flink", "evento": "jobs_prontos", "mensagem": "", "jobs": ["validador", "posicao", "carteira", "velocity", "concentracao", "espelho", "arquivamento"]}

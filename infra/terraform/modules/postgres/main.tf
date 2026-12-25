@@ -1,6 +1,6 @@
 # Servidor Postgres da fase: B1MS com 32 GiB (oferta gratuita de 12 meses), bancos `oltp` e
-# `serving`, replicação lógica ligada, TLS obrigatório e firewall só para o IP local
-# (research R5, R6; FR-006, FR-008). Não existe variável que abra regra ampla.
+# `serving`, replicação lógica ligada, TLS obrigatório e firewall só para o IP local.
+# Não existe variável que abra regra ampla.
 
 variable "nome" {
   type = string
@@ -39,7 +39,7 @@ locals {
     require_secure_transport = "on"
     # max_slot_wal_keep_size seria a proteção contra slot abandonado (lição da V3), mas o Azure o
     # declara somente leitura (ReadOnlyParameter, 1º apply em 2026-12-11): o risco fica com o
-    # monitoramento do slot na fase 2 (research R5).
+    # monitoramento do slot na fase 2.
   }
 }
 

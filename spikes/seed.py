@@ -1,7 +1,7 @@
 """Prepara os dados de teste (alvo `seed-spike`).
 
 1. Aplica `spikes/sql/serving_spike.sql` e `spikes/sql/oltp_spike.sql` com o administrador.
-2. Gera o Parquet de teste e o envia ao ADLS pelo `az login`, sem chave da conta (FR-019).
+2. Gera o Parquet de teste e o envia ao ADLS pelo `az login`, sem chave da conta.
 """
 
 from __future__ import annotations

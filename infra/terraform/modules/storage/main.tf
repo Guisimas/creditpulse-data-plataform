@@ -1,5 +1,5 @@
 # Data lake (ADLS Gen2): sem chave de acesso, sem acesso anônimo, só HTTPS e TLS 1.2. Os
-# containers ficam vazios até a fase 3 (research R8; FR-009).
+# containers ficam vazios até a fase 3.
 
 variable "nome" {
   type = string
@@ -55,6 +55,11 @@ output "conta" {
 
 output "containers" {
   value = sort(keys(azurerm_storage_container.this))
+}
+
+output "bronze_id" {
+  description = "Id do Resource Manager do container bronze (escopo do papel do Flink, fase 3)."
+  value       = azurerm_storage_container.this["bronze"].id
 }
 
 output "chave_compartilhada" {

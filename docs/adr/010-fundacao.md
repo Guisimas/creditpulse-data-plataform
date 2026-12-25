@@ -8,7 +8,7 @@
 
 A fase 1 entrega a base sobre a qual as fases seguintes rodam: infraestrutura do Azure como
 código, o banco transacional com migrações versionadas e um simulador de dados de crédito. As
-decisões abaixo são as que não decorrem diretamente do PRD e que uma fase futura precisa
+decisões abaixo são as que não decorrem diretamente dos requisitos e que uma fase futura precisa
 conhecer para não desfazê-las por engano.
 
 ## Decisões
@@ -95,4 +95,4 @@ ponto de controle na mesma transação. Assim, um religamento continua da próxi
 - Uma mudança no gerador do simulador muda os dados de uma semente: ela exige `make seed
   LIMPAR=1`, e o `hash_config` só protege a configuração, não o código.
 - O painel de saúde, os alertas operacionais, o `terraform plan` no CI e a autenticação OIDC
-  ficam para a fase 5 (plan.md, Complexity Tracking).
+  ficam para a fase 5 (Complexity Tracking).

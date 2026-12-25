@@ -1,4 +1,4 @@
--- Produtos fixos das três modalidades (FR-018): faixa de taxa mensal e prazo máximo.
+-- Produtos fixos das três modalidades: faixa de taxa mensal e prazo máximo.
 
 INSERT INTO core.produto (produto_id, modalidade, taxa_min_mensal, taxa_max_mensal, prazo_max_meses)
 VALUES

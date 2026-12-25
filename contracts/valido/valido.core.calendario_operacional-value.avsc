@@ -1,0 +1,74 @@
+{
+  "doc": "Linha de core.calendario_operacional validada pelo job validador.",
+  "fields": [
+    {
+      "name": "data_referencia",
+      "type": {
+        "logicalType": "date",
+        "type": "int"
+      }
+    },
+    {
+      "name": "fechado_em",
+      "type": {
+        "logicalType": "timestamp-millis",
+        "type": "long"
+      }
+    },
+    {
+      "doc": "c, u, d ou r (envelope do Debezium).",
+      "name": "op",
+      "type": "string"
+    },
+    {
+      "doc": "source.lsn: desempata a ordem por chave.",
+      "name": "lsn",
+      "type": "long"
+    },
+    {
+      "default": null,
+      "doc": "source.txId.",
+      "name": "tx_id",
+      "type": [
+        "null",
+        "long"
+      ]
+    },
+    {
+      "doc": "source.ts_ms (tempo de evento).",
+      "name": "commit_em",
+      "type": {
+        "logicalType": "timestamp-millis",
+        "type": "long"
+      }
+    },
+    {
+      "doc": "Dia simulado do evento.",
+      "name": "dia_simulado",
+      "type": {
+        "logicalType": "date",
+        "type": "int"
+      }
+    },
+    {
+      "name": "origem_topico",
+      "type": "string"
+    },
+    {
+      "name": "origem_particao",
+      "type": "int"
+    },
+    {
+      "name": "origem_offset",
+      "type": "long"
+    },
+    {
+      "doc": "Id do schema de origem no registro.",
+      "name": "contrato_versao",
+      "type": "int"
+    }
+  ],
+  "name": "calendario_operacional",
+  "namespace": "br.com.creditpulse.valido.core",
+  "type": "record"
+}

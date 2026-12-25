@@ -13,5 +13,5 @@ captura ligada. Fonte: Azure Monitor (`az monitor metrics list`), agregação a 
 | 03:10 | 16,3 | 18,2 | 64,6 | 13,78 |
 | 03:15 | 16,8 | 19,9 | 66,0 | 13,78 |
 
-Conclusão: o B1MS aguenta a replicação lógica com a carga real do simulador (premissa da seção 9
-do PRD), com CPU máxima de 22% e disco estável.
+Conclusão: o B1MS aguenta a replicação lógica com a carga real do simulador (premissa de
+viabilidade), com CPU máxima de 22% e disco estável.

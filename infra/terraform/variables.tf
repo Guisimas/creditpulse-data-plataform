@@ -10,13 +10,13 @@ variable "regiao" {
 }
 
 variable "regiao_funcao" {
-  description = "Região da Function App; vazio = a mesma de `regiao` (research R7)."
+  description = "Região da Function App; vazio = a mesma de `regiao`."
   type        = string
   default     = ""
 }
 
 variable "ip_local" {
-  description = "IP público da máquina local, único liberado no banco e no cofre (FR-006)."
+  description = "IP público da máquina local, único liberado no banco e no cofre."
   type        = string
 
   validation {
@@ -36,7 +36,7 @@ variable "email_alerta" {
 }
 
 variable "orcamento_usd" {
-  description = "Limite mensal do alerta de orçamento, em US$ (FR-007)."
+  description = "Limite mensal do alerta de orçamento, em US$."
   type        = number
   default     = 5
 }

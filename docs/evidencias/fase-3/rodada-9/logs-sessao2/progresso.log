@@ -1,0 +1,20 @@
+2026-12-24T19:17:57Z == passo 5: arquivo e segunda sessão
+2026-12-24T19:17:57Z inicio reconciliar-reconciliacao-sessao1-fim
+2026-12-24T19:19:49Z fim reconciliar-reconciliacao-sessao1-fim rc=0
+2026-12-24T19:19:49Z inicio arquivo
+2026-12-24T19:20:32Z fim arquivo rc=0
+2026-12-24T19:20:32Z inicio down
+2026-12-24T19:20:45Z fim down rc=0
+2026-12-24T19:20:45Z inicio flink-build
+2026-12-24T19:20:46Z fim flink-build rc=0
+2026-12-24T19:20:46Z inicio up
+2026-12-24T19:21:00Z fim up rc=0
+2026-12-24T19:21:15Z inicio cdc-up
+2026-12-24T19:21:51Z fim cdc-up rc=0
+2026-12-24T19:21:51Z inicio streaming-up
+2026-12-24T19:23:21Z fim streaming-up rc=0
+2026-12-24T19:23:21Z inicio streaming-status
+2026-12-24T19:23:21Z fim streaming-status rc=0
+2026-12-24T19:23:21Z inicio reconciliar-reconciliacao-sessao2
+2026-12-24T19:33:58Z fim reconciliar-reconciliacao-sessao2 rc=0
+2026-12-24T19:33:58Z == roteiro concluído (sessao2)

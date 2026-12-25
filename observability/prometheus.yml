@@ -17,7 +17,7 @@ scrape_configs:
     static_configs:
       - targets: ["jobmanager:9249", "taskmanager:9249"]
 
-  # Fase 2: slot de replicação (research C7).
+  # Fase 2: slot de replicação.
   - job_name: monitor-slot
     static_configs:
       - targets: ["monitor-slot:9405"]

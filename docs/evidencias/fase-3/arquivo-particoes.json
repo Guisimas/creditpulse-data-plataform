@@ -1,0 +1,186 @@
+{
+  "conta": "stcpdlae1bex",
+  "prefixo": "historico/cdc",
+  "tabelas": {
+    "cliente": {
+      "particoes": 126,
+      "primeira": "2026-01-01",
+      "ultima": "2026-05-06",
+      "com_success": 125,
+      "arquivos_parquet": 383,
+      "mib": 3.2,
+      "amostra": {
+        "2026-01-01": {
+          "parquet": 9,
+          "success": true,
+          "bytes": 946239
+        },
+        "2026-01-02": {
+          "parquet": 3,
+          "success": true,
+          "bytes": 16800
+        },
+        "2026-05-05": {
+          "parquet": 3,
+          "success": true,
+          "bytes": 17322
+        },
+        "2026-05-06": {
+          "parquet": 2,
+          "success": false,
+          "bytes": 317074
+        }
+      }
+    },
+    "proposta": {
+      "particoes": 126,
+      "primeira": "2026-01-01",
+      "ultima": "2026-05-06",
+      "com_success": 125,
+      "arquivos_parquet": 381,
+      "mib": 6.4,
+      "amostra": {
+        "2026-01-01": {
+          "parquet": 8,
+          "success": true,
+          "bytes": 3477758
+        },
+        "2026-01-02": {
+          "parquet": 3,
+          "success": true,
+          "bytes": 25758
+        },
+        "2026-05-05": {
+          "parquet": 4,
+          "success": true,
+          "bytes": 31488
+        },
+        "2026-05-06": {
+          "parquet": 0,
+          "success": false,
+          "bytes": 0
+        }
+      }
+    },
+    "contrato": {
+      "particoes": 126,
+      "primeira": "2026-01-01",
+      "ultima": "2026-05-06",
+      "com_success": 125,
+      "arquivos_parquet": 384,
+      "mib": 7.5,
+      "amostra": {
+        "2026-01-01": {
+          "parquet": 9,
+          "success": true,
+          "bytes": 1050515
+        },
+        "2026-01-02": {
+          "parquet": 3,
+          "success": true,
+          "bytes": 50926
+        },
+        "2026-05-05": {
+          "parquet": 4,
+          "success": true,
+          "bytes": 61461
+        },
+        "2026-05-06": {
+          "parquet": 2,
+          "success": false,
+          "bytes": 89996
+        }
+      }
+    },
+    "parcela": {
+      "particoes": 126,
+      "primeira": "2026-01-01",
+      "ultima": "2026-05-06",
+      "com_success": 125,
+      "arquivos_parquet": 384,
+      "mib": 18.5,
+      "amostra": {
+        "2026-01-01": {
+          "parquet": 9,
+          "success": true,
+          "bytes": 10416006
+        },
+        "2026-01-02": {
+          "parquet": 3,
+          "success": true,
+          "bytes": 62562
+        },
+        "2026-05-05": {
+          "parquet": 4,
+          "success": true,
+          "bytes": 73084
+        },
+        "2026-05-06": {
+          "parquet": 2,
+          "success": false,
+          "bytes": 890546
+        }
+      }
+    },
+    "pagamento": {
+      "particoes": 126,
+      "primeira": "2026-01-01",
+      "ultima": "2026-05-06",
+      "com_success": 125,
+      "arquivos_parquet": 384,
+      "mib": 18.3,
+      "amostra": {
+        "2026-01-01": {
+          "parquet": 9,
+          "success": true,
+          "bytes": 9717340
+        },
+        "2026-01-02": {
+          "parquet": 3,
+          "success": true,
+          "bytes": 63891
+        },
+        "2026-05-05": {
+          "parquet": 4,
+          "success": true,
+          "bytes": 77571
+        },
+        "2026-05-06": {
+          "parquet": 2,
+          "success": false,
+          "bytes": 781050
+        }
+      }
+    },
+    "calendario_operacional": {
+      "particoes": 126,
+      "primeira": "2026-01-01",
+      "ultima": "2026-05-06",
+      "com_success": 125,
+      "arquivos_parquet": 133,
+      "mib": 0.4,
+      "amostra": {
+        "2026-01-01": {
+          "parquet": 7,
+          "success": true,
+          "bytes": 27415
+        },
+        "2026-01-02": {
+          "parquet": 1,
+          "success": true,
+          "bytes": 2888
+        },
+        "2026-05-05": {
+          "parquet": 1,
+          "success": true,
+          "bytes": 2889
+        },
+        "2026-05-06": {
+          "parquet": 2,
+          "success": false,
+          "bytes": 6932
+        }
+      }
+    }
+  }
+}

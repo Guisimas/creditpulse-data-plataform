@@ -5,7 +5,7 @@
 
 ## Contexto
 
-A fase 0 testou as premissas da seção 9 do PRD antes de construir o CreditPulse: gravação do Databricks Free Edition no serving (V1), leitura do histórico no ADLS (V2), captura de mudanças do Postgres no Azure pelo Debezium local (V3), memória da stack local (V4) e gratuidade da conta do Azure (P3).
+A fase 0 testou as premissas de viabilidade antes de construir o CreditPulse: gravação do Databricks Free Edition no serving (V1), leitura do histórico no ADLS (V2), captura de mudanças do Postgres no Azure pelo Debezium local (V3), memória da stack local (V4) e gratuidade da conta do Azure (P3).
 
 ## (a) Vereditos
 
@@ -17,7 +17,7 @@ A fase 0 testou as premissas da seção 9 do PRD antes de construir o CreditPuls
 | V4-memoria-stack | aprovado | docker-stats | 3 |
 | P3-gratuidade-azure | aprovado | conferencia-portal | 2 |
 
-## (b) Métodos tentados e falhas (FR-016, FR-018)
+## (b) Métodos tentados e falhas
 
 | Verificação | Execução | Método | Resultado | Causa | Erro |
 |---|---|---|---|---|---|
@@ -42,27 +42,27 @@ problema na plataforma:
 - **V4 #1 e #2**: só conferiam a V3 em paralelo no início da medição. Corrigido para conferir a cada
   amostra; a execução #3 registra a V3 ativa em 91 de 128 rodadas.
 
-## (c) Exceções de privilégio (FR-011)
+## (c) Exceções de privilégio
 
 Nenhuma.
 
-## (d) Janelas de acesso amplo (FR-009, SC-010)
+## (d) Janelas de acesso amplo
 
 | Motivo | Aberta em | Fechada em | Duração (min) | Violação |
 |---|---|---|---|---|
 | sonda-banco | 2026-12-10T20:19:07Z | 2026-12-10T20:24:59Z | 5.9 | não |
 | V1-escrita-serving | 2026-12-10T20:25:09Z | 2026-12-10T20:31:25Z | 6.3 | não |
 
-## (e) Conta do Databricks verificada (FR-020) e sonda de rede
+## (e) Conta do Databricks verificada e sonda de rede
 
 | Execução | Conta verificada | Postgres DNS/TCP | ADLS DNS/TCP |
 |---|---|---|---|
 | 1 | sim | True/True | True/True |
 
-## (f) Decisão (regra do FR-020)
+## (f) Decisão (regra de decisão)
 
 - Regras aplicadas: 3
-- Caminho analítico: caminho principal (ADR 006 mantido); gravação por Python no driver, não JDBC (FR-018)
+- Caminho analítico: caminho principal (ADR 006 mantido); gravação por Python no driver, não JDBC
 - Caminho quente: Postgres no Azure (caminho principal)
 - Banco nas fases seguintes: Postgres Flexible Server no Azure
 - Memória da stack local: limites atuais mantidos
@@ -89,7 +89,7 @@ Nenhuma.
 - **Gratuidade (P3)**: a conta tem a oferta de 12 meses do Postgres B1MS (750 h/mês); a fase usou
   18,26 h de servidor.
 
-## (g) Recursos criados e removidos e custo (FR-013, SC-008)
+## (g) Recursos criados e removidos e custo
 
 | Recurso | Tipo | Criado em | Removido em | Custo (US$) |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ Eventos de infraestrutura:
 
 Nenhum.
 
-## (h) Checklist de evidências (FR-015)
+## (h) Checklist de evidências
 
 | Arquivo | Execução | Revisado em | Resultado |
 |---|---|---|---|
@@ -165,6 +165,6 @@ Nenhum.
 | spikes/evidencias/V4-exec3-memoria.csv | V4-memoria-stack#3 | 2026-12-11 | ok: higienizado, sem nomes de recursos, e-mail ou credenciais |
 | spikes/evidencias/V4-exec3-picos.json | V4-memoria-stack#3 | 2026-12-11 | ok: higienizado, sem nomes de recursos, e-mail ou credenciais |
 
-### Evidências mínimas (FR-021)
+### Evidências mínimas
 
 Todas presentes.

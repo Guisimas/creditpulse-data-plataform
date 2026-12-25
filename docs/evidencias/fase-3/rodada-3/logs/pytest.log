@@ -1,0 +1,170 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/cp/CreditPulse
+configfile: pyproject.toml
+testpaths: spikes/tests, db/tests, simulator/tests, infra/tests, connect/tests, contracts/tests, flink/tests
+plugins: anyio-4.16.0
+collected 597 items
+
+spikes/tests/test_gerar_adr.py .........                                 [  1%]
+spikes/tests/test_gerar_parquet.py ..                                    [  1%]
+spikes/tests/test_higienizar.py ..................                       [  4%]
+spikes/tests/test_janelas.py .....                                       [  5%]
+spikes/tests/test_registro.py ..........                                 [  7%]
+db/tests/test_cdc.py ...........                                         [  9%]
+db/tests/test_conexao.py ..                                              [  9%]
+db/tests/test_constraints.py ........................................... [ 16%]
+........................................................................ [ 28%]
+........................................................................ [ 40%]
+....                                                                     [ 41%]
+db/tests/test_migrar.py ...............                                  [ 44%]
+db/tests/test_papeis.py ...                                              [ 44%]
+db/tests/test_serving.py .............................                   [ 49%]
+simulator/tests/test_ao_vivo.py .....                                    [ 50%]
+simulator/tests/test_concentracao_ao_vivo.py .......                     [ 51%]
+simulator/tests/test_configuracao.py .....................               [ 54%]
+simulator/tests/test_determinismo.py .                                   [ 55%]
+simulator/tests/test_dominio.py ......................................   [ 61%]
+simulator/tests/test_padroes.py ..........                               [ 63%]
+simulator/tests/test_retomada_ao_vivo.py ..                              [ 63%]
+simulator/tests/test_retomada_historico.py ....                          [ 64%]
+infra/tests/test_operar.py ..................                            [ 67%]
+connect/tests/test_captura.py ................                           [ 69%]
+connect/tests/test_configuracao.py ...................                   [ 73%]
+connect/tests/test_latencia.py .....                                     [ 73%]
+connect/tests/test_monitor_slot.py ...........                           [ 75%]
+connect/tests/test_operar.py .....                                       [ 76%]
+connect/tests/test_reconciliar.py ................                       [ 79%]
+connect/tests/test_topicos.py .......                                    [ 80%]
+contracts/tests/test_checar.py .............                             [ 82%]
+contracts/tests/test_convencoes.py ................                      [ 85%]
+contracts/tests/test_dominio.py ........                                 [ 86%]
+flink/tests/test_alertas.py ........                                     [ 87%]
+flink/tests/test_contratos.py ..............                             [ 90%]
+flink/tests/test_falhas.py ............                                  [ 92%]
+flink/tests/test_latencia.py .......                                     [ 93%]
+flink/tests/test_memoria.py ....                                         [ 94%]
+flink/tests/test_operar.py ...............                               [ 96%]
+flink/tests/test_reconciliar.py ..........                               [ 98%]
+flink/tests/test_streaming.py .....                                      [ 99%]
+flink/tests/test_streaming_arquivo.py ..                                 [ 99%]
+flink/tests/test_streaming_dlq.py ...E                                   [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_dq06_reprocessado_reflete_no_serving_e_repetir_nao_duplica _
+
+self = <docker.api.client.APIClient object at 0x740b8ff2efc0>
+response = <Response [409]>
+
+    def _raise_for_status(self, response):
+        """Raises stored :class:`APIError`, if one occurred."""
+        try:
+>           response.raise_for_status()
+
+.venv/lib/python3.12/site-packages/docker/api/client.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [409]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 409 Client Error: Conflict for url: http+docker://localhost/v1.57/images/sha256:eaf84fa5d6e22c6c892cdc46b135c49a54d16fc30834281c7e6e3f6f55f7c45a?force=True&noprune=False
+
+.venv/lib/python3.12/site-packages/requests/models.py:1167: HTTPError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.fixture(scope="session")
+    def pilha() -> Iterator[Pilha]:
+        pytest.importorskip("docker")
+        from testcontainers.community.postgres import PostgresContainer
+        from testcontainers.core.container import DockerContainer
+        from testcontainers.core.image import DockerImage
+        from testcontainers.core.network import Network
+    
+        from db.migrar import migrar
+        from db.tests.fixtures import SENHA_TESTE, dsn_papel, preparar_papeis
+    
+        porta_kafka, porta_pg, porta_registro, porta_connect, porta_jmx = (
+            _porta_livre() for _ in range(5)
+        )
+>       with Network() as rede, DockerImage(
+            path=RAIZ / "docker" / "connect", tag="creditpulse/connect:teste"
+        ) as imagem:
+
+connect/tests/conftest.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/testcontainers/core/image.py:108: in __exit__
+    self.remove()
+.venv/lib/python3.12/site-packages/testcontainers/core/image.py:94: in remove
+    self._image.remove(force=force, noprune=noprune)
+.venv/lib/python3.12/site-packages/docker/models/images.py:74: in remove
+    return self.client.api.remove_image(
+.venv/lib/python3.12/site-packages/docker/utils/decorators.py:19: in wrapped
+    return f(self, resource_id, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/docker/api/image.py:514: in remove_image
+    return self._result(res, True)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/docker/api/client.py:281: in _result
+    self._raise_for_status(response)
+.venv/lib/python3.12/site-packages/docker/api/client.py:277: in _raise_for_status
+    raise create_api_error_from_http_exception(e) from e
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+e = HTTPError('409 Client Error: Conflict for url: http+docker://localhost/v1.57/images/sha256:eaf84fa5d6e22c6c892cdc46b135c49a54d16fc30834281c7e6e3f6f55f7c45a?force=True&noprune=False')
+
+    def create_api_error_from_http_exception(e):
+        """
+        Create a suitable APIError from requests.exceptions.HTTPError.
+        """
+        response = e.response
+        try:
+            explanation = response.json()['message']
+        except ValueError:
+            explanation = (response.text or '').strip()
+        cls = APIError
+        if response.status_code == 404:
+            explanation_msg = (explanation or '').lower()
+            if any(fragment in explanation_msg
+                   for fragment in _image_not_found_explanation_fragments):
+                cls = ImageNotFound
+            else:
+                cls = NotFound
+>       raise cls(e, response=response, explanation=explanation) from e
+E       docker.errors.APIError: 409 Client Error for http+docker://localhost/v1.57/images/sha256:eaf84fa5d6e22c6c892cdc46b135c49a54d16fc30834281c7e6e3f6f55f7c45a?force=True&noprune=False: Conflict ("conflict: unable to delete eaf84fa5d6e2 (cannot be forced) - image is being used by running container 0d4faa0fe877")
+
+.venv/lib/python3.12/site-packages/docker/errors.py:39: APIError
+----------------------------- Captured stderr call -----------------------------
+{"momento": "2026-12-16T01:55:35.066+00:00", "nivel": "info", "componente": "flink", "evento": "mensagem_reprocessada", "mensagem": "", "offset_dlq": 9, "topico": "cdc.core.parcela", "regra": "DQ-06"}
+{"momento": "2026-12-16T01:56:13.127+00:00", "nivel": "info", "componente": "flink", "evento": "mensagem_reprocessada", "mensagem": "", "offset_dlq": 9, "topico": "cdc.core.parcela", "regra": "DQ-06"}
+=========================== short test summary info ============================
+ERROR flink/tests/test_streaming_dlq.py::test_dq06_reprocessado_reflete_no_serving_e_repetir_nao_duplica
+================== 597 passed, 1 error in 2620.13s (0:43:40) ===================

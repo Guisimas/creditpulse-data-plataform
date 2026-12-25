@@ -1,4 +1,4 @@
-# Orçamento de US$ 5 no resource group da fase, com alerta por e-mail (FR-012, SC-008).
+# Orçamento de US$ 5 no resource group da fase, com alerta por e-mail.
 
 variable "resource_group_id" {
   type = string

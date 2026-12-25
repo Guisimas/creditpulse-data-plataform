@@ -1,4 +1,4 @@
-# Custo (SC-010)
+# Custo
 
 Consulta à Cost Management API em 2026-12-13, depois da validação e da remoção do ambiente (custo
 real do mês até a data, por resource group):

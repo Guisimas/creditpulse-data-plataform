@@ -1,4 +1,4 @@
-"""Catálogo de casos das regras de integridade do `core` (FR-014, SC-004; data-model.md).
+"""Catálogo de casos das regras de integridade do `core`.
 
 Cada constraint nomeada tem pelo menos um caso inválido (o banco recusa) e o válido equivalente
 (o banco aceita). As colunas NOT NULL estão listadas por tabela. O meta-teste em
@@ -342,7 +342,7 @@ NAO_NULAS: dict[str, list[str]] = {
     "calendario_operacional": ["data_referencia", "fechado_em"],
 }
 
-# Auditoria mantida por trigger (FR-015): um NULL explícito vira a hora do banco, não um erro.
+# Auditoria mantida por trigger: um NULL explícito vira a hora do banco, não um erro.
 AUDITORIA: dict[str, list[str]] = {
     "cliente": ["atualizado_em"],
     "contrato": ["atualizado_em"],

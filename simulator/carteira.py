@@ -2,7 +2,7 @@
 
 As consultas só enxergam o que não muda durante o próprio dia (clientes com proposta antes do
 dia; parcelas em aberto ou pagas no próprio dia), então o plano de um dia é o mesmo antes e
-depois de uma queda no meio dele (FR-026).
+depois de uma queda no meio dele.
 """
 
 from __future__ import annotations

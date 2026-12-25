@@ -1,0 +1,25 @@
+2026-12-16T17:59:58Z == passo 1: testes (pilha da sessão derrubada antes)
+2026-12-16T17:59:58Z inicio down-final
+2026-12-16T17:59:59Z fim down-final rc=0
+2026-12-16T17:59:59Z inicio ruff
+2026-12-16T17:59:59Z fim ruff rc=0
+2026-12-16T17:59:59Z inicio pytest
+2026-12-16T18:45:02Z fim pytest rc=1
+2026-12-16T18:45:02Z inicio mvn
+2026-12-16T18:47:37Z fim mvn rc=0
+2026-12-16T18:47:37Z == roteiro concluído (testes)
+2026-12-16T18:47:37Z == passo 0/2: sessão 1 (retrato e reconciliação)
+2026-12-16T18:47:37Z inicio flink-build
+2026-12-16T18:48:11Z fim flink-build rc=0
+2026-12-16T18:48:11Z inicio up
+2026-12-16T18:48:25Z fim up rc=0
+2026-12-16T18:48:41Z inicio cdc-up
+2026-12-16T18:49:21Z fim cdc-up rc=0
+2026-12-16T18:49:21Z inicio streaming-up
+2026-12-16T18:50:52Z fim streaming-up rc=0
+2026-12-16T18:50:52Z inicio streaming-status
+2026-12-16T18:50:53Z fim streaming-status rc=0
+2026-12-16T18:50:53Z inicio reconciliar-reconciliacao-inicio-ao-vivo
+2026-12-16T19:06:24Z fim reconciliar-reconciliacao-inicio-ao-vivo rc=2
+2026-12-16T19:06:24Z reconciliar_tentativa_falhou t=1 saida=docs/evidencias/fase-3/reconciliacao-inicio-ao-vivo.json
+2026-12-16T19:06:24Z inicio reconciliar-reconciliacao-inicio-ao-vivo

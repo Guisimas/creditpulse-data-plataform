@@ -1,4 +1,4 @@
-"""Contratos de domínio: campos, tipos, enums e defaults da seção 5 do PRD (data-model.md, 2.4)."""
+"""Contratos de domínio: campos, tipos, enums e defaults dos eventos de domínio."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def test_faixa_atraso_campos_e_tipos():
     assert campos["faixa_anterior"]["type"]["symbols"] == [
         "em_dia", "atraso_1_30", "atraso_31_60", "atraso_61_90", "mais_90",
     ]
-    assert "1_30" in campos["faixa_anterior"]["type"]["doc"]  # rótulos do PRD documentados
+    assert "1_30" in campos["faixa_anterior"]["type"]["doc"]  # rótulos da faixa documentados
     assert campos["faixa_nova"]["type"] == "Faixa"
     assert campos["dias_atraso"]["type"] == "int"
     assert campos["saldo_devedor"]["type"] == {

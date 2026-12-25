@@ -1,4 +1,4 @@
--- Preparação para a captura de mudanças da fase 2 (FR-017) e papéis de menor privilégio.
+-- Preparação para a captura de mudanças da fase 2 e papéis de menor privilégio.
 -- Os papéis nascem sem LOGIN; `python -m db.papeis` ativa o login com as senhas do Key Vault.
 
 -- O evento de update precisa trazer o estado anterior completo (mudança de status).

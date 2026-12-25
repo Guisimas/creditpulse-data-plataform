@@ -1,4 +1,4 @@
-"""Checagem dos contratos no CI (FR-021, FR-022; research C9).
+"""Checagem dos contratos no CI.
 
 `python -m contracts checar --base <ref>`:
 
@@ -148,7 +148,7 @@ def violacoes_da_politica(antigo: Any, novo: Any) -> list[str]:
     """Mudanças que a política do projeto trata como incompatíveis mesmo quando o Avro aceita.
 
     No BACKWARD do Avro, remover um campo é compatível (o leitor novo o ignora), mas a
-    constituição (princípio I) e o PRD (seção 5) tratam remover ou mudar o tipo de um campo
+    política do projeto trata remover ou mudar o tipo de um campo
     obrigatório como incompatível: exige tópico `.v2`, escrita dupla e ADR. Campos com `default`
     (opcionais) podem sair.
     """

@@ -1,0 +1,75 @@
+uv run python -m connect.operar up --esperar-retrato
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "cdc.core.cliente", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "cdc.core.proposta", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "cdc.core.contrato", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "cdc.core.parcela", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "cdc.core.pagamento", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "cdc.core.calendario_operacional", "particoes": 1, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "credito.contrato.faixa_atraso.v1", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "credito.alerta.v1", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "dlq.cdc", "particoes": 1, "retencao_ms": 2592000000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "dlq.dominio", "particoes": 1, "retencao_ms": 2592000000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "cdc.monitoramento.sonda_latencia", "particoes": 1, "retencao_ms": 86400000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "__debezium-heartbeat.cdc", "particoes": 1, "retencao_ms": 86400000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "valido.core.cliente", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "valido.core.proposta", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "valido.core.contrato", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "valido.core.parcela", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "valido.core.pagamento", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "valido.core.calendario_operacional", "particoes": 1, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:28.888+00:00", "nivel": "info", "componente": "connect", "evento": "topico_criado", "mensagem": "", "topico": "interno.posicao_contrato", "particoes": 3, "retencao_ms": 604800000}
+{"momento": "2026-12-15T17:00:29.498+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.cliente-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.502+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.cliente-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.505+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.proposta-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.508+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.proposta-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.511+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.514+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.516+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.parcela-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.519+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.parcela-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.522+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.pagamento-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.525+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.pagamento-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.528+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.calendario_operacional-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.531+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.calendario_operacional-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.534+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-key", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:29.537+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-value", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:29.540+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.alerta.v1-key", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:29.543+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.alerta.v1-value", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-15T17:00:29.546+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.monitoramento.sonda_latencia-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.549+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.monitoramento.sonda_latencia-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.552+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "__debezium-heartbeat.cdc-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.555+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "__debezium-heartbeat.cdc-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.558+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.cliente-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.561+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.cliente-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.564+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.proposta-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.566+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.proposta-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.569+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.572+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.575+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.parcela-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.578+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.parcela-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.581+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.pagamento-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.583+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.pagamento-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.586+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.calendario_operacional-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.592+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.calendario_operacional-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.595+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "interno.posicao_contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.598+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "interno.posicao_contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-15T17:00:29.601+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.alerta.v1-key", "id": 1}
+{"momento": "2026-12-15T17:00:29.605+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.alerta.v1-value", "id": 2}
+{"momento": "2026-12-15T17:00:29.608+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-key", "id": 3}
+{"momento": "2026-12-15T17:00:29.611+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-value", "id": 4}
+{"momento": "2026-12-15T17:00:29.614+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "interno.posicao_contrato-key", "id": 5}
+{"momento": "2026-12-15T17:00:29.617+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "interno.posicao_contrato-value", "id": 6}
+{"momento": "2026-12-15T17:00:29.620+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.calendario_operacional-key", "id": 7}
+{"momento": "2026-12-15T17:00:29.623+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.calendario_operacional-value", "id": 8}
+{"momento": "2026-12-15T17:00:29.626+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.cliente-key", "id": 9}
+{"momento": "2026-12-15T17:00:29.630+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.cliente-value", "id": 10}
+{"momento": "2026-12-15T17:00:29.633+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.contrato-key", "id": 11}
+{"momento": "2026-12-15T17:00:29.635+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.contrato-value", "id": 12}
+{"momento": "2026-12-15T17:00:29.638+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.pagamento-key", "id": 13}
+{"momento": "2026-12-15T17:00:29.641+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.pagamento-value", "id": 14}
+{"momento": "2026-12-15T17:00:29.648+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.parcela-key", "id": 15}
+{"momento": "2026-12-15T17:00:29.651+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.parcela-value", "id": 16}
+{"momento": "2026-12-15T17:00:29.653+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.proposta-key", "id": 17}
+{"momento": "2026-12-15T17:00:29.656+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.proposta-value", "id": 18}
+{"momento": "2026-12-15T17:00:30.263+00:00", "nivel": "info", "componente": "connect", "evento": "conector_registrado", "mensagem": "", "conector": "creditpulse-cdc"}
+{"momento": "2026-12-15T17:00:32.286+00:00", "nivel": "info", "componente": "connect", "evento": "conector_rodando", "mensagem": "", "conector": "creditpulse-cdc", "estado": "RUNNING"}
+{"momento": "2026-12-15T17:00:58.599+00:00", "nivel": "info", "componente": "connect", "evento": "retrato_concluido", "mensagem": "", "duracao_s": 26.3, "confirmed_flush_lsn": "1/19000DD8"}

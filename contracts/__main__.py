@@ -1,4 +1,4 @@
-"""Ferramenta dos contratos Avro (FR-018 a FR-024; research C8 e C9).
+"""Ferramenta dos contratos Avro.
 
 Uso:
     python -m contracts checar    [--base REF] [--registro URL] [--pasta contracts]
@@ -34,11 +34,14 @@ def _registro_ou_erro(url: str | None) -> Registro | None:
 
 
 def registrar(registro: Registro, pasta: Path = c.PASTA) -> int:
-    """Define a regra de todos os subjects esperados e registra os contratos de domínio.
+    """Define a regra de todos os subjects esperados e registra os contratos que não são de captura.
+
+    Os de captura são registrados pelo Debezium; os de domínio, os validados e os internos (fase 3)
+    vêm dos arquivos do repositório.
 
     Roda antes de o Debezium registrar os de captura (`cdc-up`). Se o registro recusar a regra de
     um subject que ainda não existe, cai para BACKWARD global (cobre os `cdc.*`) e aplica o
-    transitivo só aos de domínio, depois de registrá-los (risco listado no plan.md).
+    transitivo só aos de domínio, depois de registrá-los (risco conhecido).
     """
     esperados = c.subjects_esperados(carregar())
     pendentes: list[str] = []
@@ -57,7 +60,7 @@ def registrar(registro: Registro, pasta: Path = c.PASTA) -> int:
 
     for caminho in c.arquivos(pasta):
         subject = c.subject_de(caminho)
-        if c.grupo(subject) != "dominio":
+        if c.grupo(subject) == "cdc":
             continue
         schema = json.loads(caminho.read_text(encoding="utf-8"))
         versao_id = registro.registrar(subject, schema)
@@ -91,7 +94,7 @@ def exportar(registro: Registro, pasta: Path = c.PASTA) -> int:
 
 
 def conferir(registro: Registro, pasta: Path = c.PASTA) -> int:
-    """Compara os contratos de captura do repositório com o registro (FR-023)."""
+    """Compara os contratos de captura do repositório com o registro."""
     existentes = set(registro.subjects())
     divergencias = 0
     for subject in c.subjects_esperados(carregar()):

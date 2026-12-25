@@ -1,13 +1,14 @@
-"""Pilha de captura descartável para os testes de integração (research C13; FR-031).
+"""Pilha de captura descartável para os testes de integração.
 
 Uma rede Testcontainers por sessão com:
 - `postgres:16` com replicação lógica (alias `postgres`);
 - Redpanda com registro de schemas e sem criação automática de tópicos (alias `redpanda`);
 - a imagem do Kafka Connect construída de `docker/connect/`, com o config provider de variáveis.
 
-O banco recebe as migrações até a V007 (a V008 é aplicada pelo teste da US4), os papéis, o
-histórico reduzido do simulador, os tópicos de `connect/topicos.toml` e o conector registrado a
-partir do mesmo `connect/creditpulse-cdc.json` versionado, trocando só o banco e o `sslmode`.
+O banco recebe as migrações até a V007 (a V008 fica para o teste de evolução do schema), os
+papéis, o histórico reduzido do simulador, os tópicos de `connect/topicos.toml` e o conector
+registrado a partir do mesmo `connect/creditpulse-cdc.json` versionado, trocando só o banco e o
+`sslmode`.
 
 Tudo marcado `lento`: precisa de Docker.
 """
@@ -111,8 +112,11 @@ def pilha() -> Iterator[Pilha]:
     porta_kafka, porta_pg, porta_registro, porta_connect, porta_jmx = (
         _porta_livre() for _ in range(5)
     )
+    # A imagem fica no fim da sessão (`clean_up=False`): `flink/tests` sobe a sua própria pilha
+    # com a mesma imagem, e apagá-la com o Connect da outra pilha ainda rodando dava erro 409 no
+    # teardown (ADR 012, decisão 18). Ela é só cache de build.
     with Network() as rede, DockerImage(
-        path=RAIZ / "docker" / "connect", tag="creditpulse/connect:teste"
+        path=RAIZ / "docker" / "connect", tag="creditpulse/connect:teste", clean_up=False
     ) as imagem:
         postgres = (
             PostgresContainer("postgres:16", driver=None)

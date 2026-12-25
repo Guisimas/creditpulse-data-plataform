@@ -1,4 +1,4 @@
--- US3 cenário 5: maior número de propostas do mesmo CPF e do mesmo dispositivo em 10 minutos,
+-- Carga histórica, cenário 5: maior número de propostas do mesmo CPF e do mesmo dispositivo em 10 minutos,
 -- e volume diário de pessoal na BA dentro e fora da janela de concentração.
 SELECT 'max_por_cliente_10min' AS item, max(n)::text AS valor FROM (
   SELECT count(*) OVER (PARTITION BY cliente_id ORDER BY criado_em

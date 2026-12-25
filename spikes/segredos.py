@@ -1,4 +1,4 @@
-"""Cria o secret scope `spike` no Databricks com as credenciais da fase (FR-010).
+"""Cria o secret scope `spike` no Databricks com as credenciais da fase.
 
 Os valores vêm dos outputs do Terraform e vão pela entrada padrão da CLI; nada é impresso.
 """

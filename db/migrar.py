@@ -1,13 +1,16 @@
-"""Executor das migrações versionadas do banco `oltp` (FR-012, FR-013; research R9).
+"""Executor das migrações versionadas dos bancos `oltp` e `serving`.
 
-Uso: `python -m db.migrar [--dsn DSN] [--pasta db/migrations] [--ate N] [--status]`
+Uso: `python -m db.migrar [--banco oltp|serving] [--dsn DSN] [--pasta P] [--ate N] [--status]`
 
-- Arquivos `V###__descricao.sql`, aplicados em ordem de versão.
+- `oltp` (padrão): arquivos `V###__descricao.sql` de `db/migrations/`.
+- `serving` (fase 3): arquivos `S###__descricao.sql` de `db/migrations_serving/`,
+  registrados na `public.migracao_aplicada` do próprio banco `serving`.
+- Os arquivos são aplicados em ordem de versão.
 - Cada arquivo roda numa transação própria: ou entra inteiro, ou nada muda.
 - `public.migracao_aplicada` registra versão, nome, checksum e duração.
 - Uma migração já aplicada cujo arquivo mudou interrompe a execução (saída 1).
 - Um advisory lock serializa execuções simultâneas.
-- `--ate N` aplica só as pendentes com versão ≤ N (fase 2, research C12).
+- `--ate N` aplica só as pendentes com versão ≤ N (fase 2).
 
 Códigos de saída: 0 sucesso, 1 falha, 2 pré-condição (DSN ausente).
 """
@@ -24,11 +27,12 @@ from pathlib import Path
 
 import psycopg
 
-from db.conexao import PreCondicao, dsn_admin
+from db.conexao import PreCondicao, dsn_admin, dsn_admin_serving
 from db.log_json import Log
 
 PASTA_PADRAO = Path(__file__).resolve().parent / "migrations"
-PADRAO_ARQUIVO = re.compile(r"^V(\d{3,})__([a-z0-9_]+)\.sql$")
+PASTA_SERVING = Path(__file__).resolve().parent / "migrations_serving"
+PADRAO_ARQUIVO = re.compile(r"^([VS])(\d{3,})__([a-z0-9_]+)\.sql$")
 CHAVE_LOCK = 20261211  # advisory lock exclusivo do executor
 
 REGISTRO_DDL = """
@@ -62,15 +66,22 @@ class Migracao:
 
 def descobrir(pasta: Path) -> list[Migracao]:
     migracoes: dict[int, Migracao] = {}
+    prefixos: set[str] = set()
     for caminho in sorted(pasta.glob("*.sql")):
         achado = PADRAO_ARQUIVO.match(caminho.name)
         if not achado:
-            raise ValueError(f"nome de migração fora do padrão V###__descricao.sql: {caminho.name}")
-        versao = int(achado.group(1))
+            raise ValueError(
+                f"nome de migração fora do padrão V###__descricao.sql ou S###__descricao.sql: "
+                f"{caminho.name}"
+            )
+        prefixos.add(achado.group(1))
+        versao = int(achado.group(2))
         if versao in migracoes:
             raise ValueError(f"versão {versao} repetida: {caminho.name}")
         checksum = hashlib.sha256(caminho.read_bytes()).hexdigest()
-        migracoes[versao] = Migracao(versao, achado.group(2), caminho, checksum)
+        migracoes[versao] = Migracao(versao, achado.group(3), caminho, checksum)
+    if len(prefixos) > 1:
+        raise ValueError(f"pasta {pasta.name} mistura migrações V### e S###")
     return [migracoes[v] for v in sorted(migracoes)]
 
 
@@ -92,8 +103,8 @@ def migrar(dsn: str, pasta: Path = PASTA_PADRAO, ate: int | None = None) -> list
                 if migracao.versao in ja_aplicadas:
                     if ja_aplicadas[migracao.versao] != migracao.checksum:
                         raise ChecksumDivergente(
-                            f"V{migracao.versao:03d} já aplicada, mas o arquivo mudou; "
-                            "crie uma migração nova em vez de editar a antiga"
+                            f"{migracao.caminho.name[0]}{migracao.versao:03d} já aplicada, "
+                            "mas o arquivo mudou; crie uma migração nova em vez de editar a antiga"
                         )
                     continue
                 inicio = time.monotonic()
@@ -144,18 +155,20 @@ def status(dsn: str, pasta: Path = PASTA_PADRAO) -> list[dict[str, object]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m db.migrar")
+    parser.add_argument("--banco", choices=("oltp", "serving"), default="oltp")
     parser.add_argument("--dsn", help="conexão do administrador (padrão: montada do .env)")
-    parser.add_argument("--pasta", type=Path, default=PASTA_PADRAO)
+    parser.add_argument("--pasta", type=Path, default=None)
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--ate", type=int, help="aplica só as versões ≤ N")
     args = parser.parse_args(argv)
+    pasta = args.pasta or (PASTA_SERVING if args.banco == "serving" else PASTA_PADRAO)
     try:
-        dsn = args.dsn or dsn_admin()
+        dsn = args.dsn or (dsn_admin_serving() if args.banco == "serving" else dsn_admin())
         if args.status:
-            for linha in status(dsn, args.pasta):
-                log.info("migracao_status", **linha)
+            for linha in status(dsn, pasta):
+                log.info("migracao_status", banco=args.banco, **linha)
         else:
-            migrar(dsn, args.pasta, ate=args.ate)
+            migrar(dsn, pasta, ate=args.ate)
         return 0
     except PreCondicao as erro:
         log.erro("pre_condicao", str(erro))

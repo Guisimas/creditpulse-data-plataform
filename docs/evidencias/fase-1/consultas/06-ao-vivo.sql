@@ -1,4 +1,4 @@
--- US4: dias do ao vivo, parcelas vencidas sem pagamento e unicidade dos pagamentos.
+-- Ao vivo: dias, parcelas vencidas sem pagamento e unicidade dos pagamentos.
 SELECT 'dias_calendario' AS item, count(*)::text AS valor FROM core.calendario_operacional
 UNION ALL SELECT 'ultimo_dia', max(data_referencia)::text FROM core.calendario_operacional
 UNION ALL SELECT 'lacunas_no_calendario', (max(data_referencia) - min(data_referencia) + 1

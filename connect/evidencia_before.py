@@ -1,4 +1,4 @@
-"""Evidência do SC-003: alterações de `contrato` e `parcela` trazem o `before` completo.
+"""Evidência: alterações de `contrato` e `parcela` trazem o `before` completo.
 
 Uso: python -m connect.evidencia_before [--amostra 200] [--saida ARQUIVO]
 

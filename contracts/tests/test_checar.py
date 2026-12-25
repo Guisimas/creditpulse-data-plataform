@@ -1,4 +1,4 @@
-"""Checagem dos contratos (research C9).
+"""Checagem dos contratos.
 
 Os casos sem compatibilidade (formato, removido, base ausente, diff de campos) rodam sem Docker.
 Os de compatibilidade usam um Redpanda descartável (marcador `lento`) e um repositório git
@@ -105,7 +105,7 @@ def test_contrato_removido_ou_renomeado_fica_vermelho(repo):
 
 
 def test_campo_obrigatorio_removido_fica_vermelho_pela_politica(repo, capsys):
-    """No Avro BACKWARD, remover campo é aceito; a política do projeto (princípio I) não aceita.
+    """No Avro BACKWARD, remover campo é aceito; a política do projeto não aceita.
     Não precisa do registro: a violação é detectada antes."""
     _escrever(repo, SUBJECT_CDC, V1)
     base = _commit(repo)

@@ -1,4 +1,4 @@
-"""Monitor do slot de replicação (FR-013, SC-007; research C7).
+"""Monitor do slot de replicação.
 
 Serviço da stack (`monitor-slot`): a cada `MONITOR_INTERVALO_S` (padrão 30 s) mede o slot com o
 papel `debezium`, registra `slot_medido` em log JSON e expõe na porta `MONITOR_PORTA` (9405):

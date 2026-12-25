@@ -1,4 +1,4 @@
-# Varredura de segredos (SC-003). Usa as regras padrão do gitleaks; só os placeholders vazios do
+# Varredura de segredos. Usa as regras padrão do gitleaks; só os placeholders vazios do
 # .env.example e as evidências já higienizadas da fase 0 ficam fora.
 [extend]
 useDefault = true

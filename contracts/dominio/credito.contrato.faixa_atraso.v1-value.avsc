@@ -1,8 +1,8 @@
 {
-  "doc": "Mudança de faixa de atraso de um contrato (PRD, seção 5). Produtor: Flink, job faixa_atraso (fase 3).",
+  "doc": "Mudança de faixa de atraso de um contrato. Produtor: Flink, job faixa_atraso (fase 3).",
   "fields": [
     {
-      "doc": "UUIDv5 determinístico de contrato_id + data_referencia + faixa_nova (princípio II).",
+      "doc": "UUIDv5 determinístico de contrato_id + data_referencia + faixa_nova.",
       "name": "evento_id",
       "type": {
         "logicalType": "uuid",
@@ -42,7 +42,7 @@
     {
       "name": "faixa_anterior",
       "type": {
-        "doc": "Rótulos do PRD: em_dia, 1_30, 31_60, 61_90, mais_90. O Avro não aceita símbolo começando com dígito, por isso o prefixo atraso_ (ADR 011).",
+        "doc": "Rótulos da faixa: em_dia, 1_30, 31_60, 61_90, mais_90. O Avro não aceita símbolo começando com dígito, por isso o prefixo atraso_ (ADR 011).",
         "name": "Faixa",
         "symbols": [
           "em_dia",

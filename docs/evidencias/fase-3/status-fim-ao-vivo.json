@@ -1,0 +1,92 @@
+{
+  "jobs": [
+    {
+      "job": "validador",
+      "estado": "RUNNING",
+      "id": "c087f1785c47f694270cd0aacfa6c7f2",
+      "ultimo_checkpoint": {
+        "id": 268,
+        "fim_ms": 1798138437582,
+        "duracao_ms": 253
+      },
+      "atraso_mensagens": 1203,
+      "pendentes_fonte": 0
+    },
+    {
+      "job": "posicao",
+      "estado": "RUNNING",
+      "id": "52cef8a3e353e7597671e3cb91a2eb41",
+      "ultimo_checkpoint": {
+        "id": 266,
+        "fim_ms": 1798138448109,
+        "duracao_ms": 403
+      },
+      "atraso_mensagens": 322,
+      "pendentes_fonte": 0
+    },
+    {
+      "job": "carteira",
+      "estado": "RUNNING",
+      "id": "4e3017c9690a8a1ab639c83e90773483",
+      "ultimo_checkpoint": {
+        "id": 259,
+        "fim_ms": 1798138440369,
+        "duracao_ms": 820
+      },
+      "atraso_mensagens": 271,
+      "pendentes_fonte": 0
+    },
+    {
+      "job": "velocity",
+      "estado": "RUNNING",
+      "id": "fc3471912d1388d4d62528cf8cbfb89a",
+      "ultimo_checkpoint": {
+        "id": 270,
+        "fim_ms": 1798138444623,
+        "duracao_ms": 325
+      },
+      "atraso_mensagens": 39,
+      "pendentes_fonte": 0
+    },
+    {
+      "job": "concentracao",
+      "estado": "RUNNING",
+      "id": "50a88843e5203d108ed46e3bd282df54",
+      "ultimo_checkpoint": {
+        "id": 261,
+        "fim_ms": 1798138426463,
+        "duracao_ms": 1197
+      },
+      "atraso_mensagens": 494,
+      "pendentes_fonte": 0
+    },
+    {
+      "job": "espelho",
+      "estado": "RUNNING",
+      "id": "2baec2e83279e32c063604887127cc1b",
+      "ultimo_checkpoint": {
+        "id": 269,
+        "fim_ms": 1798138447177,
+        "duracao_ms": 4
+      },
+      "atraso_mensagens": 66,
+      "pendentes_fonte": 1
+    },
+    {
+      "job": "arquivamento",
+      "estado": "RUNNING",
+      "id": "a7f080f945f0aac78132357c6a27847f",
+      "ultimo_checkpoint": {
+        "id": 269,
+        "fim_ms": 1798138439981,
+        "duracao_ms": 187
+      },
+      "atraso_mensagens": 914,
+      "pendentes_fonte": 0
+    }
+  ],
+  "dlq": {
+    "dlq.cdc": 11,
+    "dlq.dominio": 0
+  }
+}

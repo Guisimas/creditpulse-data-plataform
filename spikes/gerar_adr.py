@@ -1,7 +1,7 @@
-"""Monta o rascunho do ADR 009 a partir dos registros da fase (FR-005, FR-020, FR-021, FR-022).
+"""Monta o rascunho do ADR 009 a partir dos registros da fase.
 
-Aplica a regra de decisão do FR-020, confere as evidências mínimas do FR-021 e gera
-`docs/adr/009-viabilidade-fase-0.md` com o conteúdo obrigatório do FR-022. As partes que
+Aplica a regra de decisão da fase 0, confere as evidências mínimas e gera
+`docs/adr/009-viabilidade-fase-0.md` com o conteúdo obrigatório. As partes que
 dependem de julgamento (consequências, alternativas, revisão das capturas) ficam marcadas.
 """
 
@@ -30,7 +30,7 @@ from spikes.log import Log
 APROVADOS = {"aprovado", "aprovado_com_excecao"}
 PENDENTE = "_(a preencher)_"
 
-# Evidências mínimas por verificação (FR-021): trechos esperados no nome do arquivo.
+# Evidências mínimas por verificação: trechos esperados no nome do arquivo.
 EVIDENCIAS_MINIMAS: dict[str, list[str]] = {
     V1: ["V1-exec", "consulta"],
     V2: ["V2-exec", "comparacao"],
@@ -41,7 +41,7 @@ EVIDENCIAS_MINIMAS: dict[str, list[str]] = {
 
 
 def decidir(vereditos: dict[str, str | None], metodo_v1: str | None = None) -> dict[str, Any]:
-    """Regra do FR-020, aplicada na ordem. `vereditos` usa os ids das verificações."""
+    """Regra de decisão, aplicada na ordem. `vereditos` usa os ids das verificações."""
     v1, v2, v3, v4, p3 = (vereditos.get(x) for x in (V1, V2, V3, V4, P3))
     decisao: dict[str, Any] = {
         "regras": [],
@@ -49,31 +49,31 @@ def decidir(vereditos: dict[str, str | None], metodo_v1: str | None = None) -> d
         "caminho_quente": "Postgres no Azure (caminho principal)",
         "banco_fases_seguintes": "Postgres Flexible Server no Azure",
         "memoria": "limites atuais mantidos",
-        "variacao_fr018": False,
-        "emenda_prd": False,
+        "variacao_escrita_driver": False,
+        "emenda_requisitos": False,
     }
     if v2 == "reprovado":
         decisao |= {
-            "caminho_analitico": "inviável no Free Edition: emenda ao PRD (FR-017)",
-            "emenda_prd": True,
+            "caminho_analitico": "inviável no Free Edition: emenda aos requisitos",
+            "emenda_requisitos": True,
         }
         decisao["regras"].append(1)
     elif v1 == "reprovado" and v2 in APROVADOS:
         decisao["caminho_analitico"] = (
-            "plano B do serving: Databricks grava no ADLS e uma função carrega no serving (FR-006)"
+            "plano B do serving: Databricks grava no ADLS e uma função carrega no serving"
         )
         decisao["regras"].append(2)
     elif v1 in APROVADOS and v2 in APROVADOS:
         decisao["caminho_analitico"] = "caminho principal (ADR 006 mantido)"
         if metodo_v1 == "python-psycopg":
-            decisao["variacao_fr018"] = True
-            decisao["caminho_analitico"] += "; gravação por Python no driver, não JDBC (FR-018)"
+            decisao["variacao_escrita_driver"] = True
+            decisao["caminho_analitico"] += "; gravação por Python no driver, não JDBC"
         decisao["regras"].append(3)
     if v3 == "reprovado":
         decisao["caminho_quente"] = "plano B: banco em contêiner local no caminho quente"
         decisao["regras"].append(4)
     if p3 == "reprovado":
-        decisao["banco_fases_seguintes"] = "plano B: banco em contêiner local (FR-007)"
+        decisao["banco_fases_seguintes"] = "plano B: banco em contêiner local"
         decisao["regras"].append(5)
     if v4 == "reprovado":
         decisao["memoria"] = "ajustar limites de memória e o modo de execução antes da fase 2"
@@ -127,7 +127,7 @@ def montar() -> str:
         "",
         "## Contexto",
         "",
-        "A fase 0 testou as premissas da seção 9 do PRD antes de construir o CreditPulse: "
+        "A fase 0 testou as premissas de viabilidade antes de construir o CreditPulse: "
         "gravação do Databricks Free Edition no serving (V1), leitura do histórico no ADLS (V2), "
         "captura de mudanças do Postgres no Azure pelo Debezium local (V3), memória da stack "
         "local (V4) e gratuidade da conta do Azure (P3).",
@@ -147,7 +147,7 @@ def montar() -> str:
             ],
         ),
         "",
-        "## (b) Métodos tentados e falhas (FR-016, FR-018)",
+        "## (b) Métodos tentados e falhas",
         "",
         _tabela(
             ["Verificação", "Execução", "Método", "Resultado", "Causa", "Erro"],
@@ -167,7 +167,7 @@ def montar() -> str:
             ],
         ),
         "",
-        "## (c) Exceções de privilégio (FR-011)",
+        "## (c) Exceções de privilégio",
         "",
         _tabela(
             ["Permissão", "Erro original", "Concedida em", "Revogada em"],
@@ -184,7 +184,7 @@ def montar() -> str:
         if registros[V3].get("excecoes")
         else "Nenhuma.",
         "",
-        "## (d) Janelas de acesso amplo (FR-009, SC-010)",
+        "## (d) Janelas de acesso amplo",
         "",
         _tabela(
             ["Motivo", "Aberta em", "Fechada em", "Duração (min)", "Violação"],
@@ -200,7 +200,7 @@ def montar() -> str:
             ],
         ),
         "",
-        "## (e) Conta do Databricks verificada (FR-020) e sonda de rede",
+        "## (e) Conta do Databricks verificada e sonda de rede",
         "",
         _tabela(
             ["Execução", "Conta verificada", "Postgres DNS/TCP", "ADLS DNS/TCP"],
@@ -217,7 +217,7 @@ def montar() -> str:
         if sonda
         else PENDENTE,
         "",
-        "## (f) Decisão (regra do FR-020)",
+        "## (f) Decisão (regra de decisão)",
         "",
         f"- Regras aplicadas: {', '.join(map(str, decisao['regras'])) or 'nenhuma ainda'}",
         f"- Caminho analítico: {decisao['caminho_analitico']}",
@@ -226,15 +226,15 @@ def montar() -> str:
         f"- Memória da stack local: {decisao['memoria']}",
         "",
     ]
-    if decisao["emenda_prd"]:
+    if decisao["emenda_requisitos"]:
         partes += [
-            "### Alternativas e emenda ao PRD (FR-017)",
+            "### Alternativas e emenda aos requisitos",
             "",
             f"Causa da reprovação da leitura: {PENDENTE}",
             "",
             _tabela(["Alternativa", "Prós", "Contras"], [[PENDENTE, PENDENTE, PENDENTE]]),
             "",
-            "A emenda ao PRD MUST ser aprovada antes do início da fase 1.",
+            "A emenda aos requisitos MUST ser aprovada antes do início da fase 1.",
             "",
         ]
     partes += [
@@ -242,7 +242,7 @@ def montar() -> str:
         "",
         PENDENTE,
         "",
-        "## (g) Recursos criados e removidos e custo (FR-013, SC-008)",
+        "## (g) Recursos criados e removidos e custo",
         "",
         _tabela(
             ["Recurso", "Tipo", "Criado em", "Removido em", "Custo (US$)"],
@@ -265,7 +265,7 @@ def montar() -> str:
         if inventario["eventos"]
         else "Nenhum.",
         "",
-        "## (h) Checklist de evidências (FR-015)",
+        "## (h) Checklist de evidências",
         "",
         _tabela(
             ["Arquivo", "Execução", "Revisado em", "Resultado"],
@@ -277,7 +277,7 @@ def montar() -> str:
         if manifesto
         else "Rode `make spike-higienizar` antes do `make spike-adr`.",
         "",
-        "### Evidências mínimas (FR-021)",
+        "### Evidências mínimas",
         "",
         "\n".join(f"- {vid}: falta {', '.join(itens)}" for vid, itens in faltando.items())
         if faltando

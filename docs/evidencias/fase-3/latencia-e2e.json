@@ -1,0 +1,30 @@
+{
+  "inicio": "2026-12-24T16:49:09+00:00",
+  "fim": "2026-12-24T18:49:13+00:00",
+  "duracao_s": 7203.5,
+  "intervalo_s": 5,
+  "mudancas_contrato": {
+    "amostras": 110890,
+    "p50_ms": 6008.9,
+    "p95_ms": 10435.6,
+    "p99_ms": 15678.2,
+    "substituidas": 9
+  },
+  "fechamentos": {
+    "amostras": 3287363,
+    "p50_ms": 8732.3,
+    "p95_ms": 14412.5,
+    "p99_ms": 16489.9,
+    "dias": 119
+  },
+  "total": {
+    "amostras": 3398253,
+    "p50_ms": 8642.1,
+    "p95_ms": 14380.2,
+    "p99_ms": 16481.3
+  },
+  "sem_par": 0,
+  "meta_p95_ms": 10000,
+  "min_amostras": 1000,
+  "ok": false
+}

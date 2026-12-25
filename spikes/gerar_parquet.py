@@ -1,4 +1,4 @@
-"""Gera o Parquet de teste da V2: 1.000 linhas determinísticas e o `esperado.json` (SC-004).
+"""Gera o Parquet de teste da V2: 1.000 linhas determinísticas e o `esperado.json`.
 
 Campos (data model, Parquet de teste): `id` de 1 a 1.000, `valor` decimal(12,2) > 0 gerado com
 semente fixa e `data` igual à partição `data=` do caminho.
