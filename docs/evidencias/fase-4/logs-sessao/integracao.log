@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/cp/CreditPulse/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/cp/CreditPulse
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+alert_relay/tests/test_integracao_alertas.py::test_reinicio_reentrega_complemento_e_alerta_antes_do_espelho PASSED [ 50%]
+alert_relay/tests/test_integracao_alertas.py::test_event_grid_fora_e_discord_fora_com_reenvio PASSED [100%]
+
+============================== 2 passed in 49.84s ==============================

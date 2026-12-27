@@ -1,0 +1,15 @@
+{
+  "contrato_id": 6394,
+  "parcela": 13,
+  "vencimento": "2026-04-21",
+  "valor_pago": "1119.93",
+  "amortizacao": "401.19",
+  "saldo_contrato_antes": "14346.18",
+  "saldo_contrato_depois": "13944.99",
+  "modalidade": "pessoal",
+  "uf": "RR",
+  "dia_simulado": "2026-03-26",
+  "commit_em": "2026-12-27T20:38:37.992+00:00",
+  "saldo_segmento_antes": "172022.33",
+  "saldo_segmento_esperado": "171621.14"
+}

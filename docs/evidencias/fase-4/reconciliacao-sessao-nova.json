@@ -1,0 +1,53 @@
+{
+  "sessao": "20261227T151000Z",
+  "momento": "2026-12-27T15:22:49+00:00",
+  "por_modalidade": {
+    "cartao": {
+      "qtd_oltp": 7905,
+      "qtd_serving": 7905,
+      "saldo_oltp": "13267630.48",
+      "saldo_serving": "13267630.48",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "consignado": {
+      "qtd_oltp": 8095,
+      "qtd_serving": 8095,
+      "saldo_oltp": "99061397.33",
+      "saldo_serving": "99061397.33",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    },
+    "pessoal": {
+      "qtd_oltp": 11817,
+      "qtd_serving": 11817,
+      "saldo_oltp": "93271947.02",
+      "saldo_serving": "93271947.02",
+      "diferenca_qtd": 0,
+      "diferenca_saldo": "0.00"
+    }
+  },
+  "por_status": {
+    "ativo": {
+      "oltp": 27817,
+      "serving": 27817,
+      "diferenca": 0
+    },
+    "baixado_prejuizo": {
+      "oltp": 1132,
+      "serving": 1132,
+      "diferenca": 0
+    },
+    "liquidado": {
+      "oltp": 4453,
+      "serving": 4453,
+      "diferenca": 0
+    }
+  },
+  "duplicidades": {
+    "posicao_contrato": 0,
+    "transicao_faixa": 0,
+    "alerta": 0
+  },
+  "ok": true
+}

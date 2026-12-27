@@ -1,0 +1,20 @@
+2026-12-27T15:09:07Z alerta antes do reenvio: falhou nao_entregue
+2026-12-27T15:09:07Z inicio alertas-reenviar
+2026-12-27T15:09:08Z fim alertas-reenviar rc=0
+2026-12-27T15:09:48Z alerta depois do reenvio: enviado -
+2026-12-27T15:09:48Z inicio down
+2026-12-27T15:10:00Z fim down rc=0
+2026-12-27T15:10:00Z inicio up
+2026-12-27T15:10:14Z fim up rc=0
+2026-12-27T15:10:29Z inicio cdc-up
+2026-12-27T15:10:59Z fim cdc-up rc=0
+2026-12-27T15:10:59Z inicio streaming-up
+2026-12-27T15:12:56Z fim streaming-up rc=0
+2026-12-27T15:12:56Z inicio consumo-up
+2026-12-27T15:12:57Z fim consumo-up rc=0
+2026-12-27T15:19:57Z inicio streaming-status
+2026-12-27T15:19:58Z fim streaming-status rc=0
+2026-12-27T15:19:58Z inicio cdc-status
+2026-12-27T15:19:58Z fim cdc-status rc=0
+2026-12-27T15:19:59Z conferencia
+2026-12-27T15:19:59Z concluida

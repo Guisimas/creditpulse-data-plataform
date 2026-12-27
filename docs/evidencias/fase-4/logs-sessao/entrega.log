@@ -1,0 +1,200 @@
+uv run python -m alert_relay.entrega --saida docs/evidencias/fase-4/alertas-entrega.json
+{"momento": "2026-12-26T02:20:05.307+00:00", "nivel": "info", "componente": "alert-relay", "evento": "entrega_medida", "mensagem": "", "ok": false, "saida": "docs/evidencias/fase-4/alertas-entrega.json"}
+{
+  "medido_em": "2026-12-26T02:20:05+00:00",
+  "meta_s": 30.0,
+  "por_tipo": {
+    "CONCENTRACAO": {
+      "qtd": 1,
+      "p50_s": 239.748,
+      "p95_s": 239.748,
+      "max_s": 239.748
+    },
+    "FAIXA_ATRASO": {
+      "qtd": 68,
+      "p50_s": 25.221,
+      "p95_s": 419.275,
+      "max_s": 426.383
+    },
+    "VELOCITY_CHECK": {
+      "qtd": 16,
+      "p50_s": 23.786,
+      "p95_s": 47.884,
+      "max_s": 47.884
+    }
+  },
+  "acima_da_meta": [
+    {
+      "resumo_id": "1012b94c-c3be-5e89-bc3b-24d2eb854403",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 426.383
+    },
+    {
+      "resumo_id": "826741bd-c2b8-5bd0-9e4a-d513012f175c",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 425.192
+    },
+    {
+      "resumo_id": "9407cc83-1a1b-50d3-ab6e-261bb024a4e3",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 422.78
+    },
+    {
+      "resumo_id": "db7da642-cd54-5c9d-81e5-79100e89f3a8",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 419.275
+    },
+    {
+      "resumo_id": "3d64840d-b4a8-5b78-9459-b11f9e383360",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 368.024
+    },
+    {
+      "resumo_id": "a4096e09-87ef-513a-9da3-cd880f8b6da9",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 367.609
+    },
+    {
+      "resumo_id": "9116f9f1-8bf0-5f11-aa67-a311acb4ec20",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 366.799
+    },
+    {
+      "resumo_id": "b0c218bf-b814-5007-a524-8b4ee8709e76",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 365.309
+    },
+    {
+      "resumo_id": "ab539b7d-be20-5496-a060-11707709ed15",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 364.388
+    },
+    {
+      "resumo_id": "56200f38-de28-5310-8930-9dad106e0d99",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 363.808
+    },
+    {
+      "resumo_id": "51c58f63-86ab-5fe1-9489-878570ccd367",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 363.577
+    },
+    {
+      "resumo_id": "f41ad3d3-c16c-56e1-af12-568916965328",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 362.217
+    },
+    {
+      "resumo_id": "90da6bdd-605a-5e91-906a-1b922bef02ba",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 305.967
+    },
+    {
+      "resumo_id": "81a3b04d-4ac2-5a67-93f5-c23d18b7f6d1",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 303.999
+    },
+    {
+      "resumo_id": "eef39bcc-72a1-5837-8e21-854fbe6e6daa",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 303.846
+    },
+    {
+      "resumo_id": "c343c96d-d36e-55f9-9d18-e71f1d2c6b9b",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 303.739
+    },
+    {
+      "resumo_id": "f13f4ceb-2904-5e87-8c45-f626fa53e758",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 245.718
+    },
+    {
+      "resumo_id": "c66f134d-a701-5e58-8f1a-4cafb5cfc7eb",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 243.737
+    },
+    {
+      "alerta_id": "b85e2242-5815-55d4-ab85-6fec9f437a78",
+      "tipo": "CONCENTRACAO",
+      "segundos": 239.748
+    },
+    {
+      "resumo_id": "83426342-86c2-5391-9821-cddd379e0b16",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 187.166
+    },
+    {
+      "resumo_id": "1faf9fa6-223e-54e5-b167-3b478aa1c159",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 184.792
+    },
+    {
+      "resumo_id": "957f01f3-77ce-53b0-8046-2a583d65fd98",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 128.705
+    },
+    {
+      "resumo_id": "cd41358f-ec88-5436-920f-3018fafd7740",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 74.517
+    },
+    {
+      "alerta_id": "94936530-5b4d-56b9-af12-b4ae0e1feaaf",
+      "tipo": "VELOCITY_CHECK",
+      "segundos": 47.884
+    },
+    {
+      "alerta_id": "f3879978-6ebf-597e-b89e-9cf0149a6fb4",
+      "tipo": "VELOCITY_CHECK",
+      "segundos": 34.794
+    },
+    {
+      "alerta_id": "898bff67-a494-5348-b08e-0079f6c41cfc",
+      "tipo": "VELOCITY_CHECK",
+      "segundos": 34.13
+    },
+    {
+      "resumo_id": "5adbd176-a739-5caf-a1b3-d1cf595adcfb",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 32.839
+    },
+    {
+      "alerta_id": "2c2c852c-20bb-5e83-ab97-ab29ecbb7ce3",
+      "tipo": "VELOCITY_CHECK",
+      "segundos": 32.479
+    },
+    {
+      "alerta_id": "7532e6cf-492c-5816-b0ee-ca9dfc4a5f62",
+      "tipo": "VELOCITY_CHECK",
+      "segundos": 32.0
+    },
+    {
+      "resumo_id": "ba477708-6012-58ba-b25c-8f232c09281f",
+      "tipo": "FAIXA_ATRASO",
+      "segundos": 31.966
+    },
+    {
+      "alerta_id": "25166d2e-5913-5caa-908d-d43cddb9eade",
+      "tipo": "VELOCITY_CHECK",
+      "segundos": 31.713
+    }
+  ],
+  "sem_origem": [],
+  "mensagens_duplicadas": [],
+  "invariante_resumos": {
+    "ok": true,
+    "divergencias": []
+  },
+  "status_envio": {
+    "enviado": 338
+  },
+  "motivos_falha": {},
+  "resumos": {
+    "total": 68,
+    "enviados": 68,
+    "complementos": 15
+  },
+  "ok": false
+}
+make: *** [Makefile:230: alertas-entrega] Error 1

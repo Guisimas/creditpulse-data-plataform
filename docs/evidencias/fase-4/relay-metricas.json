@@ -1,0 +1,77 @@
+{
+  "consulta": "Prometheus da sessão, no instante 2026-12-26T02:17:00Z",
+  "observacao": "Contadores desde o terceiro reinício do relay (01:33:51 UTC); cada reinício os zera.",
+  "series": [
+    {
+      "serie": "creditpulse_relay_alertas_lidos_total",
+      "rotulos": {
+        "tipo": "CONCENTRACAO"
+      },
+      "valor": 1.0
+    },
+    {
+      "serie": "creditpulse_relay_alertas_lidos_total",
+      "rotulos": {
+        "tipo": "FAIXA_ATRASO"
+      },
+      "valor": 239.0
+    },
+    {
+      "serie": "creditpulse_relay_alertas_lidos_total",
+      "rotulos": {
+        "tipo": "VELOCITY_CHECK"
+      },
+      "valor": 11.0
+    },
+    {
+      "serie": "creditpulse_relay_atraso_leitura",
+      "rotulos": {
+        "particao": "0"
+      },
+      "valor": 12.0
+    },
+    {
+      "serie": "creditpulse_relay_atraso_leitura",
+      "rotulos": {
+        "particao": "1"
+      },
+      "valor": 13.0
+    },
+    {
+      "serie": "creditpulse_relay_atraso_leitura",
+      "rotulos": {
+        "particao": "2"
+      },
+      "valor": 15.0
+    },
+    {
+      "serie": "creditpulse_relay_buffer_alertas",
+      "rotulos": {},
+      "valor": 0.0
+    },
+    {
+      "serie": "creditpulse_relay_buffer_idade_segundos",
+      "rotulos": {},
+      "valor": 0.0
+    },
+    {
+      "serie": "creditpulse_relay_eventos_publicados_total",
+      "rotulos": {
+        "tipo_evento": "alerta"
+      },
+      "valor": 12.0
+    },
+    {
+      "serie": "creditpulse_relay_eventos_publicados_total",
+      "rotulos": {
+        "tipo_evento": "resumo"
+      },
+      "valor": 39.0
+    },
+    {
+      "serie": "creditpulse_relay_falhas_publicacao_total",
+      "rotulos": {},
+      "valor": 0.0
+    }
+  ]
+}

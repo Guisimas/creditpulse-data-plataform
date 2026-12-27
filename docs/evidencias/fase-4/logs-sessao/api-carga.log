@@ -1,0 +1,19 @@
+uv run python -m api.carga --minutos 10 --rps 20 --saida docs/evidencias/fase-4/api-carga.json
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/cp/CreditPulse/api/carga.py", line 291, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/cp/CreditPulse/api/carga.py", line 256, in main
+    clientes, contratos, ufs = amostrar_ids(dsn)
+                               ^^^^^^^^^^^^^^^^^
+  File "/home/cp/CreditPulse/api/carga.py", line 218, in amostrar_ids
+    clientes = [x for (x,) in conn.execute(
+                              ^^^^^^^^^^^^^
+  File "/home/cp/CreditPulse/.venv/lib/python3.12/site-packages/psycopg/connection.py", line 316, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidColumnReference: for SELECT DISTINCT, ORDER BY expressions must appear in select list
+LINE 1: ...cliente_id FROM serving.posicao_contrato ORDER BY random() L...
+                                                             ^
+make: *** [Makefile:227: api-carga] Error 1

@@ -1,0 +1,11 @@
+17:12:16 inicio up
+17:12:30 fim up saida=0
+17:12:30 inicio connect
+17:12:48 fim connect saida=0
+17:12:48 inicio cdc-up
+17:13:19 fim cdc-up saida=0
+17:13:19 inicio streaming-up
+17:14:40 fim streaming-up saida=0
+17:14:40 inicio consumo-up
+17:14:41 fim consumo-up saida=0
+PRONTO

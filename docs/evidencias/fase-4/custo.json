@@ -1,0 +1,130 @@
+{
+  "consulta": "Cost Management API (ActualCost), por resource group e serviço, em BRL",
+  "momento": "2026-12-27T15:25:19+00:00",
+  "observacao": "Parcial: a apuração do Azure tem até 24 h de atraso, e o ambiente segue preservado para a validação do Power BI. Repetir a consulta depois da remoção.",
+  "periodos": {
+    "dia_26": {
+      "de": "2026-12-26",
+      "ate": "2026-12-26",
+      "por_grupo_brl": {
+        "rg-creditpulse": 0.4397,
+        "rg-creditpulse-tfstate": 0.0002,
+        "rg-creditpulse-validacao": 53.6111
+      },
+      "total_brl": 54.05,
+      "linhas": [
+        {
+          "custo_brl": 0.0016,
+          "grupo": "rg-creditpulse",
+          "servico": "Key Vault"
+        },
+        {
+          "custo_brl": 0.4381,
+          "grupo": "rg-creditpulse",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 0.0002,
+          "grupo": "rg-creditpulse-tfstate",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 11.5258,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 41.4325,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Virtual Machines"
+        },
+        {
+          "custo_brl": 0.6528,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Virtual Network"
+        }
+      ]
+    },
+    "dia_27": {
+      "de": "2026-12-27",
+      "ate": "2026-12-27",
+      "por_grupo_brl": {
+        "rg-creditpulse": 0.0416,
+        "rg-creditpulse-tfstate": 0.0,
+        "rg-creditpulse-validacao": 12.2998
+      },
+      "total_brl": 12.34,
+      "linhas": [
+        {
+          "custo_brl": 0.0416,
+          "grupo": "rg-creditpulse",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 5.1807,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 6.8256,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Virtual Machines"
+        },
+        {
+          "custo_brl": 0.2935,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Virtual Network"
+        }
+      ]
+    },
+    "mes": {
+      "de": "2026-12-01",
+      "ate": "2026-12-27",
+      "por_grupo_brl": {
+        "grupos flex-* (removidos)": 0.0,
+        "rg-creditpulse": 4.498,
+        "rg-creditpulse-spike": 0.0005,
+        "rg-creditpulse-tfstate": 0.0016,
+        "rg-creditpulse-validacao": 236.1862
+      },
+      "total_brl": 240.69,
+      "linhas": [
+        {
+          "custo_brl": 0.0079,
+          "grupo": "rg-creditpulse",
+          "servico": "Key Vault"
+        },
+        {
+          "custo_brl": 4.4901,
+          "grupo": "rg-creditpulse",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 0.0005,
+          "grupo": "rg-creditpulse-spike",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 0.0016,
+          "grupo": "rg-creditpulse-tfstate",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 69.3486,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Storage"
+        },
+        {
+          "custo_brl": 162.5269,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Virtual Machines"
+        },
+        {
+          "custo_brl": 4.3107,
+          "grupo": "rg-creditpulse-validacao",
+          "servico": "Virtual Network"
+        }
+      ]
+    }
+  }
+}

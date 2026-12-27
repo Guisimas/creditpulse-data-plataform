@@ -1,0 +1,94 @@
+docker compose --profile simulador run --rm --build simulator live \
+	 --max-minutos 30
+ Image creditpulse/simulator:0.2.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 528B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.16kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 ...
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.8
+#4 DONE 0.6s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 516B done
+#5 DONE 0.0s
+
+#6 [stage-0  1/10] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#6 resolve docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 0.1s done
+#6 DONE 0.1s
+
+#7 FROM ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6
+#7 resolve ghcr.io/astral-sh/uv:0.8@sha256:1d31be550ff927957472b2a491dc3de1ea9b5c2d319a9cea5b6a48021e2990a6 0.1s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 2.17kB done
+#8 DONE 0.0s
+
+#9 [stage-0  3/10] COPY docker/ca-extra/ /tmp/ca-extra/
+#9 CACHED
+
+#10 [stage-0  4/10] RUN if ls /tmp/ca-extra/*.crt > /dev/null 2>&1; then         cat /tmp/ca-extra/*.crt >> /etc/ssl/certs/ca-certificates.crt;     fi; rm -rf /tmp/ca-extra
+#10 CACHED
+
+#11 [stage-0  6/10] COPY pyproject.toml uv.lock .python-version ./
+#11 CACHED
+
+#12 [stage-0  2/10] COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv
+#12 CACHED
+
+#13 [stage-0  7/10] RUN uv sync --locked --no-dev --no-install-project
+#13 CACHED
+
+#14 [stage-0  5/10] WORKDIR /app
+#14 CACHED
+
+#15 [stage-0  8/10] COPY db ./db
+#15 CACHED
+
+#16 [stage-0  9/10] COPY simulator ./simulator
+#16 CACHED
+
+#17 [stage-0 10/10] RUN useradd --create-home --uid 10001 simulador
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:b75e83e57b08dbb9c1fbb4dbce1b0bc76f3239226c0b9b474550ba69eee9f6b7 done
+#18 exporting config sha256:26c8cc23aab3c1c2476cd0b3bfd6458ecd4eca72199f99c02867f52c4fda9b4c done
+#18 exporting attestation manifest sha256:54c74d875864b0b76486c2efeec6a7c284c70179590af6399b3aa147aa686a33 0.0s done
+#18 exporting manifest list sha256:41def6145a65610531cd574d41f56ce154889e98dc591fe14ad40e345cf2fe24
+#18 exporting manifest list sha256:41def6145a65610531cd574d41f56ce154889e98dc591fe14ad40e345cf2fe24 0.0s done
+#18 naming to docker.io/creditpulse/simulator:0.2.0 done
+#18 unpacking to docker.io/creditpulse/simulator:0.2.0 0.0s done
+#18 DONE 0.2s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image creditpulse/simulator:0.2.0 Built 
+ Container creditpulse-simulator-run-b34f97bbdc42 Creating 
+ Container creditpulse-simulator-run-b34f97bbdc42 Created 
+{"momento": "2026-12-27T20:30:48.706+00:00", "nivel": "info", "componente": "simulator", "evento": "dia_retomado", "mensagem": "", "data_referencia": "2026-03-20", "operacao": 26}
+{"momento": "2026-12-27T20:31:48.235+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-20", "linhas_originacao": 987, "ritmo_medido": 16.44, "ritmo_configurado": 20, "linhas_pagamento": 2226, "linhas_fechamento": 154, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:32:48.238+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-21", "linhas_originacao": 1202, "ritmo_medido": 20.02, "ritmo_configurado": 20, "linhas_pagamento": 2597, "linhas_fechamento": 167, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:33:48.231+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-22", "linhas_originacao": 1200, "ritmo_medido": 19.98, "ritmo_configurado": 20, "linhas_pagamento": 2690, "linhas_fechamento": 141, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:34:48.233+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-23", "linhas_originacao": 1209, "ritmo_medido": 20.13, "ritmo_configurado": 20, "linhas_pagamento": 2634, "linhas_fechamento": 154, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:35:48.231+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-24", "linhas_originacao": 1210, "ritmo_medido": 20.15, "ritmo_configurado": 20, "linhas_pagamento": 2669, "linhas_fechamento": 158, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:36:48.234+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-25", "linhas_originacao": 1218, "ritmo_medido": 20.28, "ritmo_configurado": 20, "linhas_pagamento": 2704, "linhas_fechamento": 160, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:37:48.235+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-26", "linhas_originacao": 1206, "ritmo_medido": 20.08, "ritmo_configurado": 20, "linhas_pagamento": 2563, "linhas_fechamento": 146, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:38:48.226+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-27", "linhas_originacao": 1219, "ritmo_medido": 20.3, "ritmo_configurado": 20, "linhas_pagamento": 2602, "linhas_fechamento": 149, "duracao_s": 60.04}
+{"momento": "2026-12-27T20:39:48.236+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-28", "linhas_originacao": 1224, "ritmo_medido": 20.38, "ritmo_configurado": 20, "linhas_pagamento": 8129, "linhas_fechamento": 502, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:40:48.242+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-29", "linhas_originacao": 1211, "ritmo_medido": 20.16, "ritmo_configurado": 20, "linhas_pagamento": 341, "linhas_fechamento": 1, "duracao_s": 60.06}
+{"momento": "2026-12-27T20:41:48.224+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-30", "linhas_originacao": 1228, "ritmo_medido": 20.45, "ritmo_configurado": 20, "linhas_pagamento": 304, "linhas_fechamento": 1, "duracao_s": 60.04}
+{"momento": "2026-12-27T20:42:48.225+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-03-31", "linhas_originacao": 1217, "ritmo_medido": 20.27, "ritmo_configurado": 20, "linhas_pagamento": 237, "linhas_fechamento": 7, "duracao_s": 60.04}
+{"momento": "2026-12-27T20:43:48.232+00:00", "nivel": "info", "componente": "simulator", "evento": "minuto_ao_vivo", "mensagem": "", "data_referencia": "2026-04-01", "linhas_originacao": 1218, "ritmo_medido": 20.28, "ritmo_configurado": 20, "linhas_pagamento": 2630, "linhas_fechamento": 167, "duracao_s": 60.05}
+{"momento": "2026-12-27T20:44:28.006+00:00", "nivel": "info", "componente": "simulator", "evento": "ao_vivo_encerrado", "mensagem": "", "motivo": "sinal", "dias_fechados": 13}
