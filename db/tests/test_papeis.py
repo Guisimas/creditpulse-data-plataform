@@ -49,18 +49,25 @@ def test_main_le_o_env_e_nao_loga_senha(migrado, serving_migrado, monkeypatch, c
     monkeypatch.setenv("PG_DEBEZIUM_SENHA", "senha-secreta-debezium")
     monkeypatch.setenv("PG_BANCO_SERVING", serving_migrado)
     monkeypatch.setenv("PG_FLINK_SENHA", "senha-secreta-flink")
+    monkeypatch.setenv("PG_API_SENHA", "senha-secreta-api")
+    monkeypatch.setenv("PG_POWERBI_SENHA", "senha-secreta-powerbi")
+    monkeypatch.setenv("PG_ALERTA_ENVIO_SENHA", "senha-secreta-alerta")
 
     assert papeis.main([]) == 0
 
     saida = capsys.readouterr()
     senhas = ("senha-secreta-simulador", "senha-secreta-debezium", "senha-secreta-flink",
+              "senha-secreta-api", "senha-secreta-powerbi", "senha-secreta-alerta",
               partes["password"])
     for senha in senhas:
         assert senha not in saida.out + saida.err
-    dsn = trocar_banco(migrado, serving_migrado, user="flink_writer",
-                       password="senha-secreta-flink")
-    with psycopg.connect(dsn) as conn:
-        assert conn.execute("SELECT current_user").fetchone()[0] == "flink_writer"
+    for papel, senha in (("flink_writer", "senha-secreta-flink"),
+                         ("api_reader", "senha-secreta-api"),
+                         ("powerbi_reader", "senha-secreta-powerbi"),
+                         ("alerta_envio", "senha-secreta-alerta")):
+        dsn = trocar_banco(migrado, serving_migrado, user=papel, password=senha)
+        with psycopg.connect(dsn) as conn:
+            assert conn.execute("SELECT current_user").fetchone()[0] == papel
 
 
 def test_main_sem_senhas_sai_com_2(monkeypatch):

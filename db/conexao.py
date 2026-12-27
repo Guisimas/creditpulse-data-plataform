@@ -80,3 +80,15 @@ def dsn_flink(valores: Mapping[str, str] | None = None) -> str:
     """Papel `flink_writer` no banco `serving` (fase 3): o único que grava o serving."""
     valores = valores if valores is not None else ler_env()
     return _dsn(valores, "flink_writer", "PG_FLINK_SENHA", "serving")
+
+
+def dsn_powerbi(valores: Mapping[str, str] | None = None) -> str:
+    """Papel `powerbi_reader` no banco `serving` (fase 4): leitura do painel e da referência."""
+    valores = valores if valores is not None else ler_env()
+    return _dsn(valores, "powerbi_reader", "PG_POWERBI_SENHA", "serving")
+
+
+def dsn_api(valores: Mapping[str, str] | None = None) -> str:
+    """Papel `api_reader` no banco `serving` (fase 4): leitura da API."""
+    valores = valores if valores is not None else ler_env()
+    return _dsn(valores, "api_reader", "PG_API_SENHA", "serving")

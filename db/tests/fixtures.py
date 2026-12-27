@@ -21,6 +21,9 @@ SENHA_TESTE = {
     "simulador": "simulador-teste",
     "debezium": "debezium-teste",
     "flink_writer": "flink-teste",
+    "api_reader": "api-teste",
+    "powerbi_reader": "powerbi-teste",
+    "alerta_envio": "alerta-envio-teste",
 }
 
 
@@ -93,12 +96,14 @@ def dsn_papel(dsn_admin: str, papel: str) -> str:
 
 @pytest.fixture(scope="module")
 def banco_serving(postgres_servidor: str) -> Iterator[str]:
-    """Banco `serving` com as migrações S### e o `flink_writer` com login (fase 3)."""
+    """Banco `serving` com as migrações S### e os papéis de aplicação com login (fases 3 e 4)."""
     from db.papeis import definir_senhas
 
     nome = criar_banco(postgres_servidor)
     dsn = trocar_banco(postgres_servidor, nome)
     migrar(dsn, PASTA_SERVING)
-    definir_senhas(dsn, {"flink_writer": SENHA_TESTE["flink_writer"]})
+    definir_senhas(dsn, {
+        p: SENHA_TESTE[p] for p in ("flink_writer", "api_reader", "powerbi_reader", "alerta_envio")
+    })
     yield dsn
     apagar_banco(postgres_servidor, nome)

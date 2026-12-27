@@ -1,6 +1,9 @@
-"""Operação do ambiente de nuvem da fase 1.
+"""Operação do ambiente de nuvem.
 
-Uso: `python -m infra.operar bootstrap | up | down | env`
+Uso: `python -m infra.operar bootstrap | up | down | env | funcao`
+
+`funcao` (fase 4) empacota e publica a função de envio dos alertas e cria a assinatura do Event
+Grid para ela.
 
 Códigos de saída: 0 sucesso, 1 falha de execução, 2 pré-condição não atendida.
 Nenhum valor de segredo é impresso: as senhas vão do cofre direto para o `.env`.
@@ -9,14 +12,17 @@ Nenhum valor de segredo é impresso: as senhas vão do cofre direto para o `.env
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
-from collections.abc import Mapping
+import zipfile
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -34,7 +40,8 @@ CONTAINER_TFSTATE = "tfstate"
 PREFIXO_CONTA_TFSTATE = "stcptfstate"
 LOCK_TIMEOUT = "-lock-timeout=30m"
 
-OBRIGATORIAS_UP = ("SUBSCRIPTION_ID", "IP_LOCAL", "EMAIL_ALERTA")
+# O webhook entra no `up` e no `down`: o Terraform pede todas as variáveis sem padrão nos dois.
+OBRIGATORIAS_UP = ("SUBSCRIPTION_ID", "IP_LOCAL", "EMAIL_ALERTA", "DISCORD_WEBHOOK_ALERTAS")
 
 # Chaves que `make env` escreve; todas as outras linhas do .env são do operador e são mantidas.
 CHAVES_GERADAS = (
@@ -53,6 +60,15 @@ CHAVES_GERADAS = (
     "FLINK_SP_CLIENT_ID",
     "FLINK_SP_TENANT_ID",
     "FLINK_SP_CLIENT_SECRET",
+    # Fase 4: papéis do consumo, chave da API e identidade do relay no Event Grid.
+    "PG_API_SENHA",
+    "PG_POWERBI_SENHA",
+    "PG_ALERTA_ENVIO_SENHA",
+    "API_CHAVE_DEMO",
+    "API_CHAVES_SHA256",
+    "RELAY_SP_CLIENT_ID",
+    "RELAY_SP_TENANT_ID",
+    "RELAY_SP_CLIENT_SECRET",
 )
 SEGREDOS_COFRE = {
     "PG_ADMIN_SENHA": "pg-admin-senha",
@@ -60,8 +76,20 @@ SEGREDOS_COFRE = {
     "PG_DEBEZIUM_SENHA": "pg-debezium-senha",
     "PG_FLINK_SENHA": "pg-flink-senha",  # fase 3: papel flink_writer
     "FLINK_SP_CLIENT_SECRET": "flink-sp-segredo",  # fase 3: OAuth do sink Parquet
+    "PG_API_SENHA": "pg-api-senha",  # fase 4: papel api_reader
+    "PG_POWERBI_SENHA": "pg-powerbi-senha",  # fase 4: papel powerbi_reader
+    "PG_ALERTA_ENVIO_SENHA": "pg-alerta-envio-senha",  # fase 4: papel alerta_envio
+    "API_CHAVE_DEMO": "api-chave-demo",  # fase 4: chave de demonstração da API
+    "RELAY_SP_CLIENT_SECRET": "relay-sp-segredo",  # fase 4: relay no Event Grid
 }
+# Service principals cujo vencimento da senha o `make env` avisa (saída do Terraform → nome).
+VENCIMENTOS = {"flink_sp_vencimento": "flink", "relay_sp_vencimento": "relay"}
+ASSINATURA_ALERTAS = "module.eventgrid.azurerm_eventgrid_event_subscription.alertas[0]"
 AVISO_VENCIMENTO_DIAS = 15
+FUNCAO_DIR = RAIZ / "functions" / "alertas"
+FUNCOES_ESPERADAS = frozenset({"enviar_alerta", "varrer_envios"})
+ESPERA_FUNCOES_S = 300
+ERRO_CHAVE_HOST = "Failed to fetch host key"
 CABECALHO_GERADO = "# --- Gerado por `make env` (Terraform e Key Vault); não editar ---"
 
 log = Log()
@@ -120,6 +148,8 @@ def variaveis_terraform(valores: Mapping[str, str]) -> dict[str, str]:
         "TF_VAR_subscription_id": valores["SUBSCRIPTION_ID"],
         "TF_VAR_ip_local": valores["IP_LOCAL"],
         "TF_VAR_email_alerta": valores["EMAIL_ALERTA"],
+        # Fase 4: segredo; só no ambiente do processo do Terraform, nunca na linha de comando.
+        "TF_VAR_discord_webhook_alertas": valores["DISCORD_WEBHOOK_ALERTAS"],
     }
     opcionais = {
         "REGIAO": "TF_VAR_regiao",
@@ -383,12 +413,48 @@ def liberar_ip_no_cofre(env_tf: Mapping[str, str], espera_s: float = 30) -> bool
     return True
 
 
-def up() -> int:
+def assinatura_criada() -> bool:
+    """A assinatura dos alertas já existe no state (criada pelo `make funcao-publicar`)?"""
+    resultado = rodar(["terraform", "state", "list"], cwd=TF_DIR, capturar=True, verificar=False)
+    return resultado.returncode == 0 and ASSINATURA_ALERTAS in resultado.stdout.split()
+
+
+# Segredos que `make infra-up TROCAR=...` gera de novo (troca de um segredo vazado). O valor novo
+# vai ao cofre; `make env` o traz ao `.env`, e `make migrate` o aplica ao papel no banco.
+TROCAVEIS = {
+    "api_chave_demo": "random_password.api_chave_demo",
+    "api": 'random_password.banco["api"]',
+    "powerbi": 'random_password.banco["powerbi"]',
+    "alerta_envio": 'random_password.banco["alerta_envio"]',
+}
+
+
+def alvos_troca(nomes: str | None) -> list[str]:
+    """`-replace=` de cada segredo pedido (separados por vírgula); nome desconhecido é erro."""
+    pedidos = [n.strip() for n in (nomes or "").split(",") if n.strip()]
+    desconhecidos = sorted(set(pedidos) - set(TROCAVEIS))
+    if desconhecidos:
+        raise PreCondicao(f"TROCAR aceita {', '.join(sorted(TROCAVEIS))}; recebeu "
+                          f"{', '.join(desconhecidos)}")
+    return [f"-replace={TROCAVEIS[n]}" for n in dict.fromkeys(pedidos)]
+
+
+def up(trocar: str | None = None) -> int:
+    substituir = alvos_troca(trocar)
     env_tf = _preparar_ambiente()
+    # Um `infra-up` depois da publicação da função não pode apagar a assinatura dos alertas.
+    if assinatura_criada():
+        env_tf = {**env_tf, "TF_VAR_assinatura_alertas": "true"}
+    if substituir:
+        log.info("troca_de_segredos", segredos=[n.strip() for n in trocar.split(",") if n.strip()])
+    return aplicar(env_tf, substituir)
+
+
+def aplicar(env_tf: Mapping[str, str], substituir: Sequence[str] = ()) -> int:
     arquivo = LOGS / f"apply-{_momento()}.log"
     inicio = time.monotonic()
     codigo, texto = rodar_com_log(
-        ["terraform", "apply", "-auto-approve", "-input=false", LOCK_TIMEOUT],
+        ["terraform", "apply", "-auto-approve", "-input=false", LOCK_TIMEOUT, *substituir],
         cwd=TF_DIR,
         env=env_tf,
         arquivo=arquivo,
@@ -458,18 +524,26 @@ def ler_segredo(uri_cofre: str, nome: str) -> str:
     return SecretClient(vault_url=uri_cofre, credential=credencial).get_secret(nome).value or ""
 
 
-def avisar_vencimento(saidas: Mapping[str, str], agora: datetime | None = None) -> int | None:
-    """Dias até o vencimento da senha do service principal do Flink; avisa a 15 dias ou menos."""
-    vencimento = saidas.get("flink_sp_vencimento")
+def avisar_vencimento(
+    saidas: Mapping[str, str], agora: datetime | None = None, saida: str = "flink_sp_vencimento"
+) -> int | None:
+    """Dias até o vencimento da senha de um service principal; avisa a 15 dias ou menos."""
+    vencimento = saidas.get(saida)
     if not vencimento:
         return None
+    nome = VENCIMENTOS[saida]
     fim = datetime.fromisoformat(vencimento.replace("Z", "+00:00"))
     dias = (fim - (agora or datetime.now(UTC))).days
     if dias <= AVISO_VENCIMENTO_DIAS:
-        log.aviso("segredo_flink_vencendo",
-                  f"a senha do service principal do Flink vence em {dias} dias: "
+        log.aviso(f"segredo_{nome}_vencendo",
+                  f"a senha do service principal do {nome} vence em {dias} dias: "
                   "rode `make infra-up` para gerar outra", dias=dias)
     return dias
+
+
+def sha256_chave(chave: str) -> str:
+    """A API guarda só o SHA-256 da chave (hex), nunca a chave."""
+    return hashlib.sha256(chave.encode("utf-8")).hexdigest()
 
 
 def montar_env(saidas: Mapping[str, str], segredo) -> dict[str, str]:
@@ -487,10 +561,15 @@ def montar_env(saidas: Mapping[str, str], segredo) -> dict[str, str]:
         # Fase 3: identidade do Flink no data lake.
         "FLINK_SP_CLIENT_ID": saidas["flink_sp_client_id"],
         "FLINK_SP_TENANT_ID": saidas["flink_sp_tenant_id"],
+        # Fase 4: identidade do relay dos alertas no Event Grid.
+        "RELAY_SP_CLIENT_ID": saidas["relay_sp_client_id"],
+        "RELAY_SP_TENANT_ID": saidas["relay_sp_tenant_id"],
     }
     for chave, nome in SEGREDOS_COFRE.items():
         gerados[chave] = segredo(saidas["key_vault_uri"], nome)
-    avisar_vencimento(saidas)
+    gerados["API_CHAVES_SHA256"] = sha256_chave(gerados["API_CHAVE_DEMO"])
+    for saida in VENCIMENTOS:
+        avisar_vencimento(saidas, saida=saida)
     return gerados
 
 
@@ -503,16 +582,102 @@ def env() -> int:
     return 0
 
 
+# ---------------------------------------------------------------- funcao
+
+
+def _arquivos_funcao(origem: Path = FUNCAO_DIR) -> list[Path]:
+    """Código da função: módulos, `host.json`, `requirements.txt` e os certificados."""
+    arquivos = [*sorted(origem.glob("*.py")), origem / "host.json", origem / "requirements.txt",
+                *sorted((origem / "certificados").glob("*.pem"))]
+    faltando = [a.name for a in arquivos if not a.exists()]
+    if faltando or not (origem / "function_app.py").exists():
+        raise PreCondicao(f"pacote da função incompleto: {faltando or ['function_app.py']}")
+    return arquivos
+
+
+def empacotar_funcao(destino: Path, origem: Path = FUNCAO_DIR) -> Path:
+    """Zip com o código e as dependências já instaladas para Linux (sem build remoto)."""
+    with tempfile.TemporaryDirectory(prefix="funcao-") as temporario:
+        pasta = Path(temporario)
+        for arquivo in _arquivos_funcao(origem):
+            alvo = pasta / arquivo.relative_to(origem)
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(arquivo, alvo)
+        pacotes = pasta / ".python_packages" / "lib" / "site-packages"
+        rodar(["uv", "pip", "install", "--quiet", "--target", str(pacotes),
+               "--python-platform", "x86_64-manylinux2014", "--python-version", "3.12",
+               "--only-binary", ":all:", "-r", str(pasta / "requirements.txt")])
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as pacote:
+            for arquivo in sorted(pasta.rglob("*")):
+                if arquivo.is_file() and "__pycache__" not in arquivo.parts:
+                    pacote.write(arquivo, arquivo.relative_to(pasta).as_posix())
+    return destino
+
+
+def funcoes_publicadas(nome_app: str, assinatura: str) -> set[str]:
+    bruto = az("functionapp", "function", "list", "-g", RG_AMBIENTE, "-n", nome_app,
+               "--subscription", assinatura, "--query", "[].name", "-o", "json")
+    return {nome.split("/")[-1] for nome in json.loads(bruto or "[]")}
+
+
+def esperar_funcoes(nome_app: str, assinatura: str, espera_s: float = ESPERA_FUNCOES_S,
+                    dormir: Callable[[float], None] = time.sleep) -> bool:
+    inicio = time.monotonic()
+    while True:
+        presentes = funcoes_publicadas(nome_app, assinatura)
+        if FUNCOES_ESPERADAS <= presentes:
+            return True
+        if time.monotonic() - inicio >= espera_s:
+            log.erro("funcoes_ausentes", "a publicação não registrou as duas funções",
+                     esperadas=sorted(FUNCOES_ESPERADAS), presentes=sorted(presentes))
+            return False
+        log.info("aguardando_funcoes", presentes=sorted(presentes))
+        dormir(10)
+
+
+def funcao() -> int:
+    """Empacota, publica a função e cria a assinatura do Event Grid para ela."""
+    env_tf = _preparar_ambiente()
+    saidas = saidas_terraform()
+    nome_app = saidas.get("function_app_nome")
+    if not nome_app:
+        raise PreCondicao("ambiente sem a Function App: rode `make infra-up` antes")
+    assinatura = env_tf["TF_VAR_subscription_id"]
+    pacote = empacotar_funcao(LOGS / f"funcao-{_momento()}.zip")
+    log.info("funcao_empacotada", pacote=pacote.name, bytes=pacote.stat().st_size)
+    inicio = time.monotonic()
+    try:
+        az("functionapp", "deployment", "source", "config-zip", "-g", RG_AMBIENTE, "-n", nome_app,
+           "--subscription", assinatura, "--src", str(pacote))
+    except Falha as erro:
+        # No Flex Consumption, o `az` pode falhar na consulta do estado depois do envio do pacote
+        # ("Failed to fetch host key"). Quem decide é a espera pelas funções publicadas.
+        if ERRO_CHAVE_HOST not in str(erro):
+            raise
+        log.aviso("estado_da_publicacao_indisponivel", "o pacote foi enviado; esperando as funções")
+    if not esperar_funcoes(nome_app, assinatura, ESPERA_FUNCOES_S):
+        return 1
+    log.info("funcao_publicada", function_app=nome_app,
+             duracao_s=round(time.monotonic() - inicio, 1))
+    return aplicar({**env_tf, "TF_VAR_assinatura_alertas": "true"})
+
+
 # ---------------------------------------------------------------- CLI
 
-COMANDOS = {"bootstrap": bootstrap, "up": up, "down": down, "env": env}
+COMANDOS = {"bootstrap": bootstrap, "up": up, "down": down, "env": env, "funcao": funcao}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m infra.operar")
     parser.add_argument("comando", choices=sorted(COMANDOS))
+    parser.add_argument("--trocar", help="só no `up`: segredos a gerar de novo, por vírgula")
     args = parser.parse_args(argv)
     try:
+        if args.trocar is not None:
+            if args.comando != "up":
+                raise PreCondicao("--trocar só vale no `up`")
+            return up(args.trocar)
         return COMANDOS[args.comando]()
     except PreCondicao as erro:
         log.erro("pre_condicao", str(erro))

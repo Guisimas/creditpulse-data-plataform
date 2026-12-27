@@ -1,9 +1,11 @@
-"""Ativa o LOGIN e define as senhas dos papéis `simulador`, `debezium` e `flink_writer`.
+"""Ativa o LOGIN e define as senhas dos papéis de aplicação dos dois bancos.
 
 Uso: `python -m db.papeis` (depois de `python -m db.migrar` nos dois bancos).
 
-`simulador` e `debezium` são criados pelas migrações do `oltp`; `flink_writer`, pela S002 do
-`serving`, e é ativado com a conexão do administrador nesse banco.
+`simulador` e `debezium` são criados pelas migrações do `oltp`. No `serving`, `flink_writer` vem
+da S002; `api_reader` (API), `powerbi_reader` (relatório) e `alerta_envio` (função de envio dos
+alertas) vêm da S003, e são ativados com a conexão do administrador nesse banco. O
+`databricks_writer`, também da S003, continua sem login até a fase do caminho analítico.
 
 Os papéis são criados sem LOGIN pelas migrações; as senhas vêm do `.env` (copiadas do Key Vault
 por `make env`) e nunca ficam em arquivo versionado nem em log. Idempotente.
@@ -21,7 +23,12 @@ from db.conexao import PreCondicao, dsn_admin, dsn_admin_serving, ler_env
 from db.log_json import Log
 
 PAPEIS = {"simulador": "PG_SIMULADOR_SENHA", "debezium": "PG_DEBEZIUM_SENHA"}
-PAPEIS_SERVING = {"flink_writer": "PG_FLINK_SENHA"}
+PAPEIS_SERVING = {
+    "flink_writer": "PG_FLINK_SENHA",
+    "api_reader": "PG_API_SENHA",
+    "powerbi_reader": "PG_POWERBI_SENHA",
+    "alerta_envio": "PG_ALERTA_ENVIO_SENHA",
+}
 
 log = Log()
 

@@ -1,6 +1,7 @@
-# Métricas da carteira (fase 3)
+# Métricas da carteira
 
-Fórmulas calculadas pelos jobs `posicao` e `carteira` e gravadas no banco `serving`.
+Fórmulas calculadas pelos jobs `posicao` e `carteira` e gravadas no banco `serving` (fase 3), e as
+medidas que o Power BI e a API mostram a partir delas (fase 4).
 Todo valor em dinheiro é decimal exato (`NUMERIC` no Postgres, `BigDecimal`/`DECIMAL` no
 Flink), nunca ponto flutuante.
 
@@ -51,3 +52,142 @@ Os percentuais saem com 4 casas (`NUMERIC(7,4)`), e os valores agregados com 2 (
 `make reconciliar-serving` compara, com o simulador parado, a contagem e o saldo dos contratos
 ativos por modalidade no `oltp` com a soma de `serving.posicao_carteira`, e a contagem por status
 com `serving.posicao_contrato`. A diferença esperada é zero.
+
+## Power BI e API (fase 4)
+
+As medidas do relatório estão em `powerbi/medidas.dax`, com os mesmos nomes desta seção. O
+relatório lê o `serving` em DirectQuery com o papel `powerbi_reader`; as tabelas do modelo têm o
+nome da tabela do banco (`posicao_carteira`, `posicao_contrato`, `transicao_faixa`,
+`parametro_provisao`) e os alertas vêm da visão `alerta_consumo` (CPF mascarado e dispositivo
+abreviado). Todo percentual é ponderado pelo saldo: soma dos saldos do recorte dividida pela soma
+dos saldos totais do recorte, nunca média de percentuais. Divisão por zero dá 0.
+
+**Dia simulado corrente**: `MAX(posicao_contrato[data_referencia])`, o último dia fechado que
+chegou ao `serving`. É o "hoje" do painel e da API, nunca a data do relógio.
+
+### Página "Carteira ao vivo"
+
+Grão da tabela: um segmento (`modalidade` × `uf`). As medidas respeitam os filtros de modalidade e
+UF (segmentações e eixos dos visuais). O exemplo usa dois segmentos: pessoal/SP com saldo
+R$ 3.000,00 (R$ 2.500,00 em dia, R$ 300,00 de 31 a 60 dias, R$ 200,00 com mais de 90) e
+pessoal/BA com R$ 1.000,00 (R$ 900,00 em dia, R$ 100,00 com mais de 90).
+
+| Medida | Negócio | DAX | Exemplo |
+|---|---|---|---|
+| Contratos ativos | contratos ativos do recorte | `SUM(posicao_carteira[qtd_contratos])` | — |
+| Saldo total | saldo devedor dos contratos ativos | `SUM(posicao_carteira[saldo_total])` | R$ 4.000,00 |
+| Saldo em dia | saldo dos contratos sem atraso | `SUM(posicao_carteira[saldo_em_dia])` | R$ 3.400,00 |
+| Saldo 1 a 30 | saldo com 1 a 30 dias de atraso | `SUM(posicao_carteira[saldo_1_30])` | R$ 0,00 |
+| Saldo 31 a 60 | saldo com 31 a 60 dias | `SUM(posicao_carteira[saldo_31_60])` | R$ 300,00 |
+| Saldo 61 a 90 | saldo com 61 a 90 dias | `SUM(posicao_carteira[saldo_61_90])` | R$ 0,00 |
+| Saldo mais de 90 | saldo com mais de 90 dias | `SUM(posicao_carteira[saldo_mais_90])` | R$ 300,00 |
+| Over30 % | saldo com mais de 30 dias ÷ saldo total | `DIVIDE([Saldo 31 a 60] + [Saldo 61 a 90] + [Saldo mais de 90], [Saldo total], 0)` | 600 ÷ 4.000 = 15,00% |
+| Over90 % | saldo com mais de 90 dias ÷ saldo total | `DIVIDE([Saldo mais de 90], [Saldo total], 0)` | 300 ÷ 4.000 = 7,50% |
+| Provisão total | provisão estimada dos ativos (saldo × percentual da faixa) | `SUM(posicao_carteira[provisao_total])` | 3.400 × 0,5% + 300 × 10% + 300 × 100% = R$ 347,00 |
+| Provisão % | provisão ÷ saldo total | `DIVIDE([Provisão total], [Saldo total], 0)` | 347 ÷ 4.000 = 8,68% |
+| Atualizado em | último recálculo de um segmento do recorte | `MAX(posicao_carteira[atualizado_em])` | — |
+
+O over90 por modalidade e o total da página são conferidos com a consulta de referência
+`make over90-referencia` (`python -m db.consultas over90`), que faz a mesma conta em SQL:
+`sum(saldo_mais_90) / sum(saldo_total)` de `serving.posicao_carteira` por modalidade e no total.
+
+### Página "Atraso e alertas"
+
+Transições: grão de um evento de mudança de faixa (`transicao_faixa`), só as do dia simulado
+corrente. Respeitam os filtros de modalidade, UF e faixa nova. Alertas: grão de um alerta
+(`alerta_consumo`); respeitam os filtros de tipo, severidade e status de envio.
+
+| Medida | Negócio | DAX | Exemplo |
+|---|---|---|---|
+| Dia simulado corrente | último dia fechado no `serving` | `MAX(posicao_contrato[data_referencia])` | 02/03/2026 |
+| Transições do dia | mudanças de faixa no dia simulado corrente | `VAR d = [Dia simulado corrente] RETURN CALCULATE(COUNTROWS(transicao_faixa), transicao_faixa[data_referencia] = d)` | 120 |
+| Saldo das transições do dia | saldo dos contratos que mudaram de faixa no dia | idem, com `SUM(transicao_faixa[saldo_devedor])` | — |
+| Entradas em mais de 90 no dia | transições do dia para `mais_90` | `CALCULATE([Transições do dia], transicao_faixa[faixa_nova] = "mais_90")` | 7 |
+| Alertas | alertas no recorte | `COUNTROWS(alerta_consumo)` | 40 |
+| Alertas enviados | entregues ao canal | `CALCULATE([Alertas], alerta_consumo[status_envio] = "enviado")` | 38 |
+| Alertas aguardando envio | `pendente` ou `enviando` | `CALCULATE([Alertas], alerta_consumo[status_envio] IN {"pendente", "enviando"})` | 1 |
+| Alertas com falha | `falhou` (reenviáveis por `make alertas-reenviar`) | `CALCULATE([Alertas], alerta_consumo[status_envio] = "falhou") + 0` | 1 |
+| Alertas enviados % | enviados ÷ alertas | `DIVIDE([Alertas enviados], [Alertas], 0)` | 38 ÷ 40 = 95,00% |
+| Entre os 50 alertas mais recentes | 1 para os 50 alertas mais novos do recorte, 0 para os demais; filtro da tabela de alertas (o Top N do Power BI não funciona no DirectQuery com data e hora com fuso) | `VAR atual = MAX(alerta_consumo[detectado_em]) VAR mais_novos = CALCULATE(COUNTROWS(alerta_consumo), ALLSELECTED(alerta_consumo), alerta_consumo[detectado_em] > atual) RETURN IF(NOT ISBLANK(atual) && mais_novos < 50, 1, 0)` | 1 |
+
+As transições por faixa e os alertas por tipo e severidade são estas medidas com a faixa nova, o
+tipo ou a severidade no eixo do visual.
+
+### API (`/v1`)
+
+A API devolve os mesmos números, como texto decimal:
+
+| Campo | Definição |
+|---|---|
+| `/v1/carteira` → `totais.*` | somas das colunas de `posicao_carteira` do recorte (modalidade e UF opcionais); `over30_pct` e `over90_pct` recalculados dos saldos somados, com 4 casas, como as medidas Over30 % e Over90 % |
+| `/v1/carteira` → `segmentos[]` | as linhas de `posicao_carteira` do recorte, sem recálculo |
+| `/v1/clientes/{id}/risco` → `dia_referencia` | o dia simulado corrente |
+| `/v1/clientes/{id}/risco` → `features` | a linha de `cliente_features` (seção "Por cliente"); `null` se ainda não calculada |
+| `contratos[].pd` | a nota de PD mais recente do contrato (`pd_contrato` com a maior `data_referencia`); `null` sem nota |
+| `/v1/alertas` → `itens[]` | as linhas de `alerta_consumo`, com `entidade` mascarada ou abreviada |
+
+
+### PD do dia (`serving.pd_contrato`)
+
+A tabela guarda as notas de probabilidade de inadimplência (PD) por contrato e dia de referência,
+uma linha por `(contrato_id, data_referencia)`. Nesta fase ela fica vazia: o modelo que grava as
+notas chega numa fase posterior, sem mudar o contrato da API.
+
+| Valor | Definição |
+|---|---|
+| PD do dia de um contrato | a linha do contrato com a maior `data_referencia`; uma nota de um dia novo passa a ser a do dia assim que é gravada |
+| `pd` | probabilidade entre 0 e 1, com 6 casas, como texto decimal (`"0.083120"`) |
+| `faixa_risco` | `baixo`, `medio` ou `alto`, atribuída pelo modelo junto com a nota |
+| `versao_modelo` e `escorado_em` | a versão do modelo que deu a nota e o instante em que ela foi calculada |
+| Sem nota | `pd: null` em `/v1/contratos/{id}` e em `contratos[]` de `/v1/clientes/{id}/risco` |
+
+Exemplo: com notas `0.010000` em 01/03 e `0.083120` em 02/03, o contrato sai com `0.083120` e
+`data_referencia` 02/03; gravada uma nota de 03/03, a resposta passa a trazer a de 03/03.
+
+## Alertas: relay e Function (fase 4)
+
+### Relay (`alert-relay`, Prometheus em `alert-relay:9406`)
+
+| Série | Tipo | O que mede |
+|---|---|---|
+| `creditpulse_relay_alertas_lidos_total{tipo}` | contador | alertas lidos de `credito.alerta.v1`, por tipo |
+| `creditpulse_relay_eventos_publicados_total{tipo_evento}` | contador | eventos aceitos pelo Event Grid (`alerta` ou `resumo`) |
+| `creditpulse_relay_falhas_publicacao_total` | contador | publicações recusadas ou sem resposta (o relay tenta de novo, com espera de até 30 s) |
+| `creditpulse_relay_buffer_alertas` | medidor | alertas de faixa de atraso esperando o resumo do dia |
+| `creditpulse_relay_buffer_idade_segundos` | medidor | há quanto tempo o alerta mais antigo do buffer espera; acima de ~6 s, o resumo está atrasado |
+| `creditpulse_relay_atraso_leitura{particao}` | medidor | último offset do tópico menos o confirmado pelo relay |
+
+O `GET /health` do relay responde 503 quando o consumidor parou ou quando as publicações falham
+há 60 s ou mais.
+
+### API (Prometheus em `api:8000/metrics`)
+
+| Série | Tipo | O que mede |
+|---|---|---|
+| `creditpulse_api_requisicao_segundos{rota,metodo,codigo}` | histograma | duração de cada requisição, pelo modelo da rota (`/v1/contratos/{contrato_id}`) |
+| `creditpulse_api_requisicoes_total{rota,codigo}` | contador | requisições por código, inclusive os 401 |
+| `creditpulse_api_banco_disponivel` | medidor | 1 quando o `serving` respondeu na última consulta, 0 quando não |
+
+O p95 de uma rota numa janela é
+`histogram_quantile(0.95, sum by (le) (increase(creditpulse_api_requisicao_segundos_bucket{rota="...",codigo=~"2.."}[10m])))`.
+
+### Function (`enviar_alerta` e `varrer_envios`, logs JSON no Log Analytics)
+
+A Function não expõe métricas ao Prometheus. Cada passo gera um log JSON (`componente`
+`funcao-alertas`), sem a URL do webhook nem CPF em claro:
+
+| Evento | Quando |
+|---|---|
+| `evento_recebido` | chegou um evento do Event Grid (tipo, `id`, `reenvio`) |
+| `alerta_reservado` | o alerta (ou os do resumo, com `resumo_id` e `complemento`) passou a `enviando` |
+| `alerta_enviado` | o canal confirmou a mensagem; traz `mensagem_id` e as tentativas |
+| `alerta_falhou` | a mensagem não saiu ou o envio ficou incerto; traz o `motivo` |
+| `duplicata_ignorada` | reentrega ou releitura de um alerta que já não está pendente |
+| `aguardando_linha` e `linha_ausente` | o alerta ainda não está no `serving`; depois de 20 s, a invocação falha para o Event Grid entregar de novo |
+| `alerta_varrido` e `varredura_concluida` | a varredura passou a `falhou` os alertas presos em `enviando` ou nunca entregues |
+| `evento_invalido` e `configuracao_ausente` | evento fora do contrato ou variável de ambiente faltando |
+
+O tempo de entrega de cada alerta é medido por `make alertas-entrega` de dois jeitos:
+**envio**, de `gravado_em` (o alerta no `serving`) até `enviado_em` (a mensagem no canal), com meta
+de 30 s; e **ponta a ponta**, do commit de origem até `enviado_em`, registrado sem meta (ADR 013,
+decisão 9).

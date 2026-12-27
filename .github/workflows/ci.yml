@@ -12,6 +12,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
       - run: uv run ruff check .
+      # O OpenAPI gerado pela API precisa ser igual ao versionado em contracts/api/.
+      - run: uv run python -m api.contrato --conferir
       # Testes de banco e do simulador sobem um Postgres descartável (Testcontainers).
       - run: uv run pytest
 

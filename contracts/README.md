@@ -1,6 +1,7 @@
 # Contratos dos eventos
 
 Todo evento que trafega no Redpanda é serializado em Avro e tem o seu schema aqui, versionado.
+O contrato da API e os eventos de alerta do Event Grid estão nas seções do fim.
 O CI recusa qualquer mudança incompatível antes do
 merge.
 
@@ -61,6 +62,40 @@ O registro de schemas não persiste entre sessões da stack (`make down` apaga t
      registradas num registro descartável, e o arquivo novo é testado com a regra do subject.
 3. Um arquivo **removido ou renomeado** deixa o build vermelho.
 4. A mensagem aponta o subject, o campo (removido, novo sem `default`, tipo alterado) e a regra.
+
+## Contrato da API (`api/openapi.json`)
+
+O OpenAPI da API de risco (`/v1`) fica versionado em `api/openapi.json`, gerado pela própria
+aplicação (`make api-contrato`, que roda `python -m api.contrato --gerar`). O CI roda
+`python -m api.contrato --conferir` e falha se o OpenAPI gerado diferir do versionado: mudar um
+modelo ou uma rota exige regenerar o arquivo e revisar o diff no mesmo PR. Campo removido ou com
+tipo trocado numa resposta é mudança incompatível: vai para um prefixo novo (`/v2`), com o `/v1`
+mantido até os consumidores migrarem.
+
+O campo `pd` das respostas já faz parte do contrato, nulo enquanto `serving.pd_contrato` estiver
+vazia. Quando o modelo de PD passar a gravar notas, as respostas trazem a nota mais recente de
+cada contrato com o mesmo formato: nada muda no OpenAPI nem nos consumidores.
+
+## Eventos do Event Grid (alertas)
+
+O `alert-relay` publica no tópico do Event Grid em CloudEvents 1.0 (`source`
+`/creditpulse/alert-relay`, `datacontenttype` `application/json`), e a Function `enviar_alerta`
+os recebe um a um. O evento só identifica o que enviar. A Function lê o conteúdo do `serving`,
+que é a fonte única. Os dois lados ficam em `alert_relay/publicador.py` e
+`functions/alertas/envio.py`, e os testes de cada lado conferem o formato.
+
+| `type` | Quando | `id` | `data` |
+|---|---|---|---|
+| `br.creditpulse.alerta.v1` | cada `VELOCITY_CHECK` e `CONCENTRACAO` | o `alerta_id` | `alerta_id`, `tipo`, `reenvio` |
+| `br.creditpulse.alerta.resumo.v1` | os `FAIXA_ATRASO` de um dia simulado (até 500 por evento) | UUID v5 da data e dos `alerta_id`s ordenados | `data_referencia`, `alerta_ids`, `reenvio` |
+
+- O `id` é estável: a releitura do relay gera o mesmo evento. Quem impede mensagem duplicada é a
+  Function, que reserva o alerta antes de enviar. O `id` não basta para isso.
+- `reenvio: true` só sai do `make alertas-reenviar`; só com ele a Function aceita um alerta
+  `falhou`. `incluir_incertos: true` (junto com `reenvio`) libera também os `envio_incerto`.
+- Campo novo em `data` é mudança compatível, porque a Function ignora o que não conhece. Mudar o
+  significado de um campo ou remover um exige um `type` novo (`.v2`), com a Function aceitando
+  os dois durante a troca.
 
 ## Política de evolução
 

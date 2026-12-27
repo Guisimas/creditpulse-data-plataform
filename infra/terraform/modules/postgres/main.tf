@@ -1,6 +1,7 @@
 # Servidor Postgres da fase: B1MS com 32 GiB (oferta gratuita de 12 meses), bancos `oltp` e
-# `serving`, replicação lógica ligada, TLS obrigatório e firewall só para o IP local.
-# Não existe variável que abra regra ampla.
+# `serving`, replicação lógica ligada, TLS obrigatório e firewall para o IP local.
+# A única regra além dela é a dos serviços do Azure (fase 4, `liberar_servicos_azure`), que a
+# função de envio dos alertas usa sem rede virtual; nenhuma variável abre faixa de IP da internet.
 
 variable "nome" {
   type = string
@@ -21,6 +22,12 @@ variable "ip_local" {
 variable "admin_senha" {
   type      = string
   sensitive = true
+}
+
+variable "liberar_servicos_azure" {
+  description = "Cria a regra 0.0.0.0–0.0.0.0, que libera os serviços do Azure (Function sem rede virtual)."
+  type        = bool
+  default     = false
 }
 
 variable "workspace_id" {
@@ -85,6 +92,17 @@ resource "azurerm_postgresql_flexible_server_firewall_rule" "ip_local" {
   end_ip_address   = var.ip_local
 }
 
+# Regra especial do Azure: 0.0.0.0–0.0.0.0 libera os serviços da própria nuvem (não a internet).
+# Fica ligada enquanto o ambiente existe e some no `infra-down`; o acesso ainda exige TLS e a senha
+# do papel `alerta_envio`.
+resource "azurerm_postgresql_flexible_server_firewall_rule" "servicos_azure" {
+  count            = var.liberar_servicos_azure ? 1 : 0
+  name             = "AllowAllAzureServicesAndResourcesWithinAzureIps"
+  server_id        = azurerm_postgresql_flexible_server.this.id
+  start_ip_address = "0.0.0.0"
+  end_ip_address   = "0.0.0.0"
+}
+
 resource "azurerm_monitor_diagnostic_setting" "logs" {
   name                       = "logs-para-log-analytics"
   target_resource_id         = azurerm_postgresql_flexible_server.this.id
@@ -112,10 +130,16 @@ output "parametros" {
 }
 
 output "regras_firewall" {
-  value = {
-    (azurerm_postgresql_flexible_server_firewall_rule.ip_local.name) = {
-      inicio = azurerm_postgresql_flexible_server_firewall_rule.ip_local.start_ip_address
-      fim    = azurerm_postgresql_flexible_server_firewall_rule.ip_local.end_ip_address
-    }
-  }
+  value = merge(
+    {
+      (azurerm_postgresql_flexible_server_firewall_rule.ip_local.name) = {
+        inicio = azurerm_postgresql_flexible_server_firewall_rule.ip_local.start_ip_address
+        fim    = azurerm_postgresql_flexible_server_firewall_rule.ip_local.end_ip_address
+      }
+    },
+    {
+      for regra in azurerm_postgresql_flexible_server_firewall_rule.servicos_azure :
+      regra.name => { inicio = regra.start_ip_address, fim = regra.end_ip_address }
+    },
+  )
 }

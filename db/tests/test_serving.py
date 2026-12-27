@@ -115,8 +115,8 @@ def test_visao_de_alertas_ignora_repetido_e_preserva_status_envio(banco_serving)
     with psycopg.connect(dsn, autocommit=True) as conn:
         _inserir(conn, "alerta_entrada", linha)
     with psycopg.connect(banco_serving, autocommit=True) as conn:
-        conn.execute("UPDATE serving.alerta SET status_envio = 'enviado', enviado_em = now() "
-                     "WHERE alerta_id = %s", (alerta_id,))
+        conn.execute("UPDATE serving.alerta SET status_envio = 'enviado', enviado_em = now(), "
+                     "mensagem_id = '1' WHERE alerta_id = %s", (alerta_id,))
     with psycopg.connect(dsn, autocommit=True) as conn:
         _inserir(conn, "alerta_entrada", linha | {"descricao": "repetido"})
     with psycopg.connect(banco_serving) as conn:

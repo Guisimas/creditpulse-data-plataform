@@ -287,6 +287,116 @@ do orçamento), e recriá-la leva poucos minutos.
    o retrato do zero.
    Confira depois com `make reconciliar-serving`.
 
+## Roteiro da fase 4 — Consumo
+
+Pré-requisito: o roteiro da fase 3 com os jobs gravando o `serving`. Decisões em
+[`docs/adr/013-consumo.md`](docs/adr/013-consumo.md).
+
+### 1. Webhook, ambiente e Function
+
+1. No Discord, crie um webhook no canal de alertas (Editar canal > Integrações > Webhooks) e
+   cole a URL em `DISCORD_WEBHOOK_ALERTAS` no `.env`. A URL é segredo: quem a tem posta no canal.
+2. Suba o ambiente e publique a Function:
+
+```sh
+make infra-up          # cria o service principal do relay e guarda os segredos novos no cofre
+make env               # grava no .env as senhas dos papéis, a chave da API e o RELAY_SP_*
+make migrate           # S003 (pd_contrato, resumo_envio, visão alerta_consumo) e os papéis novos
+make funcao-publicar   # empacota e publica a Function, depois cria a assinatura do Event Grid
+```
+
+O `make env` grava `PG_API_SENHA`, `PG_POWERBI_SENHA`, `PG_ALERTA_ENVIO_SENHA`,
+`API_CHAVE_DEMO`, `API_CHAVES_SHA256` (só o hash, o que a API conhece) e `RELAY_SP_*`. Nenhuma
+dessas variáveis é escrita à mão. A Function recebe o webhook e a senha do papel `alerta_envio`
+pela configuração da aplicação, escrita pelo Terraform.
+
+### 2. API e relay de alertas
+
+```sh
+make consumo-build   # imagem creditpulse/consumo (API e relay)
+make consumo-up      # api em 127.0.0.1:8000 e alert-relay (métricas e saúde em 127.0.0.1:9406)
+make consumo-down
+```
+
+Os endpoints de dados pedem o cabeçalho `X-API-Key` com o valor de `API_CHAVE_DEMO`:
+
+```sh
+curl -s -H "X-API-Key: $API_CHAVE_DEMO" localhost:8000/v1/carteira?modalidade=pessoal
+curl -s -H "X-API-Key: $API_CHAVE_DEMO" localhost:8000/v1/contratos/1234
+curl -s -H "X-API-Key: $API_CHAVE_DEMO" "localhost:8000/v1/alertas?tipo=VELOCITY_CHECK&limite=20"
+curl -s localhost:8000/health    # sem chave, assim como /metrics e /docs
+```
+
+| Endpoint | O que devolve |
+|---|---|
+| `GET /v1/clientes/{id}/risco` | features do cliente, contratos e o PD do dia de cada um |
+| `GET /v1/contratos/{id}` | posição, PD do dia e transições de faixa do contrato |
+| `GET /v1/carteira?modalidade=&uf=` | totais do recorte, recalculados dos saldos, e os segmentos |
+| `GET /v1/alertas?tipo=&severidade=&desde=&ate=&limite=&cursor=` | alertas do mais recente ao mais antigo, com CPF mascarado; paginação por `proximo_cursor` |
+
+Dinheiro e percentuais saem como texto decimal (`"15230.45"`). O contrato fica em
+`contracts/api/openapi.json`; depois de mudar uma rota ou um modelo de propósito, rode
+`make api-contrato` e revise o diff. `make api-carga` mede o p95 (20 req/s por 10 min) e grava
+em `docs/evidencias/fase-4/`.
+
+O relay lê `credito.alerta.v1` e publica no Event Grid. Rajada e concentração saem uma a uma; os
+contratos que passaram de 90 dias de atraso saem num resumo por dia simulado. A Function envia ao
+canal e marca o envio em `serving.alerta`. `make alertas-entrega SAIDA=...` mede o tempo de cada
+alerta do `serving` até o canal (meta de 30 s) e também desde o commit de origem (registrado, sem
+meta).
+
+### 3. Power BI
+
+O relatório lê o `serving` em DirectQuery com o papel `powerbi_reader` (somente leitura):
+servidor `PG_HOST`, banco `serving`, usuário `powerbi_reader`, senha `PG_POWERBI_SENHA`. O
+Postgres só aceita o IP de `IP_LOCAL`. As medidas estão em `powerbi/medidas.dax`, e a definição de
+cada número está em [`docs/metricas.md`](docs/metricas.md). As páginas "Carteira ao vivo" e
+"Atraso e alertas" atualizam sozinhas a cada 5 s.
+
+Para conferir o relatório contra o banco:
+
+```sh
+make pagamento-marcado CONTRATO=1234   # paga uma parcela futura; o saldo do segmento cai no relatório
+make over90-referencia SAIDA=...       # over90 por modalidade, para comparar com o cartão do relatório
+```
+
+O `make pagamento-marcado` precisa do simulador ligado (`make live`) e do fluxo chegando ao
+`serving`: com ele parado, o job `posicao` não propaga um pagamento isolado (limitação conhecida,
+ADR 013). Depois de uma pausa longa, reinicie os jobs antes
+(`make streaming-down && make streaming-up`).
+
+### 4. Quando um alerta fica `falhou`
+
+`serving.alerta.status_envio` mostra o estado de cada alerta (`pendente`, `enviando`, `enviado`,
+`falhou`). O `motivo` diz por que falhou:
+
+| Motivo | O que aconteceu | O que fazer |
+|---|---|---|
+| `http_<código>`, `conexao_recusada`, `orcamento_esgotado`, `mensagem_invalida: ...` | a mensagem comprovadamente não saiu (erro do Discord, canal fora do ar ou corpo recusado) | corrija a causa (webhook apagado, por exemplo) e rode `make alertas-reenviar` |
+| `nao_entregue` | o Event Grid desistiu depois de 10 tentativas em 10 min (Function fora, por exemplo) | `make alertas-reenviar` |
+| `envio_incerto` | o tempo esgotou depois do envio do pedido; a mensagem pode ter saído | olhe o canal; se a mensagem não está lá, `make alertas-reenviar INCLUIR_INCERTOS=1` |
+
+`ALERTA=<alerta_id>` reenvia um alerta só. Sem `INCLUIR_INCERTOS=1`, os envios incertos ficam de
+fora, para não duplicar mensagem. Um alerta `enviando` por mais de 2 min vira `envio_incerto`
+sozinho (a Function morreu no meio do envio).
+
+### 5. Troca de segredos
+
+Se um segredo vazar, troque-o assim:
+
+- **Chave da API**: `make infra-up TROCAR=api_chave_demo`, `make env` e
+  `docker compose --profile consumo up -d --force-recreate api`. A chave antiga deixa de valer
+  quando a API reinicia com o hash novo. Avise os sistemas que usam a chave.
+- **URL do webhook**: no Discord, exclua o webhook vazado (a URL antiga para de funcionar na
+  hora) e crie outro. Ponha a URL nova em `DISCORD_WEBHOOK_ALERTAS` e rode `make infra-up`, que
+  atualiza o cofre e a configuração da Function. Alertas que falharem nesse meio-tempo saem com
+  `make alertas-reenviar`.
+- **Senhas dos papéis** `api_reader`, `powerbi_reader` e `alerta_envio`:
+  `make infra-up TROCAR=api` (ou `powerbi`, `alerta_envio`; vários separados por vírgula),
+  `make env` e `make migrate`, que aplica a senha nova ao papel. Depois, para a API, recrie o
+  contêiner `api`. Para o Power BI, atualize a credencial da fonte de dados. A Function recebe a
+  senha nova pelo próprio `infra-up`.
+
 ## Qualidade e segurança
 
 ```sh
@@ -298,7 +408,8 @@ make segredos   # gitleaks no repositório e nos logs de criação (infra/logs/)
 O CI (`.github/workflows/ci.yml`) roda os mesmos testes (inclusive os de integração da captura,
 marcados `lento`, com Postgres, Redpanda e Kafka Connect descartáveis), os testes do Flink
 (`mvn -B verify`) e a integração do streaming com a imagem do Flink, a validação do Terraform,
-a checagem de compatibilidade dos contratos e a varredura de segredos a cada push. Senhas existem só no Key Vault, no state remoto (criptografado) e no
+a checagem de compatibilidade dos contratos, a conferência do OpenAPI da API e a varredura
+de segredos a cada push. Senhas existem só no Key Vault, no state remoto (criptografado) e no
 `.env` local, que nunca é versionado.
 
 ## Onde está cada coisa
@@ -315,10 +426,16 @@ a checagem de compatibilidade dos contratos e a varredura de segredos a cada pus
 | `contracts/` | Contratos Avro (`cdc/`, `dominio/`, `valido/`, `interno/`) e a checagem de compatibilidade |
 | `flink/` | Jobs do Flink (Java em `src/`, SQL em `sql/`, regras em `config/`) e a operação em Python |
 | `docker/ops/` | Imagem do serviço `monitor-slot` |
+| `api/` | API de risco (`/v1`), contrato OpenAPI e medição de carga |
+| `alert_relay/` | Relay dos alertas para o Event Grid, reenvio e medição do tempo de entrega |
+| `functions/alertas/` | Azure Function que envia os alertas ao canal e marca o envio |
+| `powerbi/` | Medidas DAX do relatório |
+| `docker/consumo/` | Imagem da API e do relay |
 | `docs/adr/` | Decisões de arquitetura |
 | `docs/evidencias/fase-1/` | Evidências dos critérios da fase 1 |
 | `docs/evidencias/fase-2/` | Evidências dos critérios da fase 2 |
 | `docs/evidencias/fase-3/` | Evidências dos critérios da fase 3 |
+| `docs/evidencias/fase-4/` | Evidências dos critérios da fase 4 |
 | `spikes/` | Fase 0 (validação de viabilidade) |
 
 ## Fase 0 — validação de viabilidade

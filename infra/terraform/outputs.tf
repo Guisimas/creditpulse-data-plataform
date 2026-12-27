@@ -46,3 +46,17 @@ output "flink_sp_tenant_id" {
 output "flink_sp_vencimento" {
   value = module.identidade_flink.vencimento
 }
+
+# Fase 4: identificadores do service principal do relay; o segredo fica no cofre
+# (`relay-sp-segredo`).
+output "relay_sp_client_id" {
+  value = module.identidade_relay.client_id
+}
+
+output "relay_sp_tenant_id" {
+  value = data.azurerm_client_config.atual.tenant_id
+}
+
+output "relay_sp_vencimento" {
+  value = module.identidade_relay.vencimento
+}

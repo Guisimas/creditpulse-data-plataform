@@ -1,0 +1,1288 @@
+{
+  "components": {
+    "schemas": {
+      "Alerta": {
+        "properties": {
+          "alerta_id": {
+            "title": "Alerta Id",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "detectado_em": {
+            "format": "date-time",
+            "title": "Detectado Em",
+            "type": "string"
+          },
+          "entidade": {
+            "description": "CPF mascarado ou dispositivo abreviado; nunca em claro",
+            "title": "Entidade",
+            "type": "string"
+          },
+          "entidade_tipo": {
+            "title": "Entidade Tipo",
+            "type": "string"
+          },
+          "enviado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enviado Em"
+          },
+          "janela_fim": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Janela Fim"
+          },
+          "janela_inicio": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Janela Inicio"
+          },
+          "metricas": {
+            "additionalProperties": true,
+            "title": "Metricas",
+            "type": "object"
+          },
+          "resumo_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resumo Id"
+          },
+          "severidade": {
+            "title": "Severidade",
+            "type": "string"
+          },
+          "status_envio": {
+            "title": "Status Envio",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "versao_regra": {
+            "title": "Versao Regra",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alerta_id",
+          "tipo",
+          "severidade",
+          "entidade_tipo",
+          "entidade",
+          "descricao",
+          "metricas",
+          "versao_regra",
+          "janela_inicio",
+          "janela_fim",
+          "detectado_em",
+          "status_envio",
+          "enviado_em",
+          "resumo_id"
+        ],
+        "title": "Alerta",
+        "type": "object"
+      },
+      "Carteira": {
+        "properties": {
+          "filtro": {
+            "$ref": "#/components/schemas/Filtro"
+          },
+          "segmentos": {
+            "items": {
+              "$ref": "#/components/schemas/Segmento"
+            },
+            "title": "Segmentos",
+            "type": "array"
+          },
+          "totais": {
+            "$ref": "#/components/schemas/Saldos"
+          }
+        },
+        "required": [
+          "filtro",
+          "totais",
+          "segmentos"
+        ],
+        "title": "Carteira",
+        "type": "object"
+      },
+      "Contrato": {
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "cliente_id": {
+            "title": "Cliente Id",
+            "type": "integer"
+          },
+          "contrato_id": {
+            "title": "Contrato Id",
+            "type": "integer"
+          },
+          "data_referencia": {
+            "format": "date",
+            "title": "Data Referencia",
+            "type": "string"
+          },
+          "dias_atraso": {
+            "title": "Dias Atraso",
+            "type": "integer"
+          },
+          "faixa_atraso": {
+            "title": "Faixa Atraso",
+            "type": "string"
+          },
+          "modalidade": {
+            "title": "Modalidade",
+            "type": "string"
+          },
+          "pd": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pd"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provisao_estimada": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Provisao Estimada",
+            "type": "string"
+          },
+          "safra": {
+            "title": "Safra",
+            "type": "string"
+          },
+          "saldo_devedor": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Devedor",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "transicoes": {
+            "items": {
+              "$ref": "#/components/schemas/Transicao"
+            },
+            "title": "Transicoes",
+            "type": "array"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contrato_id",
+          "modalidade",
+          "uf",
+          "safra",
+          "saldo_devedor",
+          "dias_atraso",
+          "faixa_atraso",
+          "provisao_estimada",
+          "status",
+          "pd",
+          "cliente_id",
+          "data_referencia",
+          "atualizado_em",
+          "transicoes"
+        ],
+        "title": "Contrato",
+        "type": "object"
+      },
+      "ContratoResumo": {
+        "properties": {
+          "contrato_id": {
+            "title": "Contrato Id",
+            "type": "integer"
+          },
+          "dias_atraso": {
+            "title": "Dias Atraso",
+            "type": "integer"
+          },
+          "faixa_atraso": {
+            "title": "Faixa Atraso",
+            "type": "string"
+          },
+          "modalidade": {
+            "title": "Modalidade",
+            "type": "string"
+          },
+          "pd": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pd"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provisao_estimada": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Provisao Estimada",
+            "type": "string"
+          },
+          "safra": {
+            "title": "Safra",
+            "type": "string"
+          },
+          "saldo_devedor": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Devedor",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contrato_id",
+          "modalidade",
+          "uf",
+          "safra",
+          "saldo_devedor",
+          "dias_atraso",
+          "faixa_atraso",
+          "provisao_estimada",
+          "status",
+          "pd"
+        ],
+        "title": "ContratoResumo",
+        "type": "object"
+      },
+      "DetalheErro": {
+        "properties": {
+          "codigo": {
+            "examples": [
+              "nao_encontrado"
+            ],
+            "title": "Codigo",
+            "type": "string"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "mensagem"
+        ],
+        "title": "DetalheErro",
+        "type": "object"
+      },
+      "ErroResposta": {
+        "properties": {
+          "erro": {
+            "$ref": "#/components/schemas/DetalheErro"
+          }
+        },
+        "required": [
+          "erro"
+        ],
+        "title": "ErroResposta",
+        "type": "object"
+      },
+      "Features": {
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "comprometimento_renda": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Comprometimento Renda",
+            "type": "string"
+          },
+          "dias_atraso_max": {
+            "title": "Dias Atraso Max",
+            "type": "integer"
+          },
+          "qtd_propostas_24h": {
+            "title": "Qtd Propostas 24H",
+            "type": "integer"
+          },
+          "saldo_total": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dias_atraso_max",
+          "qtd_propostas_24h",
+          "comprometimento_renda",
+          "saldo_total",
+          "atualizado_em"
+        ],
+        "title": "Features",
+        "type": "object"
+      },
+      "Filtro": {
+        "properties": {
+          "modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidade"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "modalidade",
+          "uf"
+        ],
+        "title": "Filtro",
+        "type": "object"
+      },
+      "Modalidade": {
+        "enum": [
+          "pessoal",
+          "consignado",
+          "cartao"
+        ],
+        "title": "Modalidade",
+        "type": "string"
+      },
+      "PaginaAlertas": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/Alerta"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "proximo_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proximo Cursor"
+          }
+        },
+        "required": [
+          "itens",
+          "proximo_cursor"
+        ],
+        "title": "PaginaAlertas",
+        "type": "object"
+      },
+      "Pd": {
+        "properties": {
+          "data_referencia": {
+            "format": "date",
+            "title": "Data Referencia",
+            "type": "string"
+          },
+          "escorado_em": {
+            "format": "date-time",
+            "title": "Escorado Em",
+            "type": "string"
+          },
+          "faixa_risco": {
+            "examples": [
+              "medio"
+            ],
+            "title": "Faixa Risco",
+            "type": "string"
+          },
+          "pd": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Pd",
+            "type": "string"
+          },
+          "versao_modelo": {
+            "title": "Versao Modelo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pd",
+          "faixa_risco",
+          "versao_modelo",
+          "data_referencia",
+          "escorado_em"
+        ],
+        "title": "Pd",
+        "type": "object"
+      },
+      "RiscoCliente": {
+        "properties": {
+          "cliente_id": {
+            "title": "Cliente Id",
+            "type": "integer"
+          },
+          "contratos": {
+            "items": {
+              "$ref": "#/components/schemas/ContratoResumo"
+            },
+            "title": "Contratos",
+            "type": "array"
+          },
+          "dia_referencia": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dia Referencia"
+          },
+          "features": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Features"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cliente_id",
+          "dia_referencia",
+          "features",
+          "contratos"
+        ],
+        "title": "RiscoCliente",
+        "type": "object"
+      },
+      "Saldos": {
+        "properties": {
+          "over30_pct": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Over30 Pct",
+            "type": "string"
+          },
+          "over90_pct": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Over90 Pct",
+            "type": "string"
+          },
+          "provisao_total": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Provisao Total",
+            "type": "string"
+          },
+          "qtd_contratos": {
+            "title": "Qtd Contratos",
+            "type": "integer"
+          },
+          "saldo_1_30": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo 1 30",
+            "type": "string"
+          },
+          "saldo_31_60": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo 31 60",
+            "type": "string"
+          },
+          "saldo_61_90": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo 61 90",
+            "type": "string"
+          },
+          "saldo_em_dia": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Em Dia",
+            "type": "string"
+          },
+          "saldo_mais_90": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Mais 90",
+            "type": "string"
+          },
+          "saldo_total": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qtd_contratos",
+          "saldo_total",
+          "saldo_em_dia",
+          "saldo_1_30",
+          "saldo_31_60",
+          "saldo_61_90",
+          "saldo_mais_90",
+          "over30_pct",
+          "over90_pct",
+          "provisao_total"
+        ],
+        "title": "Saldos",
+        "type": "object"
+      },
+      "Saude": {
+        "properties": {
+          "banco": {
+            "examples": [
+              "ok"
+            ],
+            "title": "Banco",
+            "type": "string"
+          },
+          "status": {
+            "examples": [
+              "ok"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "banco",
+          "versao"
+        ],
+        "title": "Saude",
+        "type": "object"
+      },
+      "Segmento": {
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "modalidade": {
+            "title": "Modalidade",
+            "type": "string"
+          },
+          "over30_pct": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Over30 Pct",
+            "type": "string"
+          },
+          "over90_pct": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Over90 Pct",
+            "type": "string"
+          },
+          "provisao_total": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Provisao Total",
+            "type": "string"
+          },
+          "qtd_contratos": {
+            "title": "Qtd Contratos",
+            "type": "integer"
+          },
+          "saldo_1_30": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo 1 30",
+            "type": "string"
+          },
+          "saldo_31_60": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo 31 60",
+            "type": "string"
+          },
+          "saldo_61_90": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo 61 90",
+            "type": "string"
+          },
+          "saldo_em_dia": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Em Dia",
+            "type": "string"
+          },
+          "saldo_mais_90": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Mais 90",
+            "type": "string"
+          },
+          "saldo_total": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Total",
+            "type": "string"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qtd_contratos",
+          "saldo_total",
+          "saldo_em_dia",
+          "saldo_1_30",
+          "saldo_31_60",
+          "saldo_61_90",
+          "saldo_mais_90",
+          "over30_pct",
+          "over90_pct",
+          "provisao_total",
+          "modalidade",
+          "uf",
+          "atualizado_em"
+        ],
+        "title": "Segmento",
+        "type": "object"
+      },
+      "Severidade": {
+        "enum": [
+          "INFO",
+          "ATENCAO",
+          "CRITICO"
+        ],
+        "title": "Severidade",
+        "type": "string"
+      },
+      "Tipo": {
+        "enum": [
+          "FAIXA_ATRASO",
+          "VELOCITY_CHECK",
+          "CONCENTRACAO"
+        ],
+        "title": "Tipo",
+        "type": "string"
+      },
+      "Transicao": {
+        "properties": {
+          "data_referencia": {
+            "format": "date",
+            "title": "Data Referencia",
+            "type": "string"
+          },
+          "dias_atraso": {
+            "title": "Dias Atraso",
+            "type": "integer"
+          },
+          "evento_id": {
+            "title": "Evento Id",
+            "type": "string"
+          },
+          "faixa_anterior": {
+            "title": "Faixa Anterior",
+            "type": "string"
+          },
+          "faixa_nova": {
+            "title": "Faixa Nova",
+            "type": "string"
+          },
+          "saldo_devedor": {
+            "examples": [
+              "15230.45"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Saldo Devedor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evento_id",
+          "faixa_anterior",
+          "faixa_nova",
+          "dias_atraso",
+          "saldo_devedor",
+          "data_referencia"
+        ],
+        "title": "Transicao",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "description": "Chave de acesso dos sistemas internos",
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Risco de clientes e contratos, carteira agregada e alertas, lidos do banco `serving`. Dinheiro e percentuais como texto decimal; CPF nunca em claro.",
+    "title": "CreditPulse API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "saude_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saude"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saude"
+                }
+              }
+            },
+            "description": "Banco serving fora"
+          }
+        },
+        "summary": "Saúde da API e do banco",
+        "tags": [
+          "operação"
+        ]
+      }
+    },
+    "/v1/alertas": {
+      "get": {
+        "operationId": "alertas_v1_alertas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/Tipo"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/Severidade"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ate"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAlertas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Chave ausente ou inválida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Parâmetro fora do domínio"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Banco serving indisponível"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Alertas, do mais recente para o mais antigo",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/carteira": {
+      "get": {
+        "operationId": "carteira_v1_carteira_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "modalidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Modalidade"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Modalidade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Carteira"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Chave ausente ou inválida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Parâmetro fora do domínio"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Banco serving indisponível"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Carteira agregada por modalidade e UF",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/clientes/{cliente_id}/risco": {
+      "get": {
+        "operationId": "risco_cliente_v1_clientes__cliente_id__risco_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cliente_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Cliente Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiscoCliente"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Chave ausente ou inválida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Cliente inexistente no serving"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Parâmetro fora do domínio"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Banco serving indisponível"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Risco do cliente: features, contratos e PD do dia",
+        "tags": [
+          "v1"
+        ]
+      }
+    },
+    "/v1/contratos/{contrato_id}": {
+      "get": {
+        "operationId": "contrato_v1_contratos__contrato_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contrato_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Contrato Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contrato"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Chave ausente ou inválida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Contrato inexistente no serving"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Parâmetro fora do domínio"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Banco serving indisponível"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Posição do contrato, PD do dia e transições de faixa",
+        "tags": [
+          "v1"
+        ]
+      }
+    }
+  }
+}

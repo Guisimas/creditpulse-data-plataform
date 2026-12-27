@@ -1,5 +1,5 @@
-# Contexto mínimo das imagens: só o que o simulador, o monitor do slot e o Flink executam. Tudo o mais (inclusive .env,
-# estados do Terraform e logs) fica fora da imagem.
+# Contexto mínimo das imagens: só o que o simulador, o monitor do slot, o Flink, a API e o
+# relay executam. Tudo o mais (inclusive .env, estados do Terraform e logs) fica fora da imagem.
 *
 !pyproject.toml
 !uv.lock
@@ -10,10 +10,14 @@
 !docker/ca-extra/
 !flink/
 !contracts/
+!api/
+!alert_relay/
 db/tests/
 simulator/tests/
 connect/tests/
 flink/tests/
 flink/target/
 contracts/tests/
+api/tests/
+alert_relay/tests/
 **/__pycache__/
