@@ -1,11 +1,13 @@
-# Stack local (fase 0; fase 2; fase 3). Cada serviço tem
+# Stack local (fase 0; fase 2; fase 3; fase 4). Cada serviço tem
 # limite de memória e imagem com versão fixada; portas expostas só em localhost.
 #
 # Memória (soma dos limites): fase 2 (`make up`) 4.480 MB, com o simulador. Com a
 # fase 3, o Flink (jobmanager 1.152 MB + taskmanager 2.688 MB) sobe com o perfil `streaming`
 # (`make streaming-up`), e o Grafana (256 MB) vai para o perfil `observabilidade` até a fase 5:
-# soma de 8.064 MiB (7,9 GiB), dentro do teto de ~8 GB do princípio IX. O pico real é medido por
-# `make memoria` e registrado em docs/evidencias/fase-3/.
+# soma de 8.064 MiB (7,9 GiB). Com a fase 4, a API (256 MB) e o relay dos alertas (128 MB) sobem
+# com o perfil `consumo` (`make consumo-up`): 8.448 MiB (~8,3 GiB), acima do teto de ~8 GB da
+# stack por 384 MiB (desvio registrado no ADR 013). A validação roda numa VM de 16 GiB. O
+# pico real é medido por `make memoria` e registrado em docs/evidencias/fase-N/.
 name: creditpulse
 
 services:
@@ -205,6 +207,57 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9405/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Fase 4: API de risco. Só as credenciais do papel api_reader e o SHA-256 da chave entram no
+  # contêiner; a porta fica só na interface local da máquina.
+  api:
+    profiles: ["consumo"]
+    build:
+      context: .
+      dockerfile: docker/consumo/Dockerfile
+    image: creditpulse/consumo:0.1.0
+    command: ["uvicorn", "api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      PG_HOST: ${PG_HOST:-}
+      PG_BANCO_SERVING: ${PG_BANCO_SERVING:-serving}
+      PG_API_SENHA: ${PG_API_SENHA:-}
+      API_CHAVES_SHA256: ${API_CHAVES_SHA256:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Fase 4: lê `credito.alerta.v1` e publica no Event Grid com o service principal do relay.
+  # Expõe /metrics e /health só na interface local.
+  alert-relay:
+    profiles: ["consumo"]
+    image: creditpulse/consumo:0.1.0
+    command: ["python", "-m", "alert_relay"]
+    environment:
+      KAFKA_BOOTSTRAP: redpanda:9092
+      CONTRATOS_REGISTRO: http://redpanda:8081
+      EVENTGRID_TOPICO_ENDPOINT: ${EVENTGRID_TOPICO_ENDPOINT:-}
+      RELAY_SP_CLIENT_ID: ${RELAY_SP_CLIENT_ID:-}
+      RELAY_SP_TENANT_ID: ${RELAY_SP_TENANT_ID:-}
+      RELAY_SP_CLIENT_SECRET: ${RELAY_SP_CLIENT_SECRET:-}
+      RELAY_PORTA: "9406"
+    ports:
+      - "127.0.0.1:9406:9406"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9406/health', timeout=3)"]
       interval: 30s
       timeout: 5s
       retries: 3

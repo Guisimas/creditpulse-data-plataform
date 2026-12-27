@@ -9,6 +9,14 @@ PY := uv run python -m
 TF_RAIZES := infra/bootstrap infra/terraform spikes/terraform
 GITLEAKS := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0
 
+# Fase 4
+ALERTA ?=
+INCLUIR_INCERTOS ?=
+FORCAR_TESTE ?=
+CONTRATO ?=
+MINUTOS_CARGA ?= 10
+RPS ?= 20
+
 # Fase 3
 DURACAO_MIN_E2E ?= 120
 JOBS ?=
@@ -42,6 +50,8 @@ DURACAO_S ?= 1800
 	streaming-up streaming-status streaming-down flink-build contratos-gerar \
 	reconciliar-serving latencia-e2e metricas-janela metricas-postgres injetar-falhas conferir-dlq reprocessar-dlq alertas-conferir arquivo-conferir memoria \
 	vm-validacao-up vm-validacao-down \
+	consumo-up consumo-down consumo-build funcao-publicar api-contrato api-carga \
+	alertas-entrega alertas-reenviar pagamento-marcado over90-referencia \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -52,7 +62,7 @@ bootstrap:
 	$(PY) infra.operar bootstrap
 
 infra-up:
-	$(PY) infra.operar up
+	$(PY) infra.operar up $(if $(TROCAR),--trocar $(TROCAR),)
 
 infra-down:
 	$(PY) infra.operar down
@@ -90,7 +100,7 @@ up:
 down:
 	-$(PY) flink.operar down --sem-savepoint --tolerante
 	-$(PY) connect.operar down --tolerante
-	docker compose --profile streaming --profile simulador --profile observabilidade down
+	docker compose --profile streaming --profile simulador --profile observabilidade --profile consumo down
 	-docker volume rm -f creditpulse_flink-checkpoints
 
 ## ---------------------------------------------------------------- Fase 2: captura
@@ -195,6 +205,39 @@ metricas-janela:
 metricas-postgres:
 	$(PY) infra.metricas_postgres $(if $(JANELA),--janela $(JANELA),) \
 		$(if $(INICIO),--inicio $(INICIO),) $(if $(FIM),--fim $(FIM),) $(if $(SAIDA),--saida $(SAIDA),)
+
+## ---------------------------------------------------------------- Fase 4: consumo
+consumo-up:
+	docker compose --profile consumo up -d api alert-relay
+
+consumo-down:
+	docker compose --profile consumo stop api alert-relay
+
+consumo-build:
+	docker compose --profile consumo build api
+
+# Empacota e publica a função de envio dos alertas e cria a assinatura do Event Grid.
+funcao-publicar:
+	$(PY) infra.operar funcao
+
+api-contrato:
+	$(PY) api.contrato --gerar
+
+api-carga:
+	$(PY) api.carga --minutos $(MINUTOS_CARGA) --rps $(RPS) $(if $(SAIDA),--saida $(SAIDA),)
+
+alertas-entrega:
+	$(PY) alert_relay.entrega $(if $(SAIDA),--saida $(SAIDA),)
+
+alertas-reenviar:
+	$(PY) alert_relay.reenviar $(if $(ALERTA),--alerta $(ALERTA),) \
+		$(if $(INCLUIR_INCERTOS),--incluir-incertos,) $(if $(FORCAR_TESTE),--forcar-teste,)
+
+pagamento-marcado:
+	$(PY) simulator.pagamento_marcado --contrato $(CONTRATO)
+
+over90-referencia:
+	$(PY) db.consultas over90 $(if $(SAIDA),--saida $(SAIDA),)
 
 ## ---------------------------------------------------------------- Qualidade
 lint:

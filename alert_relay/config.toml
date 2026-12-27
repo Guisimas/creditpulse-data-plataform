@@ -1,0 +1,23 @@
+# Parâmetros do alert-relay. Valores de ambiente (endpoint, credenciais) vêm do `.env`.
+
+[kafka]
+topico = "credito.alerta.v1"
+grupo = "alert-relay"
+# Espera pelo tópico e pelo registro na partida.
+espera_topico_s = 300
+
+[resumo]
+# O resumo de um dia fecha com o primeiro destes: alerta de um dia posterior, silêncio ou tamanho.
+silencio_s = 6
+max_alertas = 500
+
+[publicacao]
+# Falha do Event Grid: nova tentativa com espera crescente, até este teto, sem avançar o offset.
+espera_inicial_s = 1
+espera_max_s = 30
+
+[saude]
+# /health em 503 se uma publicação falha há mais que isto.
+janela_s = 60
+# Atraso de leitura medido a cada intervalo.
+atraso_intervalo_s = 15

@@ -1,0 +1,4 @@
+uv run python -m alert_relay.reenviar --alerta b01af1ca-9e75-556d-98b3-3691c715f44c \
+	 
+{"momento": "2026-12-27T15:09:08.388+00:00", "nivel": "info", "componente": "alert-relay", "evento": "alerta_publicado", "mensagem": "", "tentativas": 1, "reenvio": true, "alerta_id": "b01af1ca-9e75-556d-98b3-3691c715f44c", "tipo": "VELOCITY_CHECK"}
+{"momento": "2026-12-27T15:09:08.388+00:00", "nivel": "info", "componente": "alert-relay", "evento": "reenvio_concluido", "mensagem": "", "eventos": 1, "publicados": 1, "incluir_incertos": false, "forcar_teste": false}

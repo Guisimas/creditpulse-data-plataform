@@ -1,0 +1,154 @@
+uv run python -m api.carga --minutos 10 --rps 20 --saida docs/evidencias/fase-4/api-carga.json
+{"momento": "2026-12-26T01:35:56.537+00:00", "nivel": "info", "componente": "api", "evento": "carga_iniciada", "mensagem": "", "pedidos": 12000, "rps": 20.0, "minutos": 10.0}
+{"momento": "2026-12-26T01:46:16.773+00:00", "nivel": "info", "componente": "api", "evento": "carga_concluida", "mensagem": "", "ok": true, "saida": "docs/evidencias/fase-4/api-carga.json"}
+{
+  "inicio": "2026-12-26T01:35:56+00:00",
+  "fim": "2026-12-26T01:45:56+00:00",
+  "parametros": {
+    "minutos": 10.0,
+    "rps": 20.0,
+    "semente": 7,
+    "mistura": {
+      "risco": 40,
+      "contrato": 25,
+      "carteira": 15,
+      "alertas": 15,
+      "saude": 5
+    },
+    "amostra_clientes": 1000,
+    "amostra_contratos": 1000
+  },
+  "meta": {
+    "p95_ms": 100.0,
+    "disponibilidade": 0.99
+  },
+  "cliente": {
+    "total": {
+      "qtd": 12000,
+      "p50_ms": 14.51,
+      "p95_ms": 28.99,
+      "p99_ms": 40.56,
+      "max_ms": 99.52,
+      "disponibilidade": 1.0,
+      "codigos": {
+        "200": 12000
+      }
+    },
+    "por_rota": {
+      "/health": {
+        "qtd": 604,
+        "p50_ms": 6.54,
+        "p95_ms": 12.37,
+        "p99_ms": 17.13,
+        "max_ms": 20.66,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 604
+        }
+      },
+      "/v1/alertas": {
+        "qtd": 1799,
+        "p50_ms": 10.09,
+        "p95_ms": 17.2,
+        "p99_ms": 23.66,
+        "max_ms": 32.11,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 1799
+        }
+      },
+      "/v1/carteira": {
+        "qtd": 1773,
+        "p50_ms": 9.57,
+        "p95_ms": 16.54,
+        "p99_ms": 21.3,
+        "max_ms": 26.87,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 1773
+        }
+      },
+      "/v1/clientes/{cliente_id}/risco": {
+        "qtd": 4867,
+        "p50_ms": 20.4,
+        "p95_ms": 35.21,
+        "p99_ms": 51.26,
+        "max_ms": 95.0,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 4867
+        }
+      },
+      "/v1/contratos/{contrato_id}": {
+        "qtd": 2957,
+        "p50_ms": 11.9,
+        "p95_ms": 19.91,
+        "p99_ms": 29.05,
+        "max_ms": 99.52,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 2957
+        }
+      }
+    }
+  },
+  "prometheus_p95_ms": {
+    "/v1/clientes/{cliente_id}/risco": 39.11,
+    "/v1/contratos/{contrato_id}": 22.2,
+    "/v1/carteira": 17.5,
+    "/v1/alertas": 18.94,
+    "/health": 8.78
+  },
+  "sem_chave": [
+    {
+      "rota": "/v1/clientes/{cliente_id}/risco",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/clientes/{cliente_id}/risco",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/contratos/{contrato_id}",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/contratos/{contrato_id}",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/carteira",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/carteira",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/alertas",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/alertas",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "falhas": []
+}

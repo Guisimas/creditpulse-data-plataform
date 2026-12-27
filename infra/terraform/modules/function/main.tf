@@ -1,5 +1,9 @@
 # Aplicação de funções dos alertas: plano Flex Consumption (FC1), Python 3.12, identidade
-# gerenciada e storage próprio sem chave compartilhada. Nenhum código é publicado nesta fase.
+# gerenciada e storage próprio sem chave compartilhada. O código (`functions/alertas/`) é
+# publicado pelo `make funcao-publicar`, fora do Terraform.
+#
+# Os segredos chegam como app settings definidos aqui, não como referência ao cofre: o cofre só
+# aceita o IP local, e a referência do App Service não passa por esse firewall.
 
 variable "nome" {
   type = string
@@ -15,6 +19,13 @@ variable "resource_group_name" {
 
 variable "regiao" {
   type = string
+}
+
+variable "configuracao" {
+  description = "App settings da função de envio (banco e webhook), inclusive segredos."
+  type        = map(string)
+  sensitive   = true
+  default     = {}
 }
 
 variable "workspace_id" {
@@ -67,12 +78,15 @@ resource "azurerm_function_app_flex_consumption" "this" {
   runtime_name           = "python"
   runtime_version        = "3.12"
   maximum_instance_count = 40
-  instance_memory_in_mb  = 2048
+  instance_memory_in_mb  = 512
 
-  # O runtime acessa o storage pela identidade gerenciada, não por chave.
-  app_settings = {
+  # O runtime acessa o storage pela identidade gerenciada, não por chave. O `AzureWebJobsStorage`
+  # vazio é de propósito: sem ele, a aplicação recebe uma cadeia de conexão com chave, que tem
+  # precedência sobre o `__accountName` e falha (o storage recusa chave), e o host não sobe.
+  app_settings = merge(var.configuracao, {
+    AzureWebJobsStorage              = ""
     AzureWebJobsStorage__accountName = azurerm_storage_account.this.name
-  }
+  })
 
   identity {
     type = "SystemAssigned"
@@ -106,6 +120,26 @@ resource "azurerm_monitor_diagnostic_setting" "logs" {
 
 output "nome" {
   value = azurerm_function_app_flex_consumption.this.name
+}
+
+output "storage_por_identidade" {
+  description = "O runtime usa só a identidade gerenciada: cadeia de conexão vazia e o nome da conta."
+  value = (
+    azurerm_function_app_flex_consumption.this.app_settings["AzureWebJobsStorage"] == "" &&
+    contains(keys(azurerm_function_app_flex_consumption.this.app_settings), "AzureWebJobsStorage__accountName")
+  )
+}
+
+output "id" {
+  value = azurerm_function_app_flex_consumption.this.id
+}
+
+output "memoria_mb" {
+  value = azurerm_function_app_flex_consumption.this.instance_memory_in_mb
+}
+
+output "nomes_configuracao" {
+  value = sort(nonsensitive(keys(var.configuracao)))
 }
 
 output "plano" {

@@ -18,14 +18,21 @@ variables {
   subscription_id = "00000000-0000-0000-0000-000000000003"
   ip_local        = "203.0.113.10"
   email_alerta    = "alerta@example.com"
+  # Fase 4: URL de formato válido, só de teste.
+  discord_webhook_alertas = "https://discord.com/api/webhooks/123456789/token-de-teste_abc"
 }
 
-run "firewall_so_para_o_ip_local" {
+run "firewall_so_para_o_ip_local_e_os_servicos_azure" {
   command = plan
 
   assert {
-    condition     = tolist(keys(module.postgres.regras_firewall)) == tolist(["ip-local"])
-    error_message = "O banco só pode ter a regra de firewall ip-local."
+    condition     = toset(keys(module.postgres.regras_firewall)) == toset(["ip-local", "AllowAllAzureServicesAndResourcesWithinAzureIps"])
+    error_message = "O banco só pode ter as regras ip-local e a dos serviços do Azure (fase 4)."
+  }
+
+  assert {
+    condition     = module.postgres.regras_firewall["AllowAllAzureServicesAndResourcesWithinAzureIps"].inicio == "0.0.0.0" && module.postgres.regras_firewall["AllowAllAzureServicesAndResourcesWithinAzureIps"].fim == "0.0.0.0"
+    error_message = "A regra dos serviços do Azure precisa ser 0.0.0.0–0.0.0.0, que não abre a internet."
   }
 
   assert {
@@ -62,8 +69,8 @@ run "segredos_e_recursos_das_fases_seguintes" {
   command = plan
 
   assert {
-    condition     = module.keyvault.nomes_segredos == tolist(["flink-sp-segredo", "pg-admin-senha", "pg-debezium-senha", "pg-flink-senha", "pg-simulador-senha"])
-    error_message = "As quatro senhas precisam ir para o cofre (fase 3)."
+    condition     = module.keyvault.nomes_segredos == tolist(["api-chave-demo", "discord-webhook-alertas", "flink-sp-segredo", "pg-admin-senha", "pg-alerta-envio-senha", "pg-api-senha", "pg-debezium-senha", "pg-flink-senha", "pg-powerbi-senha", "pg-simulador-senha", "relay-sp-segredo"])
+    error_message = "As senhas dos papéis, a chave da API, o webhook e as senhas dos service principals precisam ir para o cofre (fase 4)."
   }
 
   assert {
@@ -104,6 +111,16 @@ run "orcamento_padrao_de_5_dolares" {
     condition     = module.budget.alerta_previsto
     error_message = "O orçamento precisa alertar pelo gasto previsto em 100%."
   }
+}
+
+run "webhook_invalido_e_recusado" {
+  command = plan
+
+  variables {
+    discord_webhook_alertas = "https://example.com/hook"
+  }
+
+  expect_failures = [var.discord_webhook_alertas]
 }
 
 run "ip_local_invalido_e_recusado" {
@@ -175,5 +192,123 @@ run "identidade_flink_so_no_container_bronze" {
   assert {
     condition     = !contains([output.flink_sp_client_id, output.flink_sp_tenant_id, output.adls_conta], "segredo-de-teste")
     error_message = "Nenhuma saída pode expor a senha do service principal do Flink."
+  }
+}
+
+# Fase 4: topo em CloudEvents, função com 512 MB e com a configuração do envio, e a assinatura só
+# depois de publicar o código.
+run "consumo_sem_assinatura_por_padrao" {
+  command = plan
+
+  assert {
+    condition     = module.eventgrid.esquema_entrada == "CloudEventSchemaV1_0"
+    error_message = "O tópico precisa aceitar CloudEvents 1.0."
+  }
+
+  assert {
+    condition     = length(module.eventgrid.assinaturas) == 0
+    error_message = "Sem `assinatura_alertas`, o tópico não pode ter assinatura (a função ainda não existe)."
+  }
+
+  assert {
+    condition     = module.function.memoria_mb == 512
+    error_message = "A Function precisa de 512 MB."
+  }
+
+  assert {
+    condition     = module.function.nomes_configuracao == tolist(["DISCORD_WEBHOOK_URL", "PG_ALERTA_ENVIO_SENHA", "PG_ALERTA_ENVIO_USUARIO", "PG_BANCO_SERVING", "PG_HOST"])
+    error_message = "A Function precisa receber só o banco com o papel alerta_envio e o webhook."
+  }
+
+  assert {
+    condition     = module.function.storage_por_identidade
+    error_message = "O AzureWebJobsStorage precisa ficar vazio: a cadeia com chave tem precedência e o host não sobe."
+  }
+}
+
+run "assinatura_dos_alertas_quando_pedida" {
+  command = plan
+
+  variables {
+    assinatura_alertas = true
+  }
+
+  override_resource {
+    target          = module.function.azurerm_function_app_flex_consumption.this
+    override_during = plan
+    values = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg/providers/Microsoft.Web/sites/func"
+    }
+  }
+
+  assert {
+    condition     = length(module.eventgrid.assinaturas) == 1
+    error_message = "Com `assinatura_alertas`, o tópico precisa de uma assinatura."
+  }
+
+  assert {
+    condition     = endswith(module.eventgrid.assinaturas[0].destino, "/functions/enviar_alerta")
+    error_message = "A assinatura precisa entregar à função enviar_alerta."
+  }
+
+  assert {
+    condition     = module.eventgrid.assinaturas[0].lote == 1 && module.eventgrid.assinaturas[0].tentativas == 10 && module.eventgrid.assinaturas[0].vida_minutos == 10
+    error_message = "A assinatura precisa de um evento por vez, 10 tentativas e 10 min de vida."
+  }
+
+  assert {
+    condition     = module.eventgrid.assinaturas[0].esquema_entrega == "CloudEventSchemaV1_0"
+    error_message = "A entrega precisa ser em CloudEvents 1.0."
+  }
+}
+
+run "identidade_relay_so_publica_no_topico" {
+  command = plan
+
+  override_resource {
+    target          = module.eventgrid.azurerm_eventgrid_topic.this
+    override_during = plan
+    values = {
+      id       = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg/providers/Microsoft.EventGrid/topics/evgt"
+      endpoint = "https://evgt.brazilsouth-1.eventgrid.azure.net/api/events"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_relay.azuread_application.this
+    override_during = plan
+    values = {
+      id        = "/applications/22222222-2222-3333-4444-666666666666"
+      client_id = "22222222-2222-3333-4444-555555555555"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_relay.azuread_application_password.this
+    override_during = plan
+    values = {
+      value    = "segredo-relay-de-teste"
+      end_date = "2099-01-01T00:00:00Z"
+    }
+  }
+
+  assert {
+    condition     = module.identidade_relay.escopo_papel == module.eventgrid.id
+    error_message = "O papel do relay precisa ter como escopo só o tópico."
+  }
+
+  assert {
+    condition     = module.identidade_relay.papel == "EventGrid Data Sender"
+    error_message = "O relay só pode publicar no tópico."
+  }
+
+  assert {
+    condition     = !contains([output.relay_sp_client_id, output.relay_sp_tenant_id, output.eventgrid_topico_endpoint], "segredo-relay-de-teste")
+    error_message = "Nenhuma saída pode expor a senha do service principal do relay."
+  }
+
+  assert {
+    condition     = !contains([output.relay_sp_client_id, output.relay_sp_tenant_id, output.eventgrid_topico_endpoint], var.discord_webhook_alertas)
+    error_message = "Nenhuma saída pode expor o webhook do canal."
   }
 }

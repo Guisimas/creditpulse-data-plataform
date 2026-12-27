@@ -1,0 +1,7 @@
+contrato_id | bigint | NO
+data_referencia | date | NO
+pd | numeric | NO
+faixa_risco | character varying | NO
+versao_modelo | character varying | NO
+escorado_em | timestamp with time zone | NO
+linhas = 0

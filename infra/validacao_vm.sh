@@ -89,22 +89,26 @@ preparar() {
 copiar() {
     local pacote
     pacote="$(mktemp)"
-    (cd "$RAIZ" && git ls-files -co --exclude-standard -z | tar --null -T - -czf "$pacote")
+    # Só os arquivos que existem: um versionado apagado e ainda não commitado fica de fora.
+    (cd "$RAIZ" && git ls-files -co --exclude-standard -z \
+        | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done \
+        | tar --null -T - -czf "$pacote")
     scp -q -i "$ESTADO/chave" -o UserKnownHostsFile="$ESTADO/known_hosts" \
         "$pacote" "$USUARIO@$(ip_vm):repo.tgz"
     scp -q -i "$ESTADO/chave" -o UserKnownHostsFile="$ESTADO/known_hosts" \
         "$RAIZ/.env" "$USUARIO@$(ip_vm):env"
-    # Fora do Git (.git/info/exclude), como o .env: o `make segredos` da VM precisa dele.
-    if [ -f "$RAIZ/.gitleaks-local.toml" ]; then
-        scp -q -i "$ESTADO/chave" -o UserKnownHostsFile="$ESTADO/known_hosts" \
-            "$RAIZ/.gitleaks-local.toml" "$USUARIO@$(ip_vm):CreditPulse/.gitleaks-local.toml"
-    fi
     rm -f "$pacote"
     # O .env do Windows vem com CRLF; o make e o bash da VM precisam de LF.
     ssh_vm 'set -e; mkdir -p ~/CreditPulse/docker/ca-extra
         tar -xzf ~/repo.tgz -C ~/CreditPulse && rm ~/repo.tgz
         sed "s/\r$//" ~/env > ~/CreditPulse/.env && rm ~/env && chmod 600 ~/CreditPulse/.env
         cd ~/CreditPulse && ~/.local/bin/uv sync --locked -q'
+    # Depois da extração, que cria ~/CreditPulse. Fora do Git (.git/info/exclude), como o .env:
+    # o `make segredos` da VM precisa dele.
+    if [ -f "$RAIZ/.gitleaks-local.toml" ]; then
+        scp -q -i "$ESTADO/chave" -o UserKnownHostsFile="$ESTADO/known_hosts" \
+            "$RAIZ/.gitleaks-local.toml" "$USUARIO@$(ip_vm):CreditPulse/.gitleaks-local.toml"
+    fi
 }
 
 liberar_firewall() {
@@ -144,6 +148,7 @@ apagar() {
 case "${1:-}" in
     criar) criar_vm; preparar; copiar; liberar_firewall; log "pronta: infra/validacao_vm.sh ssh" ;;
     copiar) copiar ;;
+    liberar) liberar_firewall ;;
     ssh) shift; ssh_vm "$@" ;;
     trazer)
         [ -n "${2:-}" ] || { log "uso: trazer DIRETORIO"; exit 2; }

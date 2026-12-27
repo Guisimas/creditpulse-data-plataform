@@ -1,0 +1,86 @@
+// Medidas do relatório CreditPulse (DirectQuery sobre o banco `serving`).
+// Uma por bloco; o nome é o mesmo da seção "Power BI e API" de docs/metricas.md.
+// Tabelas do modelo: posicao_carteira, posicao_contrato, transicao_faixa, parametro_provisao e a
+// visão alerta_consumo. Percentuais ponderados pelo saldo; divisão por zero dá 0.
+
+// ---------------------------------------------------------------- Carteira ao vivo
+
+Contratos ativos =
+SUM ( posicao_carteira[qtd_contratos] )
+
+Saldo total =
+SUM ( posicao_carteira[saldo_total] )
+
+Saldo em dia =
+SUM ( posicao_carteira[saldo_em_dia] )
+
+Saldo 1 a 30 =
+SUM ( posicao_carteira[saldo_1_30] )
+
+Saldo 31 a 60 =
+SUM ( posicao_carteira[saldo_31_60] )
+
+Saldo 61 a 90 =
+SUM ( posicao_carteira[saldo_61_90] )
+
+Saldo mais de 90 =
+SUM ( posicao_carteira[saldo_mais_90] )
+
+Over30 % =
+DIVIDE ( [Saldo 31 a 60] + [Saldo 61 a 90] + [Saldo mais de 90], [Saldo total], 0 )
+
+Over90 % =
+DIVIDE ( [Saldo mais de 90], [Saldo total], 0 )
+
+Provisão total =
+SUM ( posicao_carteira[provisao_total] )
+
+Provisão % =
+DIVIDE ( [Provisão total], [Saldo total], 0 )
+
+Atualizado em =
+MAX ( posicao_carteira[atualizado_em] )
+
+// ---------------------------------------------------------------- Atraso e alertas
+
+Dia simulado corrente =
+MAX ( posicao_contrato[data_referencia] )
+
+Transições do dia =
+VAR d = [Dia simulado corrente]
+RETURN
+    CALCULATE ( COUNTROWS ( transicao_faixa ), transicao_faixa[data_referencia] = d )
+
+Saldo das transições do dia =
+VAR d = [Dia simulado corrente]
+RETURN
+    CALCULATE ( SUM ( transicao_faixa[saldo_devedor] ), transicao_faixa[data_referencia] = d )
+
+Entradas em mais de 90 no dia =
+CALCULATE ( [Transições do dia], transicao_faixa[faixa_nova] = "mais_90" )
+
+Alertas =
+COUNTROWS ( alerta_consumo )
+
+Alertas enviados =
+CALCULATE ( [Alertas], alerta_consumo[status_envio] = "enviado" )
+
+Alertas aguardando envio =
+CALCULATE ( [Alertas], alerta_consumo[status_envio] IN { "pendente", "enviando" } )
+
+Alertas com falha =
+CALCULATE ( [Alertas], alerta_consumo[status_envio] = "falhou" ) + 0
+
+Alertas enviados % =
+DIVIDE ( [Alertas enviados], [Alertas], 0 )
+
+Entre os 50 alertas mais recentes =
+VAR atual = MAX ( alerta_consumo[detectado_em] )
+VAR mais_novos =
+    CALCULATE (
+        COUNTROWS ( alerta_consumo ),
+        ALLSELECTED ( alerta_consumo ),
+        alerta_consumo[detectado_em] > atual
+    )
+RETURN
+    IF ( NOT ISBLANK ( atual ) && mais_novos < 50, 1, 0 )

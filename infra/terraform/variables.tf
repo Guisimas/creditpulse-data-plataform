@@ -40,3 +40,21 @@ variable "orcamento_usd" {
   type        = number
   default     = 5
 }
+
+# Fase 4
+variable "discord_webhook_alertas" {
+  description = "URL do webhook do canal de alertas no Discord (segredo; vem do `.env`)."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = can(regex("^https://(discord|discordapp)\\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$", var.discord_webhook_alertas))
+    error_message = "discord_webhook_alertas precisa ser a URL de um webhook do Discord."
+  }
+}
+
+variable "assinatura_alertas" {
+  description = "Cria a assinatura do Event Grid para a função de envio (depois de publicar o código)."
+  type        = bool
+  default     = false
+}

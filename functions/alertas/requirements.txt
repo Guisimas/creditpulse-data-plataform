@@ -1,0 +1,8 @@
+# Dependências da função de envio, instaladas no pacote por `make funcao-publicar`
+# (`pip install --target --platform manylinux2014_x86_64 --only-binary=:all:`).
+# Mesmas versões do `uv.lock`, para que os testes locais usem o que vai para a nuvem.
+azure-functions==1.26.0
+psycopg[binary]==3.3.10
+httpx==0.29.0
+certifi==2026.11.20
+tzdata==2026.6

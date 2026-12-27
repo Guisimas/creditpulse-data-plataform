@@ -1,0 +1,104 @@
+uv run python -m flink.operar down 
+{"momento": "2026-12-27T20:28:30.265+00:00", "nivel": "info", "componente": "flink", "evento": "job_parado", "mensagem": "", "job": "arquivamento", "id": "6e8404e7829d1c76192ecd1053c491bb", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-6e8404-74ac03a90d4b"}
+{"momento": "2026-12-27T20:28:32.271+00:00", "nivel": "info", "componente": "flink", "evento": "job_parado", "mensagem": "", "job": "espelho", "id": "a08a572c02e83c09a5f3d4b7fd05977a", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-a08a57-fd95b0de1b61"}
+{"momento": "2026-12-27T20:28:34.276+00:00", "nivel": "info", "componente": "flink", "evento": "job_parado", "mensagem": "", "job": "concentracao", "id": "00439e458e74daf748413533d1919052", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-00439e-151f236d3d27"}
+{"momento": "2026-12-27T20:28:36.282+00:00", "nivel": "info", "componente": "flink", "evento": "job_parado", "mensagem": "", "job": "velocity", "id": "94479a80e3052bb9f29a40ed46e51101", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-94479a-db0200cffd96"}
+{"momento": "2026-12-27T20:28:38.288+00:00", "nivel": "info", "componente": "flink", "evento": "job_parado", "mensagem": "", "job": "carteira", "id": "6f753a85fed2d2edaf16f76ac020a026", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-6f753a-0a5ccd6f3b7e"}
+{"momento": "2026-12-27T20:28:40.293+00:00", "nivel": "info", "componente": "flink", "evento": "job_parado", "mensagem": "", "job": "posicao", "id": "60b5d1d927b9a20f42f30ed590bf44b0", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-60b5d1-7be1f2366068"}
+{"momento": "2026-12-27T20:28:42.298+00:00", "nivel": "info", "componente": "flink", "evento": "job_parado", "mensagem": "", "job": "validador", "id": "f1b8d452f0324eec35e4265458866d14", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-f1b8d4-7232e080b440"}
+uv run python -m flink.operar up  
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.cliente"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.proposta"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.contrato"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.parcela"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.pagamento"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.core.calendario_operacional"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "credito.contrato.faixa_atraso.v1"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "credito.alerta.v1"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "dlq.cdc"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "dlq.dominio"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "cdc.monitoramento.sonda_latencia"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "__debezium-heartbeat.cdc"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.cliente"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.proposta"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.contrato"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.parcela"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.pagamento"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "valido.core.calendario_operacional"}
+{"momento": "2026-12-27T20:28:42.701+00:00", "nivel": "info", "componente": "connect", "evento": "topico_ok", "mensagem": "", "topico": "interno.posicao_contrato"}
+{"momento": "2026-12-27T20:28:42.704+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.cliente-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.706+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.cliente-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.707+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.proposta-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.708+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.proposta-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.709+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.710+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.711+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.parcela-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.712+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.parcela-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.713+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.pagamento-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.714+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.pagamento-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.715+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.calendario_operacional-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.716+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.core.calendario_operacional-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.717+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-key", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-27T20:28:42.718+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-value", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-27T20:28:42.719+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.alerta.v1-key", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-27T20:28:42.719+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "credito.alerta.v1-value", "regra": "BACKWARD_TRANSITIVE"}
+{"momento": "2026-12-27T20:28:42.720+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.monitoramento.sonda_latencia-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.721+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "cdc.monitoramento.sonda_latencia-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.722+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "__debezium-heartbeat.cdc-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.723+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "__debezium-heartbeat.cdc-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.724+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.cliente-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.724+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.cliente-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.725+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.proposta-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.726+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.proposta-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.727+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.728+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.729+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.parcela-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.729+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.parcela-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.730+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.pagamento-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.731+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.pagamento-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.732+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.calendario_operacional-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.733+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "valido.core.calendario_operacional-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.733+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "interno.posicao_contrato-key", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.734+00:00", "nivel": "info", "componente": "contracts", "evento": "compatibilidade_definida", "mensagem": "", "subject": "interno.posicao_contrato-value", "regra": "BACKWARD"}
+{"momento": "2026-12-27T20:28:42.736+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.alerta.v1-key", "id": 1}
+{"momento": "2026-12-27T20:28:42.737+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.alerta.v1-value", "id": 2}
+{"momento": "2026-12-27T20:28:42.738+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-key", "id": 3}
+{"momento": "2026-12-27T20:28:42.739+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "credito.contrato.faixa_atraso.v1-value", "id": 4}
+{"momento": "2026-12-27T20:28:42.740+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "interno.posicao_contrato-key", "id": 5}
+{"momento": "2026-12-27T20:28:42.741+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "interno.posicao_contrato-value", "id": 6}
+{"momento": "2026-12-27T20:28:42.742+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.calendario_operacional-key", "id": 7}
+{"momento": "2026-12-27T20:28:42.743+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.calendario_operacional-value", "id": 8}
+{"momento": "2026-12-27T20:28:42.744+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.cliente-key", "id": 9}
+{"momento": "2026-12-27T20:28:42.745+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.cliente-value", "id": 10}
+{"momento": "2026-12-27T20:28:42.746+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.contrato-key", "id": 11}
+{"momento": "2026-12-27T20:28:42.747+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.contrato-value", "id": 12}
+{"momento": "2026-12-27T20:28:42.748+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.pagamento-key", "id": 13}
+{"momento": "2026-12-27T20:28:42.749+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.pagamento-value", "id": 14}
+{"momento": "2026-12-27T20:28:42.750+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.parcela-key", "id": 15}
+{"momento": "2026-12-27T20:28:42.751+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.parcela-value", "id": 16}
+{"momento": "2026-12-27T20:28:42.752+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.proposta-key", "id": 17}
+{"momento": "2026-12-27T20:28:42.754+00:00", "nivel": "info", "componente": "contracts", "evento": "contrato_registrado", "mensagem": "", "subject": "valido.core.proposta-value", "id": 18}
+ Container creditpulse-taskmanager-1 Running 
+ Container creditpulse-jobmanager-1 Running 
+ Container creditpulse-jobmanager-1 Waiting 
+ Container creditpulse-jobmanager-1 Healthy 
+ Container creditpulse-taskmanager-1 Waiting 
+ Container creditpulse-jobmanager-1 Waiting 
+ Container creditpulse-jobmanager-1 Healthy 
+ Container creditpulse-taskmanager-1 Healthy 
+{"momento": "2026-12-27T20:28:44.736+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "validador", "id": "a7559e0b0238fe98e519e262f5bad4b8"}
+{"momento": "2026-12-27T20:28:44.736+00:00", "nivel": "info", "componente": "flink", "evento": "job_retomado", "mensagem": "", "job": "validador", "id": "a7559e0b0238fe98e519e262f5bad4b8", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-f1b8d4-7232e080b440"}
+{"momento": "2026-12-27T20:28:53.143+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "posicao", "id": "0aa79a0504a69d318874e7f8a9a2a71c"}
+{"momento": "2026-12-27T20:28:53.143+00:00", "nivel": "info", "componente": "flink", "evento": "job_retomado", "mensagem": "", "job": "posicao", "id": "0aa79a0504a69d318874e7f8a9a2a71c", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-60b5d1-7be1f2366068"}
+{"momento": "2026-12-27T20:29:06.600+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "carteira", "id": "a4e1ed84447f71da84c2be77e337682a"}
+{"momento": "2026-12-27T20:29:06.600+00:00", "nivel": "info", "componente": "flink", "evento": "job_retomado", "mensagem": "", "job": "carteira", "id": "a4e1ed84447f71da84c2be77e337682a", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-6f753a-0a5ccd6f3b7e"}
+{"momento": "2026-12-27T20:29:13.465+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "velocity", "id": "37d44920e2bc22adfd0cc0c9f222a3a6"}
+{"momento": "2026-12-27T20:29:13.465+00:00", "nivel": "info", "componente": "flink", "evento": "job_retomado", "mensagem": "", "job": "velocity", "id": "37d44920e2bc22adfd0cc0c9f222a3a6", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-94479a-db0200cffd96"}
+{"momento": "2026-12-27T20:29:19.564+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "concentracao", "id": "f88e284cb5754fb5830042d820b9f672"}
+{"momento": "2026-12-27T20:29:19.564+00:00", "nivel": "info", "componente": "flink", "evento": "job_retomado", "mensagem": "", "job": "concentracao", "id": "f88e284cb5754fb5830042d820b9f672", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-00439e-151f236d3d27"}
+{"momento": "2026-12-27T20:29:24.632+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "espelho", "id": "292704712b40434af263f65e7d5a0d60"}
+{"momento": "2026-12-27T20:29:24.632+00:00", "nivel": "info", "componente": "flink", "evento": "job_retomado", "mensagem": "", "job": "espelho", "id": "292704712b40434af263f65e7d5a0d60", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-a08a57-fd95b0de1b61"}
+{"momento": "2026-12-27T20:29:30.180+00:00", "nivel": "info", "componente": "flink", "evento": "job_submetido", "mensagem": "", "job": "arquivamento", "id": "00c59d6153b17f3df3de59a086e291e0"}
+{"momento": "2026-12-27T20:29:30.181+00:00", "nivel": "info", "componente": "flink", "evento": "job_retomado", "mensagem": "", "job": "arquivamento", "id": "00c59d6153b17f3df3de59a086e291e0", "savepoint": "file:/opt/flink/checkpoints/savepoints/savepoint-6e8404-74ac03a90d4b"}
+{"momento": "2026-12-27T20:29:42.222+00:00", "nivel": "erro", "componente": "flink", "evento": "job_falhou", "mensagem": "", "job": "arquivamento", "id": "00c59d6153b17f3df3de59a086e291e0", "causa": "org.apache.flink.runtime.JobException: Recovery is suppressed by FixedDelayRestartBackoffTimeStrategy(maxNumberRestartAttempts=10, backoffTimeMS=10000)\nCaused by: java.util.concurrent.CompletionException: java.util.concurrent.CompletionException: org.apache.flink.runtime.jobmanager.scheduler.NoResourceAvailableException: Could not acquire the minimum required resources.\nCaused by: java.util.concurrent.CompletionException: org.apache.flink.runtime.jobmanager.scheduler.NoResourceAvailableException: Could not acquire the minimum required resources.\nCaused by: org.apache.flink.runtime.jobmanager.scheduler.NoResourceAvailableException: Could not acquire the minimum required resources."}
+make: *** [Makefile:155: streaming-up] Error 1

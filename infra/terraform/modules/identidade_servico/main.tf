@@ -1,7 +1,6 @@
-# Identidade do Flink no data lake (fase 3): aplicativo e service principal
-# `sp-creditpulse-flink`, com senha de 90 dias e o papel Storage Blob Data Contributor só no
-# container `bronze`. O storage não aceita chave compartilhada; o sink Parquet usa OAuth de client
-# credentials com essa identidade.
+# Identidade de um serviço que roda fora do Azure: aplicativo e service principal, senha com
+# validade e um único papel num escopo dado. Usado pelo Flink (data lake, fase 3) e pelo relay
+# dos alertas (Event Grid, fase 4). Menor privilégio: o escopo é o recurso, nunca o grupo.
 
 terraform {
   required_providers {
@@ -21,8 +20,18 @@ variable "nome" {
   type = string
 }
 
-variable "escopo_container" {
-  description = "Id do Resource Manager do container bronze (único escopo do papel)."
+variable "escopo" {
+  description = "Id do Resource Manager do único recurso em que o papel vale."
+  type        = string
+}
+
+variable "papel" {
+  description = "Nome do papel atribuído no escopo."
+  type        = string
+}
+
+variable "descricao_senha" {
+  description = "Nome exibido da senha no aplicativo."
   type        = string
 }
 
@@ -46,16 +55,16 @@ resource "time_rotating" "senha" {
 
 resource "azuread_application_password" "this" {
   application_id = azuread_application.this.id
-  display_name   = "flink-adls"
+  display_name   = var.descricao_senha
   end_date       = time_rotating.senha.rotation_rfc3339
   rotate_when_changed = {
     rotacao = time_rotating.senha.id
   }
 }
 
-resource "azurerm_role_assignment" "bronze" {
-  scope                = var.escopo_container
-  role_definition_name = "Storage Blob Data Contributor"
+resource "azurerm_role_assignment" "this" {
+  scope                = var.escopo
+  role_definition_name = var.papel
   principal_id         = azuread_service_principal.this.object_id
 }
 
@@ -73,9 +82,9 @@ output "vencimento" {
 }
 
 output "escopo_papel" {
-  value = azurerm_role_assignment.bronze.scope
+  value = azurerm_role_assignment.this.scope
 }
 
 output "papel" {
-  value = azurerm_role_assignment.bronze.role_definition_name
+  value = azurerm_role_assignment.this.role_definition_name
 }

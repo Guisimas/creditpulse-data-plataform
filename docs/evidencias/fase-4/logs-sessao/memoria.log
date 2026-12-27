@@ -1,0 +1,3 @@
+uv run python -m flink.memoria --duracao-min 60 --saida docs/evidencias/fase-4/memoria.json
+{"momento": "2026-12-26T02:17:21.557+00:00", "nivel": "info", "componente": "flink", "evento": "memoria_medida", "mensagem": "", "pico_soma_mib": 4318.9, "soma_limites_mib": 8448.0, "ok": false}
+make: *** [Makefile:175: memoria] Error 1

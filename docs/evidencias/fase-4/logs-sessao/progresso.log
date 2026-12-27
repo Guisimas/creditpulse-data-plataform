@@ -1,0 +1,63 @@
+2026-12-26T01:07:53Z == passo 1a: integração do caminho de alertas (pilha descartável)
+2026-12-26T01:07:53Z inicio integracao
+2026-12-26T01:08:45Z fim integracao rc=0
+2026-12-26T01:08:45Z == roteiro concluído (integracao)
+2026-12-26T01:08:45Z == passo 0: carga histórica, captura, jobs e consumo
+2026-12-26T01:08:45Z inicio seed
+2026-12-26T01:11:50Z fim seed rc=0
+2026-12-26T01:11:50Z inicio flink-build
+2026-12-26T01:13:38Z fim flink-build rc=0
+2026-12-26T01:13:38Z inicio up
+2026-12-26T01:14:50Z fim up rc=0
+2026-12-26T01:15:06Z inicio cdc-up
+2026-12-26T01:15:37Z fim cdc-up rc=0
+2026-12-26T01:15:37Z inicio streaming-up
+2026-12-26T01:17:16Z fim streaming-up rc=0
+2026-12-26T01:17:16Z inicio streaming-status
+2026-12-26T01:17:16Z fim streaming-status rc=0
+2026-12-26T01:17:16Z inicio consumo-build
+2026-12-26T01:17:20Z fim consumo-build rc=0
+2026-12-26T01:17:20Z inicio consumo-up
+2026-12-26T01:17:21Z fim consumo-up rc=0
+alert-relay-1  | {"momento": "2026-12-26T01:17:23.106+00:00", "nivel": "info", "componente": "alert-relay", "evento": "relay_pronto", "mensagem": "", "topico": "credito.alerta.v1", "grupo": "alert-relay"}
+2026-12-26T01:17:25Z == roteiro concluído (subir)
+2026-12-26T01:17:25Z == passos 2 a 4: 60 min ao vivo
+2026-12-26T01:17:25Z inicio live
+2026-12-26T01:17:25Z inicio memoria
+2026-12-26T01:27:25Z inicio api-carga
+2026-12-26T01:27:25Z fim api-carga rc=2
+2026-12-26T01:27:31Z reinicio_relay n=1 (alerta em buffer)
+2026-12-26T01:30:46Z reinicio_relay n=2 (alerta em buffer)
+2026-12-26T01:33:51Z reinicio_relay n=3 (alerta em buffer)
+2026-12-26T01:35:55Z inicio api-carga (2a)
+2026-12-26T01:36:56Z reentrega qtd=7
+2026-12-26T01:36:56Z inicio reentrega
+2026-12-26T01:36:59Z fim reentrega rc=0
+2026-12-26T01:36:59Z inicio reentrega
+2026-12-26T01:37:00Z fim reentrega rc=0
+2026-12-26T01:37:00Z inicio reentrega
+2026-12-26T01:37:02Z fim reentrega rc=0
+2026-12-26T01:37:02Z inicio reentrega
+2026-12-26T01:37:03Z fim reentrega rc=0
+2026-12-26T01:37:03Z inicio reentrega
+2026-12-26T01:37:04Z fim reentrega rc=0
+2026-12-26T01:37:04Z inicio reentrega
+2026-12-26T01:37:06Z fim reentrega rc=0
+2026-12-26T01:37:06Z inicio reentrega
+2026-12-26T01:37:07Z fim reentrega rc=0
+2026-12-26T01:46:16Z fim api-carga (2a) rc=0
+2026-12-26T02:17:21Z fim memoria rc=2
+2026-12-26T02:17:30Z fim live rc=0
+2026-12-26T02:17:30Z fim da janela ao vivo
+2026-12-26T02:17:30Z == roteiro concluído (aovivo)
+2026-12-26T02:17:30Z == passo 2b: tempo de entrega (2 min sem alerta novo)
+2026-12-26T02:20:00Z inicio entrega
+2026-12-26T02:20:05Z fim entrega rc=2
+2026-12-26T02:20:05Z == roteiro concluído (entrega)
+2026-12-26T02:20:05Z == passo 6: PD vazio
+2026-12-26T02:20:05Z inicio pd
+2026-12-26T02:20:05Z fim pd rc=0
+2026-12-26T02:20:05Z == roteiro concluído (pd)
+2026-12-26T02:36:33Z inicio live (powerbi)
+2026-12-26T02:42:32Z fim live (powerbi) rc=0
+2026-12-26T02:42:35Z live (powerbi) parado a pedido

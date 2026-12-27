@@ -1,0 +1,17 @@
+uv run python -m connect.operar status
+{
+  "conector": {
+    "conector": "RUNNING",
+    "tarefas": [
+      "RUNNING"
+    ],
+    "motivo": null
+  },
+  "slot": {
+    "existe": true,
+    "ativo": true,
+    "retido_bytes": 2105792,
+    "confirmed_flush_lsn": "1/D400D3D0"
+  },
+  "retrato_concluido": true
+}
