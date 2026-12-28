@@ -60,7 +60,7 @@ JOBS = tuple(TOPICOS)
 ENVIO = ("status_envio", "enviado_em", "mensagem_id", "resumo_id", "reservado_em", "tentativas",
          "motivo")
 ESTADOS = ("validado", "confirmado", "parado", "restaurado", "reprocessando", "concluido")
-# Tudo lido e nada novo por este tempo: cobre a ociosidade das fontes (30 s), que ainda solta os
+# Tudo lido e nada novo por este tempo: cobre a ociosidade das fontes (10 s), que ainda solta os
 # últimos eventos, e mais um checkpoint, que é quando os alertas aparecem no tópico deles.
 QUIETO_S = 75
 
@@ -209,12 +209,26 @@ class Ambiente:
 
         from connect.topicos import admin_padrao
 
-        for futuro in admin_padrao().delete_consumer_groups([f"flink-{j}" for j in jobs]).values():
-            try:
-                futuro.result(timeout=30)
-            except KafkaException as erro:
-                if erro.args[0].code() != KafkaError.GROUP_ID_NOT_FOUND:
-                    raise
+        # O cliente precisa de uma variável: solto na expressão, ele some antes da resposta.
+        admin = admin_padrao()
+        pendentes = [f"flink-{j}" for j in jobs]
+        limite = time.monotonic() + 120
+        while pendentes:
+            ocupados = []
+            for grupo, futuro in admin.delete_consumer_groups(pendentes).items():
+                try:
+                    futuro.result(timeout=30)
+                except KafkaException as erro:
+                    codigo = erro.args[0].code()
+                    if codigo == KafkaError.NON_EMPTY_GROUP:  # o job ainda está saindo do grupo
+                        ocupados.append(grupo)
+                    elif codigo != KafkaError.GROUP_ID_NOT_FOUND:
+                        raise
+            pendentes = ocupados
+            if pendentes:
+                if time.monotonic() > limite:
+                    raise Falha(f"grupos ainda em uso depois de 120 s: {', '.join(pendentes)}")
+                time.sleep(2)
 
     def atraso(self) -> dict[str, int]:
         """Por job, o que falta ler, contando a partição sem offset confirmado como não lida."""
