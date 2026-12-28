@@ -165,7 +165,7 @@ caos)
     shift
     for caso in "${@:-1 2}"; do
         for n in $caso; do
-            [[ $n == 3 ]] && p "caso 3: rodar AGORA na máquina do operador: make chaos-reiniciar-postgres"
+            [[ $n == 3 ]] && p "caso 3: quando ~/val/caos-3.log mostrar aguardando_reinicio, rodar na máquina do operador: make chaos-reiniciar-postgres"
             rodar "caos-$n" make chaos CASO="$n"
         done
     done
