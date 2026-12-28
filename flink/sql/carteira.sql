@@ -53,8 +53,7 @@ CREATE TABLE proposta (
   proposta_id BIGINT,
   cliente_id BIGINT,
   op STRING,
-  criado_em TIMESTAMP(3),
-  WATERMARK FOR criado_em AS criado_em - INTERVAL '${watermark.proposta_atraso_min}' MINUTE(3)
+  criado_em TIMESTAMP(3)
 ) WITH (
   'connector' = 'kafka',
   'topic' = 'valido.core.proposta',
@@ -121,23 +120,13 @@ FROM posicao
 WHERE status = 'ativo'
 GROUP BY cliente_id;
 
--- Propostas do cliente nas 24 h simuladas até a mais recente (janela OVER sobre `criado_em`). O
--- DISTINCT descarta a proposta entregue duas vezes depois de uma falha.
-CREATE TEMPORARY VIEW propostas_24h AS
-SELECT cliente_id, qtd_propostas_24h
-FROM (
-  SELECT cliente_id, qtd_propostas_24h,
-         ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY criado_em DESC) AS ordem
-  FROM (
-    SELECT cliente_id, criado_em,
-           CAST(COUNT(DISTINCT proposta_id) OVER (
-             PARTITION BY cliente_id ORDER BY criado_em
-             RANGE BETWEEN INTERVAL '1' DAY PRECEDING AND CURRENT ROW) AS INT) AS qtd_propostas_24h
-    FROM proposta
-    WHERE op IN ('c', 'r')
-  )
-)
-WHERE ordem = 1;
+-- Propostas do cliente nas 24 h simuladas até a mais recente. A função não depende da ordem de chegada
+-- nem do watermark, e conta uma vez a proposta repetida (PropostasRecentesFn, ADR 014).
+CREATE TEMPORARY VIEW propostas_cliente AS
+SELECT cliente_id, propostas_24h(proposta_id, criado_em) AS qtd_propostas_24h
+FROM proposta
+WHERE op IN ('c', 'r')
+GROUP BY cliente_id;
 
 CREATE TEMPORARY VIEW cliente_features_calc AS
 SELECT
@@ -149,7 +138,7 @@ SELECT
   CAST(COALESCE(p.saldo_total, 0) AS DECIMAL(14, 2)) AS saldo_total
 FROM cliente_atual AS c
 LEFT JOIN posicao_por_cliente AS p ON p.cliente_id = c.cliente_id
-LEFT JOIN propostas_24h AS q ON q.cliente_id = c.cliente_id;
+LEFT JOIN propostas_cliente AS q ON q.cliente_id = c.cliente_id;
 
 -- Saídas: upsert no serving pelo `flink_writer`, sem `atualizado_em` (preenchido pelo banco).
 CREATE TABLE serving_posicao_carteira (

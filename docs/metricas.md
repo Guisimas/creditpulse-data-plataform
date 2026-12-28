@@ -44,7 +44,7 @@ Os percentuais saem com 4 casas (`NUMERIC(7,4)`), e os valores agregados com 2 (
 |---|---|
 | `dias_atraso_max` | maior `dias_atraso` entre os contratos ativos do cliente; 0 sem contrato ativo |
 | `saldo_total` | Σ `saldo_devedor` dos contratos ativos |
-| `qtd_propostas_24h` | propostas do cliente com `criado_em` nas 24 horas simuladas até a proposta mais recente (janela OVER de tempo de evento) |
+| `qtd_propostas_24h` | propostas do cliente com `criado_em` nas 24 horas simuladas até a proposta mais recente (agregação por cliente, sem depender da ordem de chegada) |
 | `comprometimento_renda` | Σ `valor_parcela` das parcelas `aberta` ou `vencida` dos contratos ativos ÷ `renda_mensal`; 0 se a renda for 0 |
 
 ## Conferência

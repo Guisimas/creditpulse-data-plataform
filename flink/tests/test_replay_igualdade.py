@@ -7,6 +7,7 @@ para que todos os tipos de alerta entrem na comparação.
 from __future__ import annotations
 
 import io
+import json
 import threading
 from datetime import UTC, datetime
 
@@ -130,6 +131,8 @@ def test_replay_deixa_o_serving_igual(streaming, tmp_path, monkeypatch):
         r = comparar.comparar(referencia, comparar.retrato(amb.dsn))
         assert all(t["linhas_a"] for t in r["tabelas"].values()), "nenhuma tabela vazia"
         if not r["ok"]:
+            print(f"RESULTADO diferenca={nome} " + json.dumps(
+                {n: t for n, t in r["tabelas"].items() if not t["ok"]}, ensure_ascii=False))
             diferencas[nome] = {n: t for n, t in r["tabelas"].items() if not t["ok"]}
         assert _intocados(amb) == antes, nome
         assert amb.relay is True

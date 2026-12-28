@@ -176,7 +176,12 @@ anterior.
   comum, que entregava os contratos fora de ordem e fazia a janela descartá-los. É o risco que o ADR
   012 (decisão 12) deixou para esta fase.
 
-Os jobs `velocity` e `carteira` não mudam: o watermark deles já é calculado por partição, na fonte.
+- **`qtd_propostas_24h` sem janela.** No `carteira`, a contagem usava uma janela de tempo de evento. Com
+  o fluxo parado, as últimas propostas esperavam um watermark que não vinha. A contagem agora é uma
+  agregação por cliente (`PropostasRecentesFn`), com o mesmo resultado em qualquer ordem, na hora.
+
+O `velocity` não muda: o watermark dele já é calculado por partição, na fonte. Como toda janela, ele só
+avalia as propostas da última hora simulada quando chegam outras mais novas.
 
 ### 13. Replay do `serving`
 

@@ -18,6 +18,7 @@ public final class Funcoes {
         tEnv.createTemporarySystemFunction("mascarar_cpf", MascararCpfFn.class);
         tEnv.createTemporarySystemFunction("faixa_de", FaixaDeFn.class);
         tEnv.createTemporarySystemFunction("json_texto", JsonTextoFn.class);
+        tEnv.createTemporarySystemFunction("propostas_24h", PropostasRecentesFn.class);
     }
 
     /** {@code json_texto(MAP<STRING, STRING>) → STRING}: as métricas do alerta para o JSONB. */

@@ -151,3 +151,23 @@ def test_coleta_que_falha_so_avisa(monkeypatch):
 
     monkeypatch.setattr(recarga, "jcmd", falhar)
     assert recarga.forcar_coleta() is False
+
+
+def _coletar(monkeypatch, contagens):
+    """Cada espera anda o relógio; a última contagem se repete."""
+    fila, tempo = list(contagens), [0.0]
+    monkeypatch.setattr(recarga, "forcar_coleta", lambda: True)
+    monkeypatch.setattr(recarga, "contar_carregadores",
+                        lambda: fila.pop(0) if len(fila) > 1 else fila[0])
+    r = recarga.coletar(7, lambda s: tempo.__setitem__(0, tempo[0] + s), lambda: tempo[0])
+    return r, tempo[0]
+
+
+def test_coleta_espera_os_jobs_encerrados_soltarem_as_classes(monkeypatch):
+    r, esperou = _coletar(monkeypatch, [9, 8, 7])
+    assert r == {"coleta_forcada": True, "carregadores": [9, 8, 7]} and esperou == 10
+
+
+def test_vazamento_continua_contado_depois_do_prazo(monkeypatch):
+    r, esperou = _coletar(monkeypatch, [14])
+    assert r["carregadores"][-1] == 14 and esperou == recarga.ESPERA_CARREGADORES_S

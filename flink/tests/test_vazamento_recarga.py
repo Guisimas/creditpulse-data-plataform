@@ -26,10 +26,11 @@ def test_cinco_recargas_nao_acumulam_classes(streaming, tmp_path, monkeypatch):
 
     resultado = recarga.executar(s.api(), recarga.MINIMO_RECARGAS, estabilizar_s=5)
 
-    medidas = [(c["metaspace_bytes"], c["classes"], c["coleta_forcada"])
+    medidas = [(c["metaspace_bytes"], c["classes"], c["coleta_forcada"],
+                c["carregadores"])
                for c in resultado["cargas"]]
     assert resultado["ok"], (resultado["motivos"], medidas)
-    assert all(coleta for *_, coleta in medidas), "sem coleta completa, o número inclui lixo"
+    assert all(coleta for *_, coleta, _ in medidas), "sem coleta completa, o número inclui lixo"
     # O driver registrado é um só, o do carregador do Flink: nenhum job encerrado fica preso.
-    carregadores = recarga.jcmd("VM.classloader_stats").count("ChildFirstClassLoader")
+    carregadores = recarga.contar_carregadores()
     assert carregadores <= len(operar.ATIVOS), carregadores

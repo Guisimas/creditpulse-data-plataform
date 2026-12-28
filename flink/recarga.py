@@ -12,6 +12,10 @@ do Flink só tem o JRE, então o comando copia o JDK para o contêiner em execu�
 com a JVM por um socket em `/tmp`, que outro contêiner no mesmo espaço de processos não alcança. O
 relatório diz, em `coleta_forcada`, se ela funcionou.
 
+Um job encerrado pode levar alguns segundos para soltar as últimas threads, e com elas as classes. A
+medição repete a coleta até sobrar um carregador de classes por job, por no máximo 90 s. Um
+vazamento não passa com o tempo: ele continua contado em `carregadores` e no Metaspace.
+
 Reprova se o processo mudar, se algum job não voltar ou se a última carga passar de 5% acima da
 segunda, em Metaspace ou em classes. O critério pede pelo menos cinco recargas: com menos, o
 relatório sai, mas não aprova.
@@ -45,6 +49,7 @@ JDK_NO_CONTEINER = "/opt/jdk"
 # O jobmanager só busca as métricas de novo depois de 10 s (metrics.fetcher.update-interval), e a
 # leitura que dispara a busca ainda devolve o valor antigo.
 ESPERA_METRICA_S = 11
+ESPERA_CARREGADORES_S = 90
 METRICAS = {
     "metaspace_bytes": "Status.JVM.Memory.Metaspace.Used",
     "metaspace_max_bytes": "Status.JVM.Memory.Metaspace.Max",
@@ -105,6 +110,28 @@ def forcar_coleta() -> bool:
         return False
 
 
+def contar_carregadores() -> int:
+    """Carregadores de classes de jobs ainda vivos na JVM do TaskManager."""
+    return jcmd("VM.classloader_stats").count("ChildFirstClassLoader")
+
+
+def coletar(jobs: int, dormir: Callable[[float], None] = time.sleep,
+            relogio: Callable[[], float] = time.monotonic) -> dict[str, Any]:
+    """Coleta completa, repetida até os jobs encerrados soltarem as classes ou o prazo acabar."""
+    inicio = relogio()
+    vistos: list[int] = []
+    while forcar_coleta():
+        try:
+            vistos.append(contar_carregadores())
+        except (subprocess.SubprocessError, OSError, operar.PreCondicao) as erro:
+            log.aviso("carregadores_nao_contados", type(erro).__name__)
+            break
+        if vistos[-1] <= jobs or relogio() - inicio >= ESPERA_CARREGADORES_S:
+            return {"coleta_forcada": True, "carregadores": vistos}
+        dormir(5)
+    return {"coleta_forcada": bool(vistos), "carregadores": vistos}
+
+
 def ler_memoria(flink: Any, dormir: Callable[[float], None] = time.sleep) -> dict[str, Any]:
     tms = flink.taskmanagers()
     if len(tms) != 1:
@@ -123,16 +150,17 @@ def ler_memoria(flink: Any, dormir: Callable[[float], None] = time.sleep) -> dic
 
 def medir(flink: Any, carga: int, estabilizar_s: float) -> dict[str, Any]:
     time.sleep(estabilizar_s)
-    coleta = forcar_coleta()
+    coleta = coletar(len(operar.ATIVOS))
     rodando = operar.ativos(flink)
     registro = {
         "carga": carga, "medido_em": datetime.now(UTC).isoformat(timespec="seconds"),
-        **processo(), **ler_memoria(flink), "coleta_forcada": coleta,
+        **processo(), **ler_memoria(flink), **coleta,
         "jobs_rodando": sorted(n for n in operar.ATIVOS
                                if rodando.get(n, {}).get("state") == "RUNNING"),
     }
     log.info("carga_medida", carga=carga, pid=registro["pid"],
-             metaspace_bytes=registro["metaspace_bytes"], classes=registro["classes"])
+             metaspace_bytes=registro["metaspace_bytes"], classes=registro["classes"],
+             carregadores=registro["carregadores"])
     return registro
 
 
