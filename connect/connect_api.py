@@ -141,6 +141,21 @@ class Connect:
             "motivo": motivo,
         }
 
+    def parar(self, nome: str = CONECTOR) -> None:
+        """Para sem apagar nada: as posições e o slot ficam, ao contrário de `remover`."""
+        self._pedir("PUT", f"/connectors/{nome}/stop")
+
+    def retomar(self, nome: str = CONECTOR) -> None:
+        self._pedir("PUT", f"/connectors/{nome}/resume")
+
+    def posicao(self, nome: str = CONECTOR) -> Any:
+        """A posição salva da captura, de onde ela retoma."""
+        return self._pedir("GET", f"/connectors/{nome}/offsets")
+
+    def reiniciar_falhas(self, nome: str = CONECTOR) -> None:
+        """Religa só o que está em FAILED. A posição não muda: a captura retoma do slot."""
+        self._pedir("POST", f"/connectors/{nome}/restart?includeTasks=true&onlyFailed=true")
+
     def esperar_rodando(self, nome: str = CONECTOR, timeout_s: float = 180) -> dict[str, Any]:
         limite = time.monotonic() + timeout_s
         ultimo: dict[str, Any] | None = None

@@ -149,9 +149,76 @@ def test_replay_so_conta_enquanto_roda(estado):
 def test_conector_ativo_exige_a_tarefa(resposta, ativo):
     class Api:
         def estado(self):
-            return resposta
+            return resposta and {"motivo": None, **resposta}
+
+        def reiniciar_falhas(self):
+            pass
 
     assert coletas.Conector(Api())()[0] == Amostra("creditpulse_conector_ativo", ativo)
+
+
+class ApiComFalha:
+    def __init__(self, motivo="Couldn't obtain encoding for database oltp"):
+        self.motivo, self.tarefa, self.pedidos, self.recusa = motivo, "FAILED", 0, False
+
+    def estado(self):
+        return {"conector": "RUNNING", "tarefas": [self.tarefa],
+                "motivo": self.motivo if self.tarefa == "FAILED" else None}
+
+    def reiniciar_falhas(self):
+        self.pedidos += 1
+        if self.recusa:
+            raise RuntimeError("409: rebalance in process")
+
+
+def _instantes_dos_reinicios(conector, api, relogio, duracao_s):
+    instantes, inicio = [], relogio.agora
+    while relogio.agora < inicio + duracao_s:
+        antes = api.pedidos
+        conector()
+        if api.pedidos > antes:
+            instantes.append(relogio.agora - inicio)
+        relogio.agora += 5
+    return instantes
+
+
+def test_tarefa_em_falha_e_religada_com_espera_crescente():
+    api, relogio = ApiComFalha(), Relogio()
+    conector = coletas.Conector(api, relogio)
+    assert _instantes_dos_reinicios(conector, api, relogio, 600) == [
+        0, 10, 30, 70, 150, 270, 390, 510]
+    assert conector()[1] == Amostra("creditpulse_conector_reinicios_total", api.pedidos)
+
+
+def test_espera_so_volta_ao_inicio_depois_de_uma_volta_que_dura():
+    api, relogio = ApiComFalha(), Relogio()
+    conector = coletas.Conector(api, relogio)
+    _instantes_dos_reinicios(conector, api, relogio, 100)
+    api.tarefa = "RUNNING"
+    _instantes_dos_reinicios(conector, api, relogio, 20)
+    api.tarefa = "FAILED"
+    assert _instantes_dos_reinicios(conector, api, relogio, 20) == [], "ainda espera"
+    api.tarefa = "RUNNING"
+    _instantes_dos_reinicios(conector, api, relogio, 300)
+    api.tarefa = "FAILED"
+    assert _instantes_dos_reinicios(conector, api, relogio, 15) == [0, 10]
+
+
+@pytest.mark.parametrize("motivo", [
+    "Schema being registered is incompatible with an earlier schema; error code: 409",
+    "Register operation timed out; error code: 42201",
+])
+def test_schema_incompativel_nunca_e_religado(motivo):
+    api, relogio = ApiComFalha(motivo), Relogio()
+    assert _instantes_dos_reinicios(coletas.Conector(api, relogio), api, relogio, 300) == []
+
+
+def test_reinicio_recusado_nao_esconde_o_estado_do_conector():
+    api = ApiComFalha()
+    api.recusa = True
+    assert coletas.Conector(api, Relogio())() == [
+        Amostra("creditpulse_conector_ativo", 0),
+        Amostra("creditpulse_conector_reinicios_total", 0)]
 
 
 def test_lag_por_grupo_sem_serie_para_quem_nao_respondeu():

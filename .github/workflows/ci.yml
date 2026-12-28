@@ -38,7 +38,8 @@ jobs:
               flink/tests/test_streaming_dlq.py flink/tests/test_streaming_velocity.py
           - parte: operacao
             testes: >-
-              flink/tests/test_replay_igualdade.py flink/tests/test_tcp_ocioso.py
+              flink/tests/test_replay_igualdade.py flink/tests/test_evento_repetido.py
+              flink/tests/test_tcp_ocioso.py
               flink/tests/test_vazamento_recarga.py
     steps:
       - uses: actions/checkout@v4

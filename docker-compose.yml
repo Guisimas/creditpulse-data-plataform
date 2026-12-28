@@ -15,6 +15,7 @@ name: creditpulse
 services:
   redpanda:
     image: docker.redpanda.com/redpandadata/redpanda:v25.1.9
+    restart: unless-stopped
     command:
       - redpanda
       - start
@@ -43,6 +44,7 @@ services:
   connect:
     build: ./docker/connect
     image: creditpulse/connect:3.1.3
+    restart: unless-stopped
     depends_on:
       redpanda:
         condition: service_healthy
@@ -82,6 +84,7 @@ services:
       context: .
       dockerfile: flink/Dockerfile
     image: creditpulse/flink:0.5.0
+    restart: unless-stopped
     profiles: ["streaming"]
     command: jobmanager
     environment: &flink-ambiente
@@ -116,9 +119,9 @@ services:
         state.savepoints.dir: file:///opt/flink/checkpoints/savepoints
         execution.checkpointing.interval: 30s
         execution.checkpointing.mode: EXACTLY_ONCE
-        restart-strategy.type: fixed-delay
-        restart-strategy.fixed-delay.attempts: 10
-        restart-strategy.fixed-delay.delay: 10s
+        restart-strategy.type: exponential-delay
+        restart-strategy.exponential-delay.initial-backoff: 1s
+        restart-strategy.exponential-delay.max-backoff: 60s
         # Não sobrescrever env.java.opts.all: ele traz os --add-opens de que o Flink precisa no
         # Java 17. As opções por papel são somadas a ele.
         env.java.opts.jobmanager: -Duser.timezone=UTC
@@ -162,6 +165,7 @@ services:
 
   taskmanager:
     image: creditpulse/flink:0.5.0
+    restart: unless-stopped
     profiles: ["streaming"]
     command: taskmanager
     depends_on:

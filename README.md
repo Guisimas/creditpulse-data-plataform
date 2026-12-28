@@ -160,13 +160,8 @@ O serviço `monitor-slot` mede o WAL retido pelo slot `creditpulse_slot` a cada 
 - `slot_perto_do_limite` (aviso) a partir de 768 MiB;
 - `slot_acima_do_limite` (erro) acima de 1 GiB.
 
-Ele não remove o slot sozinho, porque isso abriria uma lacuna nos eventos. Ao ver o aviso:
-
-1. Se o conector está parado ou falhou (`make cdc-status`), corrija a causa e religue
-   (`make cdc-up`): ele retoma do ponto em que parou e o slot volta a esvaziar.
-2. Se não der para religar logo, remova o conector e o slot (`make cdc-down`, ou
-   `make slot-remover` com o conector já removido). A próxima subida (`make cdc-up`) refaz o
-   retrato inicial, sem perder nada.
+Ele não remove o slot sozinho, porque isso abriria uma lacuna nos eventos. Ao ver o aviso, siga
+[Slot de replicação](docs/runbook.md#slot-de-replicacao) no runbook.
 
 `make slot` mostra o estado do slot a qualquer momento.
 
@@ -271,21 +266,7 @@ do orçamento), e recriá-la leva poucos minutos.
 
 ### 6. Quando um job falha
 
-1. `make streaming-status` mostra o job fora de `RUNNING` (`FAILED` depois de esgotar as 10
-   tentativas de reinício) e a causa raiz, sem senha, host nem segredo do service principal. Os
-   detalhes ficam na UI do Flink (`localhost:8081`).
-2. Dado ruim não derruba job: ele vai para a DLQ. Uma falha de job é de infraestrutura (banco,
-   Kafka, ADLS) ou de código. Corrija a causa, por exemplo um segredo vencido (`make env`) ou um
-   banco parado.
-3. Religue com `make streaming-up`: o job retoma do último savepoint ou checkpoint, sem perder nem
-   duplicar (o serving é idempotente, e o arquivo é exactly-once).
-4. Se o savepoint não servir mais (por exemplo, depois de mudar a topologia de um job),
-   `make streaming-up SEM_SAVEPOINT=1` sobe sem estado, das posições já confirmadas nos grupos de
-   consumo. Cuidado com o validador: sem estado, ele esquece os clientes, contratos e parcelas já
-   vistos, e um evento novo que aponte para um deles cai na `dlq.cdc` como DQ-06 depois de
-   `dq.espera_referencia_min`. Para o validador, prefira `make down` e uma nova sessão, que refaz
-   o retrato do zero.
-   Confira depois com `make reconciliar-serving`.
+Siga [Job do Flink](docs/runbook.md#job-do-flink) no runbook.
 
 ## Roteiro da fase 4 — Consumo
 
@@ -397,6 +378,21 @@ Se um segredo vazar, troque-o assim:
   contêiner `api`. Para o Power BI, atualize a credencial da fonte de dados. A Function recebe a
   senha nova pelo próprio `infra-up`.
 
+## Roteiro da fase 5 — Operação
+
+```sh
+make observabilidade-up              # painel "Saúde do pipeline" e alertas em http://127.0.0.1:3000
+make replay-ponto                    # guarda um estado do serving e dos jobs
+make replay DATA=... [CONFIRMAR=1]   # refaz o serving relendo os eventos da sessão
+make chaos CASO=1                    # derruba uma parte e prova que nada se perdeu nem se repetiu
+```
+
+- **Quando um alerta dispara**: [`docs/runbook.md`](docs/runbook.md), do sintoma à confirmação.
+- **Caos**: caso 1, captura parada por 5 minutos; caso 2, TaskManager morto com uma janela de rajada
+  aberta; caso 3, reinício do Postgres, provocado com `make chaos-reiniciar-postgres` na máquina do
+  operador. O pipeline tem 10 minutos para voltar sozinho, e o relatório vai para
+  `docs/evidencias/fase-5/`.
+
 ## Qualidade e segurança
 
 ```sh
@@ -425,7 +421,10 @@ e a varredura de segredos. Sem Docker, use `uv run pytest -m "not integracao"`. 
 | `connect/` | Configuração do conector, tópicos, operação da captura, reconciliação, sonda e monitor do slot |
 | `contracts/` | Contratos Avro (`cdc/`, `dominio/`, `valido/`, `interno/`) e a checagem de compatibilidade |
 | `flink/` | Jobs do Flink (Java em `src/`, SQL em `sql/`, regras em `config/`) e a operação em Python |
-| `docker/ops/` | Imagem do serviço `monitor-slot` |
+| `observability/` | Painel e alertas do Grafana e o serviço `monitor-saude` |
+| `tests/caos/` | Os três experimentos de caos |
+| `docs/runbook.md` | O que fazer quando um alerta dispara |
+| `docker/ops/` | Imagem dos serviços `monitor-slot` e `monitor-saude` |
 | `api/` | API de risco (`/v1`), contrato OpenAPI e medição de carga |
 | `alert_relay/` | Relay dos alertas para o Event Grid, reenvio e medição do tempo de entrega |
 | `functions/alertas/` | Azure Function que envia os alertas ao canal e marca o envio |

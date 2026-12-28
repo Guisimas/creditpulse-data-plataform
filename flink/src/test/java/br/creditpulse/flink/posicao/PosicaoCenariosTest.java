@@ -179,6 +179,35 @@ class PosicaoCenariosTest {
         assertEquals(Cenario.dia("2026-03-03"), c.ultima().dataReferencia);
     }
 
+    /** Ao retomar, a captura grava de novo o que já tinha gravado, com offsets novos. */
+    @Test
+    void repeticaoDaCapturaComOutroOffsetNaoMudaNada() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2026-03-01", "vencida"));
+        c.marca(600L);
+        var antiga = c.contrato("u", c.proximo(), "900.00", "ativo");
+        var paga = c.parcela("u", c.proximo(), 10, "2026-03-01", "paga_atraso");
+        var nova = c.contrato("u", c.proximo(), "800.00", "ativo");
+        for (var e : java.util.List.of(antiga, paga, nova)) {
+            c.enviar(e.copia());
+        }
+        c.marca(c.proximo());
+        int n = c.posicoes().size();
+        int transicoes = c.dominio("credito.contrato.faixa_atraso.v1").size();
+        long offset = 1_000;
+        for (var e : java.util.List.of(antiga, paga, nova)) {
+            var repetido = e.copia();
+            repetido.origemOffset = offset++;
+            c.enviar(repetido);
+        }
+        c.marca(c.proximo());
+        assertEquals(n, c.posicoes().size());
+        assertEquals(new BigDecimal("800.00"), c.ultima().saldoDevedor);
+        assertEquals(transicoes, c.dominio("credito.contrato.faixa_atraso.v1").size());
+    }
+
     @Test
     void repeticaoDoMesmoEventoNaoMudaNada() throws Exception {
         Cenario c = new Cenario();

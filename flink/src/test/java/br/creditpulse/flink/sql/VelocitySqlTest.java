@@ -173,6 +173,21 @@ class VelocitySqlTest {
         assertTrue(alertas().isEmpty());
     }
 
+    /** Depois de uma falha, a captura e o validador podem entregar a mesma proposta de novo. */
+    @Test
+    void propostaRepetidaContaUmaVez() throws Exception {
+        rajadaCpf(42, 4, "2026-03-15T10:00");
+        propostas.addAll(new ArrayList<>(propostas));
+        assertTrue(alertas().isEmpty(), "quatro propostas não chegam ao limite");
+        propostas.clear();
+        rajadaCpf(42, 7, "2026-03-15T10:00");
+        propostas.addAll(new ArrayList<>(propostas));
+        List<Row> a = alertas();
+        assertEquals(1, a.size());
+        assertEquals("ATENCAO", a.get(0).getField("severidade"));
+        assertEquals("7", ((Map<?, ?>) a.get(0).getField("metricas")).get("qtd_propostas"));
+    }
+
     /** ADR 012, decisão 15: uma proposta de 40 min depois passa à frente do resto da rajada. */
     @Test
     void rajadaForaDeOrdemDentroDaToleranciaAindaAlerta() throws Exception {

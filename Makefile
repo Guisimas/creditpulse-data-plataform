@@ -11,6 +11,7 @@ GITLEAKS := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/repo" -w /repo ghc
 
 # Fase 5
 VEZES ?= 5
+CASO ?=
 TAXA_PCT ?=
 TIPO ?= cpf
 MARCADAS ?=
@@ -61,7 +62,7 @@ DURACAO_S ?= 1800
 	consumo-up consumo-down consumo-build funcao-publicar api-contrato api-carga \
 	alertas-entrega alertas-reenviar pagamento-marcado over90-referencia \
 	observabilidade-up observabilidade-down recarregar-jobs pagamento-isolado rajada-marcada serving-retrato serving-comparar \
-	replay replay-ponto replay-pontos \
+	replay replay-ponto replay-pontos chaos chaos-reiniciar-postgres \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -294,6 +295,15 @@ replay-ponto:
 
 replay-pontos:
 	$(PY) flink.replay listar
+
+# Provoca uma falha e prova que nada se perdeu nem se repetiu. 1: captura parada por 5 min;
+# 2: TaskManager morto com uma janela aberta; 3: reinício do Postgres, provocado pelo alvo abaixo na
+# máquina do operador, quando o comando pedir. O relatório vai para docs/evidencias/fase-5/.
+chaos:
+	$(PY) tests.caos --caso $(CASO)
+
+chaos-reiniciar-postgres:
+	$(PY) infra.reiniciar_postgres
 
 ## ---------------------------------------------------------------- Qualidade
 lint:

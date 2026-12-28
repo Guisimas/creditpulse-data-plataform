@@ -3,30 +3,249 @@
 O que fazer quando um alerta do Grafana dispara. Cada alerta aponta para uma seção daqui. O painel
 "Saúde do pipeline" e os alertas ficam em `http://127.0.0.1:3000` (`make observabilidade-up`).
 
+**Escalar** é parar de agir e chamar o responsável pelo projeto. Escale quando a ação não normaliza em
+30 minutos ou quando há risco de perda: slot acima de 1 GiB ou evento perto do fim da retenção dos
+tópicos (7 dias).
+
+**Antes de agir**, veja se o disparo era esperado:
+
+| Situação | O que dispara | Como distinguir de uma falha |
+|---|---|---|
+| Carga inicial (`make cdc-up`) | Lag alto | `retrato_concluido` é `false` em `make cdc-status`, e o lag só cai |
+| Teste de caos (`make chaos`) | Conector parado, Job do Flink, Checkpoint atrasado, Lag alto | o comando está rodando e normaliza em até 10 min |
+| Replay (`make replay`) | Lag alto, Job do Flink | o painel mostra "Replay em andamento" |
+| `make injetar-falhas TAXA_PCT=...` | DLQ alta | as mensagens têm o cabeçalho `creditpulse.injecao` |
+
+| Seção | Já foi exercitada? |
+|---|---|
+| [Lag alto](#lag-alto) | não; prevista para a validação na nuvem |
+| [Schema incompatível](#schema-incompativel) | só a falha, no teste `connect/tests/test_captura.py` |
+| [DLQ crescendo](#dlq-crescendo) | injeção e reprocessamento na fase 3; o alerta, ainda não |
+| [Carga diária atrasada](#carga-diaria-atrasada) | **não testado até a fase 6** |
+| [Conector parado](#conector-parado) | reinício automático, em `connect/tests/test_reinicio_banco.py` |
+| [Slot de replicação](#slot-de-replicacao) | remoção e retrato novo, nos testes da fase 2 |
+| [Job do Flink](#job-do-flink) | queda e retomada, nas fases 3 e 5 |
+| [Replay](#replay) | teste automático de igualdade (`flink/tests/test_replay_igualdade.py`) |
+
 ## Lag alto
 
 **Sintoma**: o alerta "Lag alto" dispara: um job do Flink tem 1.000 mensagens ou mais por ler há 5
 minutos.
 
-## Conector parado
+**Impacto**: a API, o relatório e os alertas mostram uma carteira atrasada. Nada se perde enquanto o
+atraso couber na retenção.
 
-**Sintoma**: o alerta "Conector parado" dispara: o conector do Debezium ou a tarefa dele está fora de
-`RUNNING`, ou o Kafka Connect não responde, há 1 minuto.
+**Diagnóstico**
+
+1. `make streaming-status`: qual job atrasa, se está em `RUNNING` e quando foi o último checkpoint.
+2. Na interface do Flink (`http://localhost:8081`), o operador com contrapressão ou ocupado em 100%.
+3. No painel: vários jobs atrasados ao mesmo tempo apontam para o Postgres ou para a máquina, e não
+   para um job. `docker stats` mostra se falta CPU.
+
+**Ação**
+
+1. Job fora de `RUNNING`: siga [Job do Flink](#job-do-flink).
+2. Job em `RUNNING` e lag caindo: espere. É um acúmulo sendo consumido.
+3. Lag parado ou subindo por excesso de carga: reduza a entrada. Pare o simulador (`Ctrl+C` no
+   `make live`) e religue com ritmo menor (`make live RITMO=...`).
+4. Lag parado sem carga: `make streaming-down` e `make streaming-up`. Os jobs retomam do savepoint.
+
+**Confirmação**: lag abaixo de 1.000 no painel, latência p95 abaixo de 15 s e
+`make reconciliar-serving` (com o simulador parado) sem diferença.
+
+**Escalada**: 30 minutos sem queda do lag, ou mensagens com mais de 5 dias por ler.
+
+<a id="schema-incompativel"></a>
+## Schema incompatível
+
+**Sintoma**: o alerta "Conector parado" dispara, e o motivo em `make cdc-status` traz `incompatible
+with an earlier schema` ou `error code: 409`. O `monitor-saude` **não** religa a tarefa neste caso.
+
+**Impacto**: a captura inteira para, não só a tabela que mudou. O slot passa a reter WAL no Postgres.
+
+**Diagnóstico**
+
+1. `make cdc-status`: o tópico citado no motivo indica a tabela.
+2. `make migrate-status`: a última migração aplicada. Quase sempre é ela que mudou o tipo da coluna.
+3. `make slot`: quanto WAL já está retido, e portanto quanto tempo há para agir.
+
+**Ação**
+
+1. Desfaça a mudança com uma **migração nova** que devolve o tipo original da coluna. Nunca edite uma
+   migração já aplicada nem altere a regra de compatibilidade do registro para "passar".
+2. Os eventos gravados com o tipo errado continuam no WAL e falham de novo ao religar. Por isso,
+   recomece a captura: `make down`, `make up`, `make cdc-up ESPERAR=1` e `make streaming-up`. O retrato é
+   refeito a partir do banco, sem perder o estado atual.
+3. A mudança de tipo, se for mesmo necessária, segue a política de evolução: tópico `.v2`, escrita dupla
+   e ADR ([`contracts/README.md`](../contracts/README.md)).
+
+Remover uma coluna (`DROP COLUMN`) não para a captura: o registro aceita. Quem barra é o CI, no PR que
+traz a migração junto com os contratos exportados.
+
+**Confirmação**: `make cdc-status` com o conector e a tarefa em `RUNNING`, `make contratos-conferir` sem
+divergência e `make reconciliar` sem diferença.
+
+**Escalada**: slot perto de 1 GiB, ou se a migração de volta não puder ser aplicada.
 
 ## DLQ crescendo
 
 **Sintoma**: o alerta "DLQ alta" dispara: mais de 0,5% dos eventos lidos nos últimos 5 minutos foram
 reprovados.
 
+**Impacto**: os eventos reprovados não entram na posição, na carteira nem nos alertas. Eles ficam
+guardados na `dlq.cdc`, com os bytes originais. Os demais seguem normalmente.
+
+**Diagnóstico**
+
+1. O painel mostra os reprovados por regra. Uma regra só aponta para um defeito específico; várias
+   juntas, para uma mudança na origem.
+2. `make reprocessar-dlq REGRA=DQ-0X` lista as mensagens daquela regra, sem reenviar nada. O motivo está
+   no cabeçalho `dlq.motivo`.
+3. Regra DQ-06 (referência que não chegou) logo depois de um job subir sem savepoint: o validador
+   perdeu a memória do que já viu. Veja [Job do Flink](#job-do-flink).
+
+**Ação**
+
+1. Corrija a causa na origem. Enquanto ela existir, reenviar só devolve os eventos à DLQ.
+2. Se o dado precisa de correção, escreva-a num arquivo com a tabela `[colunas]`.
+3. Reenvie: `make reprocessar-dlq REGRA=DQ-0X CONFIRMAR=1 [CORRECAO=arquivo.toml]`. Reenviar duas vezes
+   não duplica.
+
+**Confirmação**: percentual abaixo de 0,5% no painel, os eventos reenviados fora da DLQ e
+`make reconciliar-serving` sem diferença.
+
+**Escalada**: causa desconhecida depois de 30 minutos, ou mensagens com mais de 5 dias na DLQ.
+
+<a id="carga-diaria-atrasada"></a>
 ## Carga diária atrasada
+
+> **Não testado.** A carga diária é da fase 6. O alerta já existe, mas só cobra a partir da data em
+> `CARGA_DIARIA_INICIO` (`docker-compose.yml`), hoje vazia.
 
 **Sintoma**: o alerta "Carga diária atrasada" dispara: passou das 8h de Brasília e não há carga do dia.
 
+**Impacto**: a probabilidade de inadimplência (`pd_contrato`) fica com o valor do dia anterior. Posição,
+carteira e alertas não dependem dela.
+
+**Diagnóstico**: a última carga aparece no painel. Confira a execução do processo que a produz e, no
+banco, `SELECT max(escorado_em) FROM serving.pd_contrato`.
+
+**Ação**: rode de novo a carga do dia. A fase 6 completa este passo com o comando.
+
+**Confirmação**: a hora da última carga muda no painel e o alerta normaliza.
+
+**Escalada**: duas tentativas sem sucesso.
+
+## Conector parado
+
+**Sintoma**: o alerta "Conector parado" dispara: o conector do Debezium ou a tarefa dele está fora de
+`RUNNING`, ou o Kafka Connect não responde, há 1 minuto.
+
+**Impacto**: nenhuma mudança do banco chega ao pipeline. Nada se perde enquanto o slot existir, mas o
+WAL cresce no Postgres.
+
+**Diagnóstico**
+
+1. `make cdc-status`: o estado e o motivo, sem segredos.
+2. `docker compose logs --tail 50 monitor-saude`: o `monitor-saude` religa sozinho uma tarefa em falha,
+   com espera de 10 s a 2 min, e registra `conector_religado`. Se ele tentou várias vezes, a causa
+   continua lá.
+
+**Ação**
+
+| O que `make cdc-status` mostra | O que fazer |
+|---|---|
+| `FAILED`, com erro de conexão | Confira o banco. Quando ele voltar, o `monitor-saude` religa a tarefa. Sem ele no ar: `make cdc-up` depois de `docker compose restart connect` |
+| `FAILED`, com schema incompatível | [Schema incompatível](#schema-incompativel) |
+| `STOPPED` ou `PAUSED` | Alguém parou: `curl -X PUT http://localhost:8083/connectors/creditpulse-cdc/resume` |
+| Kafka Connect indisponível | `docker compose up -d connect` |
+| conector ausente | `make cdc-up`. Se houver slot antigo, ele é removido e o retrato é refeito |
+
+**Confirmação**: conector e tarefa em `RUNNING`, e o slot voltando a esvaziar em `make slot`.
+
+**Escalada**: slot perto de 1 GiB, ou a mensagem "o slot sumiu: há lacuna possível".
+
+<a id="slot-de-replicacao"></a>
 ## Slot de replicação
 
-**Sintoma**: o alerta "Slot crescendo" dispara: o slot segura 768 MiB de WAL ou mais no Postgres.
+**Sintoma**: o alerta "Slot crescendo" dispara: o slot segura 768 MiB de WAL ou mais no Postgres. O log
+do `monitor-slot` traz `slot_perto_do_limite` ou, acima de 1 GiB, `slot_acima_do_limite`.
+
+**Impacto**: o WAL ocupa o disco do Postgres. Cheio, o banco para de aceitar gravações.
+
+**Diagnóstico**: `make slot` mostra o tamanho e se o slot está em uso, e `make cdc-status`, o conector.
+
+**Ação**
+
+1. Conector parado ou em falha: siga [Conector parado](#conector-parado). Ele retoma de onde parou, e o
+   slot esvazia.
+2. Se não der para religar logo, remova o conector e o slot: `make cdc-down`, ou `make slot-remover` com o
+   conector já removido. Isso abre uma lacuna nos eventos: em seguida, faça uma sessão nova
+   (`make down`, `make up`, `make cdc-up ESPERAR=1`, `make streaming-up`), que refaz o retrato.
+
+Nada remove o slot automaticamente, justamente por causa dessa lacuna.
+
+**Confirmação**: `make slot` abaixo de 768 MiB e caindo.
+
+**Escalada**: acima de 1 GiB.
 
 ## Job do Flink
 
 **Sintoma**: o alerta "Job do Flink fora do ar" ou "Checkpoint atrasado" dispara: falta um dos sete
 jobs, ou algum está há mais de 60 segundos sem concluir um checkpoint.
+
+**Impacto**: as saídas daquele job param. Os eventos ficam nos tópicos e são lidos na volta.
+
+**Diagnóstico**: `make streaming-status` mostra o estado e a causa raiz, sem senha nem host. Dado ruim
+não derruba job, vai para a DLQ: uma falha aqui é de infraestrutura ou de código.
+
+**Ação**
+
+1. `RESTARTING`: o Flink tenta sozinho, sem limite de tentativas, com espera de 1 s a 60 s. Corrija a
+   causa (banco parado, segredo vencido com `make env`) e espere a próxima tentativa.
+2. TaskManager fora do ar: o Docker o religa, e os jobs voltam do último checkpoint.
+3. Job ausente, com os outros rodando: `make streaming-up`. Ele só sobe o que falta.
+4. **Todos** os jobs ausentes: o jobmanager reiniciou, e sem alta disponibilidade ele esquece os jobs. Não
+   os suba sem savepoint: o validador esqueceria os clientes, contratos e parcelas já vistos, e os eventos
+   novos deles cairiam na DLQ. Faça uma sessão nova (`make down`, `make up`, `make cdc-up ESPERAR=1`,
+   `make streaming-up`).
+5. Savepoint recusado depois de uma mudança de código: também sessão nova. `SEM_SAVEPOINT=1` só serve
+   para jobs que não guardam o que já viram, nunca para o validador.
+
+**Confirmação**: sete jobs em `RUNNING`, checkpoints novos e `make reconciliar-serving` sem diferença.
+
+**Escalada**: a mesma causa depois de 30 minutos.
+
+## Replay
+
+**Quando usar**: o `serving` ficou errado por um defeito de cálculo já corrigido, ou foi danificado.
+Um atraso se resolve esperando, não com replay.
+
+**Impacto**: durante o replay, a API e o relatório mostram dado parcial e o envio de alertas fica
+pausado. Alertas já enviados não são reenviados.
+
+**Antes**: `make replay-ponto` guarda um estado, com o pipeline no ar. Sem nenhum ponto, o replay parte do
+início da sessão.
+
+**Passos**
+
+1. Pare o simulador e espere os envios em aberto terminarem.
+2. `make replay-pontos` mostra os pontos e o intervalo disponível em cada tópico.
+3. `make replay DATA=2026-12-28T10:30:00-03:00` (ou `OFFSET=topico:particao:offset`) mostra o que seria
+   feito, sem mudar nada.
+4. O mesmo comando com `CONFIRMAR=1` executa.
+
+**Se parar no meio**: não há como desfazer. O `serving` fica parcial e o envio, pausado. Rode o mesmo
+comando de novo: ele recomeça sem perder a situação de envio dos alertas.
+
+**Confirmação**: o comando termina com `concluido` e `make reconciliar-serving` não mostra diferença.
+
+**Escalada**: duas tentativas interrompidas.
+
+## Limites conhecidos
+
+- **Jobmanager sem alta disponibilidade**: se ele cair, os jobs somem e a sessão precisa recomeçar.
+- **Tópicos sem volume**: o Redpanda guarda os dados no contêiner. `make down` apaga tópicos, pontos de
+  replay e checkpoints.
+- **Ninguém é avisado fora do Grafana**: os alertas operacionais não vão ao Discord nem a e-mail.
+- **Percentuais de provisão no replay**: são os atuais, também para os dias anteriores a uma mudança.

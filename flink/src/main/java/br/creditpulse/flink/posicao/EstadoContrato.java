@@ -32,8 +32,8 @@ import org.apache.flink.util.OutputTag;
  * <ul>
  *   <li>os eventos esperam no buffer até o watermark passar o {@code commit_em} e são aplicados em
  *       ordem ({@code commit_em}, {@code lsn}, tópico, offset);
- *   <li>uma repetição (entrega "pelo menos uma vez" do validador) é descartada pelo offset já
- *       aplicado por tópico e partição;
+ *   <li>uma repetição é descartada: a do validador, pelo offset já aplicado por tópico e partição; a
+ *       da captura, que ao retomar grava de novo com outro offset, pelo {@code lsn} da linha;
  *   <li>a posição só é recalculada depois de cada grupo de mesmo {@code commit_em} (uma transação);
  *   <li>a transição de faixa sai quando a faixa do grupo difere da última; o primeiro cálculo e o
  *       retrato só gravam a linha de base.
@@ -56,6 +56,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             new MapStateDescriptor<>("percentuais", Types.LONG,
                     TypeInformation.of(new TypeHint<HashMap<String, String>>() {}));
     private static final long RETRATO = -1L;
+    /** Coluna do estado do contrato com o {@code lsn} da versão guardada. */
+    private static final String LSN = "_lsn";
 
     private final FonteProvisao fonteProvisao;
     private final String faixaAlerta;
@@ -248,6 +250,19 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         }
     }
 
+    /** Se o estado já tem esta versão da linha, ou uma mais nova. */
+    private boolean versaoVelha(Evento e) throws Exception {
+        if ("contrato".equals(e.tabela)) {
+            HashMap<String, String> atual = contrato.value();
+            return atual != null && e.lsn <= Long.parseLong(atual.get(LSN));
+        }
+        if ("parcela".equals(e.tabela)) {
+            Parcela atual = parcelas.get(e.longo("parcela_id"));
+            return atual != null && e.lsn <= atual.lsn;
+        }
+        return false;
+    }
+
     /** Aplica um evento ao estado; devolve {@code false} para uma repetição. */
     private boolean aplicar(Evento e, java.util.Set<String> noGrupo, Map<String, Long> maiores)
             throws Exception {
@@ -263,6 +278,9 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             return false;
         }
         maiores.merge(origem, e.origemOffset, Math::max);
+        if (versaoVelha(e)) {
+            return false;
+        }
         switch (e.tabela) {
             case "contrato" -> {
                 if (!"d".equals(e.op)) {
@@ -271,6 +289,7 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
                     if (novo.get(EnriquecerCliente.UF) == null && atual != null) {
                         novo.put(EnriquecerCliente.UF, atual.get(EnriquecerCliente.UF));
                     }
+                    novo.put(LSN, String.valueOf(e.lsn));
                     contrato.update(novo);
                 }
             }
@@ -279,9 +298,11 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
                 if ("d".equals(e.op)) {
                     parcelas.remove(id);
                 } else {
-                    parcelas.put(id, new Parcela(LocalDate.parse(e.col("data_vencimento")).toEpochDay(),
+                    Parcela p = new Parcela(LocalDate.parse(e.col("data_vencimento")).toEpochDay(),
                             e.col("status"), new BigDecimal(e.col("valor_parcela")),
-                            new BigDecimal(e.col("valor_pago"))));
+                            new BigDecimal(e.col("valor_pago")));
+                    p.lsn = e.lsn;
+                    parcelas.put(id, p);
                 }
             }
             default -> {

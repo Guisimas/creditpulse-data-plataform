@@ -138,6 +138,7 @@ class CarteiraSqlTest {
         proposta(1, 10, "2026-03-01T10:00:00");
         proposta(2, 10, "2026-03-02T09:00:00");
         proposta(3, 10, "2026-03-02T09:30:00");
+        proposta(3, 10, "2026-03-02T09:30:00"); // repetida depois de uma falha: conta uma vez
         proposta(4, 11, "2026-02-01T09:30:00");
         Map<List<Object>, Row> f = montar().estado("cliente_features_calc", "cliente_id");
         Row c10 = f.get(List.of(10L));

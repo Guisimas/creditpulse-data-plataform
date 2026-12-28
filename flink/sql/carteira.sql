@@ -121,7 +121,8 @@ FROM posicao
 WHERE status = 'ativo'
 GROUP BY cliente_id;
 
--- Propostas do cliente nas 24 h simuladas até a mais recente (janela OVER sobre `criado_em`).
+-- Propostas do cliente nas 24 h simuladas até a mais recente (janela OVER sobre `criado_em`). O
+-- DISTINCT descarta a proposta entregue duas vezes depois de uma falha.
 CREATE TEMPORARY VIEW propostas_24h AS
 SELECT cliente_id, qtd_propostas_24h
 FROM (
@@ -129,7 +130,7 @@ FROM (
          ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY criado_em DESC) AS ordem
   FROM (
     SELECT cliente_id, criado_em,
-           CAST(COUNT(proposta_id) OVER (
+           CAST(COUNT(DISTINCT proposta_id) OVER (
              PARTITION BY cliente_id ORDER BY criado_em
              RANGE BETWEEN INTERVAL '1' DAY PRECEDING AND CURRENT ROW) AS INT) AS qtd_propostas_24h
     FROM proposta

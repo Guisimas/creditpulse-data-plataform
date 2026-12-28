@@ -7,16 +7,17 @@ vêm do relógio do Postgres; os da sonda, do relógio deste processo.
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Any
 
 from connect.latencia import Leitor, Medicao, percentil
 from flink import operar, sessao
 from flink.latencia import Amostrador, JanelaMovel
-from observability.monitor.metricas import Amostra, Fonte
+from observability.monitor.metricas import Amostra, Fonte, log
 
 JANELA_S = 300
 QUANTIS = (("0.5", 50), ("0.95", 95), ("0.99", 99))
@@ -186,14 +187,50 @@ def ler_fonte(conn: Any) -> list[Amostra]:
 
 # ------------------------------------------------------------------ componentes
 
+ESPERA_REINICIO_S = (10.0, 120.0)  # a primeira e a maior entre dois reinícios
+SCHEMA_INCOMPATIVEL = re.compile(r"(?i)incompatible|error code: (409|42\d)")
+
 
 class Conector:
-    def __init__(self, api: Any) -> None:
+    """Estado do conector. Uma tarefa em falha é religada, porque o Kafka Connect não faz isso.
+
+    Uma queda do banco de pouco mais de um minuto já basta para o Debezium desistir. A espera entre
+    as tentativas dobra até o teto. Schema incompatível fica como está: religar não resolve, e a
+    correção é de uma pessoa.
+    """
+
+    def __init__(self, api: Any, relogio: Callable[[], float] = time.monotonic) -> None:
         self.api = api
+        self.relogio = relogio
         self.reinicios = 0
+        self._espera = ESPERA_REINICIO_S[0]
+        self._ultimo: float | None = None
+
+    def _cuidar(self, estado: Mapping[str, Any] | None) -> None:
+        agora = self.relogio()
+        if not estado or "FAILED" not in (estado["conector"], *estado["tarefas"]):
+            # Só uma volta que dura zera a espera: a tarefa passa por RUNNING antes de cair de novo.
+            if self._ultimo is not None and agora - self._ultimo > 2 * ESPERA_REINICIO_S[1]:
+                self._ultimo, self._espera = None, ESPERA_REINICIO_S[0]
+            return
+        if SCHEMA_INCOMPATIVEL.search(estado["motivo"] or ""):
+            return
+        if self._ultimo is not None:
+            if agora - self._ultimo < self._espera:
+                return
+            self._espera = min(self._espera * 2, ESPERA_REINICIO_S[1])
+        self._ultimo = agora
+        try:
+            self.api.reiniciar_falhas()
+        except Exception as erro:  # noqa: BLE001  (o Connect pode recusar durante um rebalanceamento)
+            log.aviso("conector_nao_religado", str(erro))
+            return
+        self.reinicios += 1
+        log.aviso("conector_religado", estado["motivo"] or "", reinicios=self.reinicios)
 
     def __call__(self) -> list[Amostra]:
         estado = self.api.estado()
+        self._cuidar(estado)
         ativo = bool(estado and estado["conector"] == "RUNNING" and estado["tarefas"]
                      and all(t == "RUNNING" for t in estado["tarefas"]))
         return [Amostra("creditpulse_conector_ativo", int(ativo)),

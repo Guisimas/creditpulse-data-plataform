@@ -13,6 +13,8 @@ public class Parcela implements Serializable {
     public String status;
     public BigDecimal valorParcela;
     public BigDecimal valorPago;
+    /** O {@code lsn} da versão guardada: uma versão igual ou mais velha é repetição. */
+    public long lsn;
 
     public Parcela() {}
 

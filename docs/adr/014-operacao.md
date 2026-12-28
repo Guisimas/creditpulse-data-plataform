@@ -178,6 +178,41 @@ guardado por `make replay-ponto` ou do início da sessão.
 - **Limite conhecido:** os percentuais de provisão relidos são os atuais. Se a tabela mudar no meio da
   sessão, o replay aplica o valor novo também aos dias anteriores.
 
+### 14. O sistema se recupera sozinho das quedas comuns
+
+- **Jobs do Flink sem limite de tentativas.** Com 10 tentativas a cada 10 s, um banco fora do ar por
+  menos de 2 minutos encerrava o job de vez. A espera agora cresce de 1 s a 60 s, sem limite. Um defeito
+  permanente continua visível, porque o job fora do ar dispara alerta.
+- **Tarefa do conector religada pelo `monitor-saude`.** O teste com o banco fora por 90 s
+  (`connect/tests/test_reinicio_banco.py`) deixou a tarefa em `FAILED`, e o Kafka Connect não a religa. O
+  monitor faz isso, com espera de 10 s a 2 min. Ele nunca religa uma falha por schema incompatível, que
+  exige uma pessoa.
+- **Contêineres com `restart: unless-stopped`**, também para Redpanda, Kafka Connect e Flink. Limite: o
+  jobmanager não tem alta disponibilidade, então, se ele cair, os jobs somem e a sessão recomeça.
+
+### 15. Evento entregue duas vezes não muda resultado
+
+Depois de uma queda, a captura e o `validador` podem gravar de novo o que já tinham gravado, com outro
+offset.
+
+- `velocity` e `carteira` contam propostas distintas, e não mensagens. Antes, uma rajada de 4 propostas
+  repetidas viraria um alerta.
+- `posicao` compara também o `lsn` da linha: uma versão igual ou mais antiga que a guardada é
+  descartada. Só o offset não bastava, porque a repetição da captura vem com um novo.
+
+Alternativa descartada: gravar `valido.*` em transação. Somaria até 30 s de espera pelo checkpoint e
+estouraria a meta de latência.
+
+### 16. Testes de caos
+
+- **A janela aberta no caso 2.** Ao vivo, uma janela dura poucos segundos, menos que o intervalo entre
+  checkpoints. O teste para a fonte, grava uma rajada e espera um checkpoint que a inclua: com o tempo dos
+  eventos parado, a janela continua aberta. A referência sem falha é o replay dos mesmos eventos.
+- **`kill -9` pelo processo do host.** O Docker trata `docker kill` como parada manual e não religa o
+  contêiner.
+- **Rajada do próprio teste no caso 3**, para haver um alerta novo dentro do prazo. Não é ação humana.
+- **Um job com outro identificador reprova**, porque só aparece quando alguém o submete de novo.
+
 ## Consequências
 
 - O painel, os alertas e o monitor sobem pelo perfil `observabilidade`, separado do pipeline: sem ele,
