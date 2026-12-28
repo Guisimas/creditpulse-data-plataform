@@ -28,8 +28,10 @@ def _config() -> dict:
     cfg = config_reduzida_dict()
     cfg["ao_vivo"].update(segundos_por_dia=60, ritmo_originacao=20)
     cfg["rajadas"]["por_mes"] = 90
-    # O histórico reduzido origina pouco: só assim o segmento passa de 30 contratos em 7 dias.
-    cfg["concentracao_ao_vivo"].update(inicio_dia=2, fim_dia=10, multiplicador=80.0)
+    # O histórico reduzido origina pouco: só assim o segmento passa de 30 contratos em 7 dias. A
+    # concentração é curta porque o alerta só sai dois dias depois da última janela que disparou, e
+    # aqui isso é a do dia 8, a primeira sem contratos do retrato.
+    cfg["concentracao_ao_vivo"].update(inicio_dia=1, fim_dia=3, multiplicador=100.0)
     return cfg
 
 
