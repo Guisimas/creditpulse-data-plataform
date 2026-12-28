@@ -373,7 +373,7 @@
       "id": 5,
       "type": "stat",
       "title": "Lag do Flink (meta: < 1.000)",
-      "description": "Maior atraso entre os grupos, sem os marcadores de transação. O alerta dispara com 5 min seguidos acima da meta.",
+      "description": "Mensagens à espera há mais de 1 minuto no grupo mais atrasado, sem os marcadores de transação. O que chega entre dois checkpoints não conta. O alerta dispara com 5 min seguidos acima da meta.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2614,10 +2614,6 @@
         "groupMode": "default",
         "maxItems": 20,
         "sortOrder": 1,
-        "folder": {
-          "title": "CreditPulse",
-          "uid": "creditpulse"
-        },
         "stateFilter": {
           "firing": true,
           "pending": true,

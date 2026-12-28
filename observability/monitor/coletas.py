@@ -10,7 +10,8 @@ from __future__ import annotations
 import re
 import time
 import uuid
-from collections.abc import Callable, Iterable, Mapping
+from collections import deque
+from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Any
 
@@ -237,14 +238,37 @@ class Conector:
                 Amostra("creditpulse_conector_reinicios_total", self.reinicios)]
 
 
-def ler_lag(atraso: Callable[[Iterable[str]], dict[str, int | None]] = operar.atraso_por_grupo,
-            ) -> list[Amostra]:
-    """A mesma conta de `make streaming-status`; um grupo sem offsets fica sem série."""
-    lag = atraso(f"flink-{nome}" for nome in operar.ATIVOS)
-    if all(v is None for v in lag.values()):
-        raise RuntimeError("nenhum grupo respondeu")
-    return [Amostra("creditpulse_flink_lag_mensagens", v, (grupo,))
-            for grupo, v in lag.items() if v is not None]
+class Lag:
+    """Mensagens que esperam há mais de `ESPERA_S`; um grupo sem offsets fica sem série.
+
+    O Flink só confirma o offset quando um checkpoint termina. A conta de `make streaming-status`
+    inclui por isso até 30 s de tráfego já processado: ao vivo, passava de 1.000 com tudo em dia e
+    o alerta disparava. Aqui o fim da partição é o de um minuto atrás, o bastante para dois
+    checkpoints.
+    Um job parado, ou no ar sem avançar, continua aparecendo inteiro.
+    """
+
+    ESPERA_S = 60
+
+    def __init__(self, atraso: Callable[..., dict[str, int | None]] = operar.atraso_por_grupo,
+                 relogio: Callable[[], float] = time.monotonic) -> None:
+        self.atraso, self.relogio = atraso, relogio
+        self.fins: dict[tuple[str, int], deque[tuple[float, int]]] = {}
+
+    def _fim(self, topico: str, particao: int, alto: int) -> int:
+        agora = self.relogio()
+        fins = self.fins.setdefault((topico, particao), deque())
+        fins.append((agora, alto))
+        while len(fins) > 1 and fins[1][0] <= agora - self.ESPERA_S:
+            fins.popleft()
+        return fins[0][1]
+
+    def __call__(self) -> list[Amostra]:
+        lag = self.atraso([f"flink-{nome}" for nome in operar.ATIVOS], self._fim)
+        if all(v is None for v in lag.values()):
+            raise RuntimeError("nenhum grupo respondeu")
+        return [Amostra("creditpulse_flink_lag_mensagens", v, (grupo,))
+                for grupo, v in lag.items() if v is not None]
 
 
 def ler_checkpoints(flink: operar.Flink) -> list[Amostra]:
@@ -300,7 +324,7 @@ def montar(dsn_oltp: str, dsn_serving: str, bootstrap: str, registro: str,
             c, datetime.now(UTC), inicio_da_carga))),
         Fonte("oltp", no_banco(dsn_oltp, ler_fonte)),
         Fonte("conector", Conector(Connect(timeout=10))),
-        Fonte("lag", ler_lag),
+        Fonte("lag", Lag()),
         # Mais curto que os outros: o alerta compara a idade do checkpoint com dois intervalos de
         # 30 s, e a espera da coleta e da raspagem soma nela.
         Fonte("checkpoints", lambda: ler_checkpoints(flink), 5),

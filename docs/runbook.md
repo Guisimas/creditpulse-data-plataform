@@ -37,7 +37,9 @@ atraso couber na retenção.
 
 **Diagnóstico**
 
-1. `make streaming-status`: qual job atrasa, se está em `RUNNING` e quando foi o último checkpoint.
+1. `make streaming-status`: qual job atrasa, se está em `RUNNING` e quando foi o último checkpoint. O
+   `atraso` mostrado ali é maior que o do painel: inclui o que chegou desde o último checkpoint (ao
+   vivo, até uns 2.000 com tudo em dia). O painel só conta o que espera há mais de 1 minuto.
 2. Na interface do Flink (`http://localhost:8081`), o operador com contrapressão ou ocupado em 100%.
 3. No painel: vários jobs atrasados ao mesmo tempo apontam para o Postgres ou para a máquina, e não
    para um job. `docker stats` mostra se falta CPU.

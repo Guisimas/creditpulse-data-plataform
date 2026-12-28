@@ -36,7 +36,7 @@ METRICAS: dict[str, tuple[tuple[str, ...], str]] = {
     "creditpulse_carga_diaria_concluida_em": (("tabela",), "Instante da última carga diária"),
     "creditpulse_carga_diaria_atrasada": ((), "1 se passou das 8h de Brasília sem a carga do dia"),
     "creditpulse_flink_lag_mensagens": (
-        ("grupo",), "Mensagens a ler por grupo, sem os marcadores de transação"),
+        ("grupo",), "Mensagens à espera há mais de 1 min por grupo, sem os marcadores"),
     "creditpulse_flink_checkpoint_em": (
         ("job_name",), "Instante do último checkpoint concluído ou, sem nenhum, do início do job"),
     "creditpulse_fonte_ultima_gravacao_em": ((), "Instante da última gravação no oltp"),

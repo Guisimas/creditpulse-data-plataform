@@ -485,8 +485,13 @@ def _ha_registro(consumidor: Any, topico: str, particao: int, offset: int,
         consumidor.unassign()
 
 
-def atraso_por_grupo(grupos: Iterable[str]) -> dict[str, int | None]:
-    """Mensagens ainda não lidas por grupo de consumo `flink-<job>`."""
+def atraso_por_grupo(grupos: Iterable[str],
+                     fim: Callable[[str, int, int], int] = lambda _topico, _particao, alto: alto,
+                     ) -> dict[str, int | None]:
+    """Mensagens ainda não lidas por grupo de consumo `flink-<job>`.
+
+    `fim(topico, particao, alto)` diz até que offset contar; por padrão, até o fim da partição.
+    """
     from confluent_kafka import Consumer, ConsumerGroupTopicPartitions, TopicPartition
 
     from connect.topicos import admin_padrao
@@ -516,7 +521,7 @@ def atraso_por_grupo(grupos: Iterable[str]) -> dict[str, int | None]:
                 _, alto = consumidor.get_watermark_offsets(TopicPartition(tp.topic, tp.partition),
                                                            timeout=10)
                 total += atraso_da_particao(
-                    tp.offset, alto,
+                    tp.offset, fim(tp.topic, tp.partition, alto),
                     lambda tp=tp: _ha_registro(leitor, tp.topic, tp.partition, tp.offset))
             saida[grupo] = total
     finally:

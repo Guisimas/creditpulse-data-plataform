@@ -224,15 +224,40 @@ def test_reinicio_recusado_nao_esconde_o_estado_do_conector():
 def test_lag_por_grupo_sem_serie_para_quem_nao_respondeu():
     pedidos = []
 
-    def atraso(grupos):
+    def atraso(grupos, fim):
         pedidos.extend(grupos)
         return {"flink-validador": 7, "flink-posicao": None}
 
-    assert coletas.ler_lag(atraso) == [
+    assert coletas.Lag(atraso)() == [
         Amostra("creditpulse_flink_lag_mensagens", 7, ("flink-validador",))]
     assert pedidos == [f"flink-{j}" for j in operar.ATIVOS]
     with pytest.raises(RuntimeError):
-        coletas.ler_lag(lambda _: {"flink-validador": None})
+        coletas.Lag(lambda *_: {"flink-validador": None})()
+
+
+def _lag_ao_vivo(confirmado, ate_s=600):
+    """Lag a cada 15 s, com 40 mensagens por segundo e o offset confirmado dado por `confirmado`."""
+    agora = 0
+
+    def atraso(grupos, fim):
+        return {"flink-posicao": max(fim("t", 0, 40 * agora) - confirmado(agora), 0)}
+
+    coleta, medidas = coletas.Lag(atraso, relogio=lambda: agora), []
+    for agora in range(0, ate_s + 1, 15):  # noqa: B007
+        medidas.append(coleta()[0].valor)
+    return medidas
+
+
+def test_o_trafego_entre_dois_checkpoints_nao_conta_como_lag():
+    # Checkpoint a cada 30 s que leva 10 s: sem o desconto, o lag oscilaria até 1.600.
+    assert max(_lag_ao_vivo(lambda s: 40 * max((s - 10) // 30 * 30, 0))) == 0
+
+
+def test_job_que_parou_de_avancar_aparece_no_lag():
+    medidas = _lag_ao_vivo(lambda s: 40 * min(s, 120))
+    assert medidas[8] == 0
+    assert medidas[-1] == 40 * (600 - 60 - 120)
+    assert medidas[12:] == sorted(medidas[12:]), "só cresce enquanto o job não volta"
 
 
 def test_checkpoint_sem_nenhum_concluido_conta_do_inicio_do_job():

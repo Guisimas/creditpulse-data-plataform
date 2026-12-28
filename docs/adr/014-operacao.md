@@ -254,6 +254,19 @@ calculá-las.
 - **Resultado.** De 55.686 para 410 trocas de memtable, e o acúmulo inteiro lido em menos de 3 minutos
   ([medição](../evidencias/fase-5/rocksdb.md)).
 
+### 18. O lag do painel e do alerta desconta o tráfego entre checkpoints
+
+Com o pipeline em dia (p95 de 8,9 s), o alerta "Lag alto" disparou: o `carteira` oscilava até 2.200 e o
+`arquivamento` ficava perto de 1.500. O Flink só confirma o offset no fim do checkpoint, então o atraso do
+grupo inclui até 30 s de mensagens já processadas (ADR 012, decisão 14).
+
+- **Medida.** O `monitor-saude` compara o offset confirmado com o fim que a partição tinha há 1 minuto,
+  tempo de dois checkpoints. O limite não muda: 1.000 mensagens por 5 minutos.
+- **O que continua aparecendo.** Um job parado ou travado some do desconto depois de 1 minuto, e o lag
+  volta a crescer inteiro. O alerta passa a sair até 1 minuto mais tarde.
+- **Alternativa descartada:** o `pendingRecords` do leitor. Na `concentracao` travada (decisão 17), ele
+  marcava zero: tudo já tinha sido lido, e nada processado.
+
 ## Consequências
 
 - O painel, os alertas e o monitor sobem pelo perfil `observabilidade`, separado do pipeline: sem ele,
