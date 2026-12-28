@@ -70,6 +70,18 @@ class TiquesTest {
     }
 
     @Test
+    void fechamentoRepetidoOuAnteriorAoUltimoNaoGeraTique() throws Exception {
+        contrato(1, "r", 100, "ativo");
+        fechar("c", 1_000);
+        fechar("c", 2_000);
+        h.processWatermark(new Watermark(2_000));
+        fechar("c", 1_000);
+        fechar("c", 2_000);
+        h.processWatermark(new Watermark(3_000));
+        assertEquals(List.of("1@1000", "1@2000"), tiques());
+    }
+
+    @Test
     void versaoRepetidaNaoReabreOContrato() throws Exception {
         contrato(1, "r", 100, "ativo");
         contrato(1, "u", 500, "liquidado");

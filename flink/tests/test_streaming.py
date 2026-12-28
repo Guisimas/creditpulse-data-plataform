@@ -148,8 +148,9 @@ def test_reprocessar_tudo_reproduz_o_serving_sem_duplicar(s, tmp_path):
 
     from flink import operar
 
-    contar = "SELECT count(*) FROM serving.transicao_faixa"
-    antes_transicoes = executar_sql(s.dsn_serving_admin, contar)[0][0]
+    listar = ("SELECT contrato_id, faixa_anterior, faixa_nova, data_referencia "
+              "FROM serving.transicao_faixa ORDER BY contrato_id, data_referencia")
+    antes_transicoes = executar_sql(s.dsn_serving_admin, listar)
     antes = _relatorio(s)
     api = s.api()
     for job in operar.ativos(api).values():
@@ -177,4 +178,4 @@ def test_reprocessar_tudo_reproduz_o_serving_sem_duplicar(s, tmp_path):
     depois = _esperar_reconciliado(s)
     assert depois["por_modalidade"] == antes["por_modalidade"]
     # Sem estado, a posição recomeça pela linha de base: nenhuma transição nova nem repetida.
-    assert executar_sql(s.dsn_serving_admin, contar)[0][0] == antes_transicoes
+    assert executar_sql(s.dsn_serving_admin, listar) == antes_transicoes

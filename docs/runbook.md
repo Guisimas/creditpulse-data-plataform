@@ -22,7 +22,7 @@ tópicos (7 dias).
 | [Schema incompatível](#schema-incompativel) | só a falha, no teste `connect/tests/test_captura.py` |
 | [DLQ crescendo](#dlq-crescendo) | injeção e reprocessamento na fase 3; o alerta, ainda não |
 | [Carga diária atrasada](#carga-diaria-atrasada) | **não testado até a fase 6** |
-| [Conector parado](#conector-parado) | reinício automático, em `connect/tests/test_reinicio_banco.py` |
+| [Conector parado](#conector-parado) | reinício automático, em `connect/tests/test_captura.py` |
 | [Slot de replicação](#slot-de-replicacao) | remoção e retrato novo, nos testes da fase 2 |
 | [Job do Flink](#job-do-flink) | queda e retomada, nas fases 3 e 5 |
 | [Replay](#replay) | teste automático de igualdade (`flink/tests/test_replay_igualdade.py`) |

@@ -109,10 +109,9 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             // O tique é só um temporizador no commit_em do fechamento (ADR 012, decisão 13): sem
             // buffer e sem escrita de estado. Os temporizadores ficam na heap e um repetido no
             // mesmo instante é o mesmo temporizador. Os disparos seguem a ordem dos instantes, então
-            // ele recalcula depois dos eventos anteriores ao fechamento e antes dos seguintes.
-            if (!superado(e.commitEm, ctx)) {
-                ctx.timerService().registerEventTimeTimer(e.commitEm);
-            }
+            // ele recalcula depois dos eventos anteriores ao fechamento e antes dos seguintes. O que
+            // chega atrasado também vale: com o fluxo parado, o watermark já passou do fechamento.
+            ctx.timerService().registerEventTimeTimer(e.commitEm);
             return;
         }
         buffer.add(e);
@@ -124,20 +123,6 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             ctx.timerService().registerEventTimeTimer(e.commitEm);
             proximo.update(e.commitEm);
         }
-    }
-
-    /** Um tique repetido e atrasado: já passou o fechamento de um dia mais novo que o dele. */
-    private boolean superado(long instante, ReadOnlyContext ctx) throws Exception {
-        long watermark = ctx.timerService().currentWatermark();
-        if (instante > watermark) {
-            return false;
-        }
-        for (Map.Entry<Long, Long> f : ctx.getBroadcastState(FECHAMENTOS).immutableEntries()) {
-            if (f.getValue() > instante && f.getValue() <= watermark) {
-                return true;
-            }
-        }
-        return false;
     }
 
     @Override
@@ -178,8 +163,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
     /**
      * O disparo vale como tique se o instante é o {@code commit_em} de um fechamento e se nenhum
      * grupo de eventos igual ou mais novo já foi aplicado. Um disparo de evento repetido nunca
-     * coincide com um fechamento e não recalcula. O tique repetido e atrasado nem chega a ser
-     * agendado ({@link #superado}).
+     * coincide com um fechamento e não recalcula. O tique repetido não chega
+     * aqui: {@link Tiques} gera os de cada fechamento uma vez.
      */
     private boolean tiqueVale(long instante, OnTimerContext ctx) throws Exception {
         Long ultimo = ultimoGrupo.value();

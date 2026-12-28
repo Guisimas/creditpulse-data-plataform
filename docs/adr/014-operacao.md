@@ -168,6 +168,10 @@ anterior.
   aplica só o que vai até o seu instante.
 - **Tiques na ordem do banco.** O fechamento espera os contratos gravados antes dele (`EmOrdem`), sem
   atraso a mais, porque a posição já esperava o mesmo watermark.
+- **Atrasado não é repetido.** Com o fluxo parado, o watermark segue o relógio e os fechamentos chegam
+  à `posicao` já atrasados. O contrato os descartava como se fossem repetição, e a transição saía no
+  último dia da sequência; relida, saía no dia certo, e sobravam as duas. Agora quem descarta a
+  repetição é o operador dos tiques, que guarda o último fechamento processado.
 - **Originação do `concentracao`.** Contratos e clientes deixam de ser duas tabelas unidas por um join
   comum, que entregava os contratos fora de ordem e fazia a janela descartá-los. É o risco que o ADR
   012 (decisão 12) deixou para esta fase.
@@ -195,7 +199,7 @@ guardado por `make replay-ponto` ou do início da sessão.
   menos de 2 minutos encerrava o job de vez. A espera agora cresce de 1 s a 60 s, sem limite. Um defeito
   permanente continua visível, porque o job fora do ar dispara alerta.
 - **Tarefa do conector religada pelo `monitor-saude`.** O teste com o banco fora por 90 s
-  (`connect/tests/test_reinicio_banco.py`) deixou a tarefa em `FAILED`, e o Kafka Connect não a religa. O
+  (`connect/tests/test_captura.py`) deixou a tarefa em `FAILED`, e o Kafka Connect não a religa. O
   monitor faz isso, com espera de 10 s a 2 min. Ele nunca religa uma falha por schema incompatível, que
   exige uma pessoa.
 - **Contêineres com `restart: unless-stopped`**, também para Redpanda, Kafka Connect e Flink. Limite: o
