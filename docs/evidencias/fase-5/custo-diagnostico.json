@@ -1,0 +1,15 @@
+{
+  "consulta": "Cost Management API (ActualCost), por resource group e serviço, em BRL",
+  "momento": "2026-12-28T18:20:00+00:00",
+  "dia": "2026-12-28",
+  "por_servico_brl": {
+    "Virtual Machines (VM de validação)": 2.9937,
+    "Storage (disco da VM)": 0.8746,
+    "Virtual Network (IP da VM)": 0.0721,
+    "Storage (ambiente)": 0.0321,
+    "Key Vault": 0.0029,
+    "Postgres, Functions, Event Grid e Log Analytics": 0.0
+  },
+  "total_brl": 3.9754,
+  "observacao": "Valor apurado até o momento da consulta. A sessão de diagnóstico foi de 05:31Z a 07:22Z; a validação da fase começou no mesmo dia, às 16:44Z, e o Azure não separa as duas. O total do dia, com as duas, fica em custo.json."
+}

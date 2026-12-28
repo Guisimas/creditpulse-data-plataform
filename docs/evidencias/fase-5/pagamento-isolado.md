@@ -77,3 +77,18 @@ também estavam ociosas.
 
 - `pagamento-isolado-antes.json`: relatório, com conexões e watermarks a cada 30 s.
 - `pagamento-isolado-antes-socket.txt`: mudanças de estado das conexões presas, sem endereços.
+
+## Depois da correção (28/12/2026, UTC)
+
+Mesmo ambiente no Azure, mesmo teste, com o código novo. Fonte parada desde 17:20:50 e última gravação no
+`serving` pelo menos 21 min antes. O pagamento é do contrato 7896, de `mais_90` para `61_90`.
+
+| Job | Tabela | Antes | Depois | Limite |
+|---|---|---|---|---|
+| `posicao` | `posicao_contrato` | 1.012,0 s | **21,5 s** | 60 s |
+| `carteira` | `posicao_carteira` | 1.011,0 s | **21,0 s** | 60 s |
+| `espelho` | `transicao_faixa` | nunca chegou | **37,1 s** | 60 s |
+
+Nenhuma das 7 conexões com o banco retransmitiu, e nenhuma gravação falhou. As duas esperas de 10 s (ADR
+014, decisão 10) explicam ~20 s; no `espelho` entra também a espera pelo checkpoint que fecha a transação.
+Relatório: `pagamento-isolado-depois.json`.

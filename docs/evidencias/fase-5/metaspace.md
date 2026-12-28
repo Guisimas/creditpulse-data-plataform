@@ -59,3 +59,22 @@ estáveis a partir da segunda.
   chegaram ao processo coladas numa só. A causa já estava no despejo da 2ª carga.
 
 O despejo tem dados e senhas em memória: não saiu da VM e foi apagado depois da análise.
+
+## Depois da correção (28/12/2026, UTC)
+
+Cinco recargas dos sete jobs no mesmo TaskManager (processo 32006, no ar desde 17:34:54), com coleta
+completa antes de cada medição e o mesmo limite de 256 MiB. Cada carga fica 320 s no ar antes da seguinte,
+para vencer o cache de classes geradas do Flink (5 min).
+
+| Carga | Metaspace (MB) | Classes |
+|---|---|---|
+| 1ª | 207,0 | 32.190 |
+| 2ª | 190,7 | 30.564 |
+| 3ª | 173,5 | 28.137 |
+| 4ª | 190,3 | 30.491 |
+| 5ª | 174,5 | 28.186 |
+| 6ª | 191,0 | 30.477 |
+
+Da 2ª para a 6ª, o Metaspace varia +0,15% e as classes, -0,28%; o limite é 5%. A alternância entre dois
+patamares não cresce: as cargas pares e as ímpares ficam, cada uma, no mesmo valor. Relatório:
+`metaspace-depois.json`.
