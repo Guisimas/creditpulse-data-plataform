@@ -1,7 +1,7 @@
 # ADR 014 — Operação de produção (fase 5)
 
-- **Status**: aceito, em implementação. Nada foi validado na nuvem ainda
-  (`docs/evidencias/fase-5/`).
+- **Status**: aceito, em implementação. Na nuvem só foi feito o diagnóstico das pendências; as
+  correções ainda não foram validadas lá (`docs/evidencias/fase-5/`).
 - **Data**: 2026-12-27
 
 ## Contexto
@@ -113,6 +113,33 @@ Em 27/12/2026 a VM ficou quase 9 h ligada sem uso depois da suíte. A criação 
 desligamento para até 12 h depois. Se a programação falhar, o comando avisa que a VM está ligada e
 termina em erro. O desligamento para só a cobrança da VM; disco, IP e Postgres continuam cobrados
 até a remoção, que segue obrigatória.
+
+### 10. Ociosidade de 10 s no `validador` e no `posicao`
+
+Sem eventos novos, cada um dos dois jobs segura o último evento pelo tempo de ociosidade antes de
+liberá-lo, para manter a ordem (ADR 012, decisão 10). Com 30 s em cada um, um pagamento isolado
+esperava 60 s só nisso, e o limite aceito é de 60 s até o `serving`. Por decisão do responsável
+(28/12/2026), a ociosidade cai para 10 s e o limite não muda: a espera vira 20 s, e sobram 40 s para o
+checkpoint que libera a transição (até 30 s) e a gravação.
+
+**Custo**: um evento que chegue depois de mais de 10 s de silêncio pode encontrar o watermark à frente
+dele. Ele continua sendo processado, mas deixa de ser esperado na ordem. A captura leva cerca de 1 s,
+bem abaixo disso. Com tráfego contínuo nada muda. Os jobs SQL seguem com 30 s.
+
+Alternativa descartada: manter 30 s e subir o limite para 2 minutos.
+
+### 11. Conexão com limite de espera e driver do Postgres fora do jar
+
+As duas causas foram confirmadas na nuvem (`docs/evidencias/fase-5/pagamento-isolado.md` e
+`metaspace.md`).
+
+- **Conexão**: a rede corta conexões ociosas sem avisar, e o TCP levava ~16 min para desistir, mais que
+  os 10 min da transação do Kafka. Os jobs passam a usar keepalive (60 s, pelo `sysctls` do compose) e
+  30 s de limite por comando. Trocar só o limite do sistema (`tcp_retries2`) deixaria a conexão morrer
+  e atrasaria todo pagamento isolado; alongar a transação só esconderia a perda.
+- **Driver**: dentro do jar, cada job registrava o seu driver no `DriverManager` da JVM, que prendia as
+  classes do job depois de encerrado. O driver passa para `/opt/flink/lib`, um só para todos. Subir o
+  teto do Metaspace foi descartado, porque só adiaria a queda.
 
 ## Consequências
 

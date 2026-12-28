@@ -87,6 +87,14 @@ def _preparar_serving(dsn_admin: str) -> tuple[str, str]:
     return dsn, dsn_flink
 
 
+def _sysctls_do_compose() -> dict[str, int]:
+    """Os mesmos tempos de keepalive do ambiente de verdade."""
+    import yaml
+
+    compose = yaml.safe_load((RAIZ / "docker-compose.yml").read_text(encoding="utf-8"))
+    return compose["services"]["taskmanager"]["sysctls"]
+
+
 @pytest.fixture(scope="session")
 def pilha_flink(captura: Pilha) -> Iterator[Streaming]:  # noqa: F811
     from testcontainers.core.container import DockerContainer
@@ -128,7 +136,7 @@ def pilha_flink(captura: Pilha) -> Iterator[Streaming]:  # noqa: F811
         )
         taskmanager = (
             DockerContainer(str(imagem)).with_network(rede).with_envs(**ambiente)
-            .with_command("taskmanager")
+            .with_command("taskmanager").with_kwargs(sysctls=_sysctls_do_compose())
         )
         with jobmanager as jm:
             url = f"http://{jm.get_container_host_ip()}:{jm.get_exposed_port(8081)}"

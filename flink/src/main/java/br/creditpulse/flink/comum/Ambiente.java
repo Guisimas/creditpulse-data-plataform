@@ -14,12 +14,16 @@ import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 /**
  * Configuração comum dos jobs: checkpoint de 30 s
  * EXACTLY_ONCE, RocksDB incremental, reinício fixed-delay 10 × 10 s, paralelismo 1 e watermark com
- * ociosidade de 30 s em toda fonte.
+ * ociosidade de 10 s nas fontes dos jobs Java.
  */
 public final class Ambiente {
 
     public static final Duration CHECKPOINT = Duration.ofSeconds(30);
-    public static final Duration OCIOSIDADE = Duration.ofSeconds(30);
+    /**
+     * Um evento isolado espera a ociosidade no validador e outra vez na posição, antes de ser gravado:
+     * com 30 s em cada um, só essa espera passava dos 60 s aceitos (ADR 014, decisão 10).
+     */
+    public static final Duration OCIOSIDADE = Duration.ofSeconds(10);
 
     private Ambiente() {}
 
@@ -83,7 +87,7 @@ public final class Ambiente {
     }
 
     /**
-     * Watermark com atraso fixo sobre o tempo de evento que, depois de 30 s sem eventos, avança com o
+     * Watermark com atraso fixo sobre o tempo de evento que, depois de {@link #OCIOSIDADE} sem eventos, avança com o
      * tempo de processamento ({@link AvancoOcioso}), para nunca reter os últimos eventos.
      */
     public static <T> WatermarkStrategy<T> watermark(
