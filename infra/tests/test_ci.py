@@ -115,3 +115,14 @@ def test_so_o_plano_pode_pedir_o_token_da_nuvem():
 def test_java_roda_a_suite_completa():
     [comando] = [p for p in CI["jobs"]["java"]["steps"] if "run" in p]
     assert comando["run"] == "mvn -B verify" and comando["working-directory"] == "flink"
+
+
+def test_plano_so_roda_neste_repositorio_e_com_actions_fixadas():
+    plano = CI["jobs"]["plano"]
+    assert plano["permissions"] == {"contents": "read", "id-token": "write"}
+    assert "head.repo.full_name == github.repository" in plano["if"]
+    assert "refs/heads/main" in plano["if"]
+    actions = [p["uses"] for p in plano["steps"] if "uses" in p]
+    assert actions and all(re.search(r"@[0-9a-f]{40}$", a) for a in actions)
+    assert not any("upload-artifact" in a for a in actions)
+    assert not plano.get("continue-on-error")
