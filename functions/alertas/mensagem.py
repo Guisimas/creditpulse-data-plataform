@@ -37,6 +37,7 @@ LIMITE_RODAPE = 2048
 LIMITE_TOTAL = 6000
 
 _CPF_EM_CLARO = re.compile(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}")
+_FORMATACAO = re.compile(r"[\\*_~|>#`]")
 _WEBHOOK = re.compile(r"discord(app)?\.com/api/webhooks", re.IGNORECASE)
 
 
@@ -104,14 +105,30 @@ def entidade_exibida(entidade_tipo: str, entidade_id: str) -> str:
     return entidade_id
 
 
+def escapar(valor: Any) -> str:
+    """Texto que o Discord mostra como está: sem isso, `***.` da máscara do CPF vira negrito.
+
+    Vai só na mensagem. O valor guardado no serving e o que a API devolve não mudam.
+    """
+    return _FORMATACAO.sub(r"\\\g<0>", str(valor))
+
+
 def _metricas(metricas: Mapping[str, Any]) -> str:
     if not metricas:
         return "—"
-    return "\n".join(f"{chave}: {valor}" for chave, valor in sorted(metricas.items()))
+    return "\n".join(f"{escapar(chave)}: {escapar(valor)}"
+                     for chave, valor in sorted(metricas.items()))
 
 
 def _cortar(texto: str, limite: int) -> str:
-    return texto if len(texto) <= limite else texto[: limite - 1] + "…"
+    """Corta o texto já escapado, porque as barras contam no limite do Discord."""
+    if len(texto) <= limite:
+        return texto
+    corte = texto[: limite - 1]
+    barras = len(corte) - len(corte.rstrip("\\"))
+    if barras % 2:  # a última barra perdeu o caractere que escapava
+        corte = corte[:-1]
+    return corte + "…"
 
 
 def _com_resto(linhas: list[str], total: int) -> str:
@@ -132,11 +149,11 @@ def corpo_alerta(alerta: Mapping[str, Any]) -> dict[str, Any]:
     tipo, severidade = alerta["tipo"], alerta["severidade"]
     entidade = entidade_exibida(alerta["entidade_tipo"], str(alerta["entidade_id"]))
     embed = {
-        "title": _cortar(f"{TITULOS.get(tipo, tipo)} · {severidade}", LIMITE_TITULO),
-        "description": _cortar(str(alerta["descricao"]), LIMITE_DESCRICAO),
+        "title": _cortar(f"{TITULOS.get(tipo) or escapar(tipo)} · {severidade}", LIMITE_TITULO),
+        "description": _cortar(escapar(alerta["descricao"]), LIMITE_DESCRICAO),
         "color": CORES.get(severidade, CORES["INFO"]),
         "fields": [
-            {"name": "Entidade", "value": f"{alerta['entidade_tipo']} {entidade}",
+            {"name": "Entidade", "value": f"{alerta['entidade_tipo']} {escapar(entidade)}",
              "inline": True},
             {"name": "Janela",
              "value": _janela(alerta.get("janela_inicio"), alerta.get("janela_fim")),
@@ -155,8 +172,9 @@ def corpo_resumo(resumo: Resumo) -> dict[str, Any]:
     titulo = f"{TITULOS['FAIXA_ATRASO']} · {resumo.data_referencia.strftime('%d/%m/%Y')}"
     if resumo.complemento > 0:
         titulo += f" (complemento {resumo.complemento})"
-    segmentos = [f"{s.modalidade}/{s.uf}: {s.qtd}" for s in resumo.segmentos[:MAX_SEGMENTOS]]
-    contratos = [f"contrato {c.contrato_id}: {reais(c.saldo)}"
+    segmentos = [f"{escapar(s.modalidade)}/{escapar(s.uf)}: {s.qtd}"
+                 for s in resumo.segmentos[:MAX_SEGMENTOS]]
+    contratos = [f"contrato {escapar(c.contrato_id)}: {reais(c.saldo)}"
                  for c in resumo.contratos[:MAX_CONTRATOS]]
     plural = "contrato" if resumo.qtd_contratos == 1 else "contratos"
     embed = {

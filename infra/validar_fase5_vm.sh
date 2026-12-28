@@ -67,19 +67,6 @@ sys.exit(0 if jobs and all(j["atraso_mensagens"] == 0 for j in jobs) else 1)' 2>
     p "atraso_zero"
 }
 
-contrato_ativo() {  # um contrato ativo com parcela a vencer
-    uv run python -c '
-from psycopg import connect
-from db.conexao import dsn_debezium
-from simulator.pagamento_marcado import dia_corrente
-with connect(dsn_debezium()) as c:
-    print(c.execute(
-        "SELECT co.contrato_id FROM core.contrato co WHERE co.status = %s AND EXISTS ("
-        "SELECT 1 FROM core.parcela p WHERE p.contrato_id = co.contrato_id AND p.status = %s "
-        "AND p.data_vencimento > %s) ORDER BY 1 DESC LIMIT 1",
-        ("ativo", "aberta", dia_corrente(c))).fetchone()[0])'
-}
-
 subir_pilha() {
     exigir seed make seed
     exigir flink-build make flink-build
@@ -91,8 +78,6 @@ subir_pilha() {
 }
 
 pagamento_isolado() {  # pagamento_isolado <sufixo>
-    local contrato
-    contrato=$(contrato_ativo) || { p "sem contrato para o pagamento isolado"; exit 1; }
     p "20 min sem tráfego antes do pagamento isolado"
     sleep 1260
     # Estado das conexões do TaskManager com o banco: mostra a retransmissão numa conexão morta.
@@ -101,7 +86,7 @@ pagamento_isolado() {  # pagamento_isolado <sufixo>
         timeout 1500 bash -c 'while :; do date -u +%FT%TZ; ss -tnoi "dport = :5432"; sleep 5; done' \
         > "$L/socket-$1.log" 2>&1 &
     local sonda=$!
-    rodar "pagamento-isolado-$1" make pagamento-isolado CONTRATO="$contrato" \
+    rodar "pagamento-isolado-$1" make pagamento-isolado \
         SAIDA="$EV/pagamento-isolado-$1.json"
     kill "$sonda" 2>/dev/null; wait "$sonda" 2>/dev/null
 }

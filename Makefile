@@ -59,7 +59,7 @@ DURACAO_S ?= 1800
 	vm-validacao-up vm-validacao-down \
 	consumo-up consumo-down consumo-build funcao-publicar api-contrato api-carga \
 	alertas-entrega alertas-reenviar pagamento-marcado over90-referencia \
-	recarregar-jobs rajada-marcada serving-retrato serving-comparar \
+	recarregar-jobs pagamento-isolado rajada-marcada serving-retrato serving-comparar \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -253,6 +253,11 @@ recarregar-jobs:
 	$(PY) flink.recarga --vezes $(VEZES) $(if $(SAIDA),--saida $(SAIDA),)
 
 # Provoca na hora uma rajada de propostas; guarde a SAIDA para o `alertas-conferir MARCADAS=...`.
+# Um pagamento depois de 20 min sem tráfego: demora até as tabelas de três jobs do serving.
+pagamento-isolado:
+	$(PY) flink.pagamento_isolado $(if $(CONTRATO),--contrato $(CONTRATO),) \
+		$(if $(SAIDA),--saida $(SAIDA),)
+
 rajada-marcada:
 	$(PY) simulator.rajada_marcada --tipo $(TIPO) $(if $(SAIDA),--saida $(SAIDA),)
 

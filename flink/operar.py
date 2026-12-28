@@ -223,6 +223,12 @@ class Flink:
         caminho = f"/taskmanagers/{urllib.parse.quote(tm, safe='')}/metrics?get={consulta}"
         return {m["id"]: float(m["value"]) for m in self._pedir("GET", caminho) or []}
 
+    def watermarks(self, jid: str, vid: str) -> list[int | None]:
+        """Watermark de cada subtarefa, em ms; None se ela ainda não tem um."""
+        bruto = self._pedir("GET", f"/jobs/{jid}/vertices/{vid}/watermarks") or []
+        valores = {int(m["id"].split(".", 1)[0]): int(m["value"]) for m in bruto}
+        return [v if v > -(2**63) else None for _, v in sorted(valores.items())]
+
     def causa_raiz(self, jid: str) -> str:
         excecoes = self._pedir("GET", f"/jobs/{jid}/exceptions") or {}
         historico = excecoes.get("exceptionHistory", {}).get("entries", [])

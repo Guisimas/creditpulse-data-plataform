@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
@@ -39,6 +40,31 @@ def _resumo(qtd: int = 7, segmentos: int = 3, complemento: int = 0) -> mensagem.
     )
 
 
+_ESCAPE = re.compile(r"\\([^0-9A-Za-z\s])")
+_MARCAS = (r"\*\*(.+?)\*\*", r"__(.+?)__", r"~~(.+?)~~", r"\|\|(.+?)\|\|", r"`(.+?)`",
+           r"\*(.+?)\*", r"_(.+?)_", r"^>\s(.*)$", r"^#{1,3}\s(.*)$")
+
+
+def _exibido(texto: str) -> str:
+    """O que o leitor vê no canal: os sinais de formatação somem, os escapados ficam."""
+    guardados: list[str] = []
+
+    def guardar(achado: re.Match) -> str:
+        guardados.append(achado.group(1))
+        return chr(0xE000 + len(guardados) - 1)
+
+    texto = _ESCAPE.sub(guardar, texto)
+    for marca in _MARCAS:
+        texto = re.sub(marca, r"\1", texto, flags=re.MULTILINE | re.DOTALL
+                       if not marca.startswith("^") else re.MULTILINE)
+    return re.sub("[\ue000-\uf8ff]", lambda a: guardados[ord(a.group()) - 0xE000], texto)
+
+
+def _campos(corpo) -> dict[str, str]:
+    (embed,) = corpo["embeds"]
+    return {c["name"]: c["value"] for c in embed["fields"]}
+
+
 def _texto(corpo) -> str:
     return json.dumps(corpo, ensure_ascii=False)
 
@@ -52,9 +78,9 @@ def test_alerta_de_rajada_segue_o_contrato():
     assert embed["description"] == "8 propostas do mesmo CPF em 10 min"
     assert embed["color"] == 0xC0392B == 12597547
     campos = {c["name"]: c["value"] for c in embed["fields"]}
-    assert campos["Entidade"] == "cpf ***.118.279-**"
+    assert _exibido(campos["Entidade"]) == "cpf ***.118.279-**"
     assert campos["Janela"] == "05/01/2026 14:42 a 15:01"  # horário de Brasília
-    assert campos["Métricas"] == "limite: 5\nqtd_propostas: 8"
+    assert _exibido(campos["Métricas"]) == "limite: 5\nqtd_propostas: 8"
     assert campos["Detectado em"] == "05/01/2026 15:01"
     assert embed["footer"]["text"] == f"alerta {ALERTA['alerta_id']} · velocity-v1"
 
@@ -167,3 +193,62 @@ def test_limites_do_discord(embed, trecho):
 def test_nenhuma_url_de_webhook_no_corpo():
     for corpo in (mensagem.corpo_alerta(ALERTA), mensagem.corpo_resumo(_resumo(qtd=30))):
         assert "webhooks" not in _texto(corpo)
+
+
+MASCARA = "***.456.789-**"
+
+
+def test_leitor_do_teste_enxerga_a_formatacao():
+    # Sem escape, a máscara perde asteriscos: é o defeito que os testes abaixo barram.
+    assert _exibido(MASCARA) != MASCARA
+    assert _exibido("# título") == "título" and _exibido("a_b_c") == "abc"
+
+
+def test_mascara_do_cpf_aparece_inteira():
+    corpo = mensagem.corpo_alerta(ALERTA | {
+        "entidade_id": MASCARA,
+        "descricao": f"8 propostas do CPF {MASCARA} em 10 min",
+        "metricas": {"cpf": MASCARA, "outro": MASCARA},
+    })
+    assert _exibido(_campos(corpo)["Entidade"]) == f"cpf {MASCARA}"
+    assert _exibido(corpo["embeds"][0]["description"]) == f"8 propostas do CPF {MASCARA} em 10 min"
+    assert _exibido(_campos(corpo)["Métricas"]) == f"cpf: {MASCARA}\noutro: {MASCARA}"
+
+
+@pytest.mark.parametrize("texto", [
+    "*a* **b**", "_a_ __b__", "~~a~~", "||a||", "`a`", "> citação", "# título", "c:\\*x*", "\\",
+])
+def test_nenhum_sinal_vira_formatacao(texto):
+    corpo = mensagem.corpo_alerta(ALERTA | {"descricao": texto, "metricas": {"m": texto}})
+    assert _exibido(corpo["embeds"][0]["description"]) == texto
+    assert _exibido(_campos(corpo)["Métricas"]) == f"m: {texto}"
+
+
+@pytest.mark.parametrize("sobra", range(4))
+def test_corte_depois_do_escape_sem_barra_solta(sobra):
+    descricao = "x" * sobra + "*" * 5000
+    corpo = mensagem.corpo_alerta(ALERTA | {"descricao": descricao, "metricas": {"m": descricao}})
+    mensagem.conferir_limites(corpo)
+    for texto, limite in ((corpo["embeds"][0]["description"], 4096),
+                          (_campos(corpo)["Métricas"], 1024)):
+        assert limite - 1 <= len(texto) <= limite
+        exibido = _exibido(texto)
+        assert exibido.endswith("*…") and "\\" not in exibido
+
+
+def test_resumo_sem_formatacao_acidental():
+    resumo = mensagem.Resumo(
+        resumo_id="r", data_referencia=date(2026, 3, 2), complemento=0, qtd_contratos=1,
+        saldo_total=Decimal("10"), segmentos=[mensagem.Segmento("cartao_de_credito", "S_P_", 1)],
+        contratos=[mensagem.ContratoResumo("9_9_9", Decimal("10"))])
+    corpo = mensagem.corpo_resumo(resumo)
+    assert _exibido(_campos(corpo)["Segmentos"]) == "cartao_de_credito/S_P_: 1"
+    assert _exibido(_campos(corpo)["Maiores saldos"]) == "contrato 9_9_9: R$ 10,00"
+    assert _exibido(corpo["embeds"][0]["description"]) == "1 contrato · saldo devedor de R$ 10,00"
+
+
+def test_alerta_original_nao_muda():
+    alerta = ALERTA | {"entidade_id": MASCARA}
+    copia = json.loads(json.dumps(alerta, default=str))
+    mensagem.corpo_alerta(alerta)
+    assert json.loads(json.dumps(alerta, default=str)) == copia
