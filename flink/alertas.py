@@ -1,6 +1,7 @@
 """Conferência dos alertas de rajada e de concentração de uma sessão ao vivo.
 
-Uso: python -m flink.alertas [--desde AAAA-MM-DD] [--ate AAAA-MM-DD] [--saida ARQUIVO]
+Uso: python -m flink.alertas [--desde AAAA-MM-DD] [--ate AAAA-MM-DD]
+                              [--marcadas ARQUIVO ...] [--saida ARQUIVO]
 
 1. Recalcula, com a mesma semente e as mesmas funções do simulador (`simulator.dominio.rajadas`),
    a agenda das rajadas dos dias ao vivo (por padrão, os dias fechados depois do fim do
@@ -10,6 +11,8 @@ Uso: python -m flink.alertas [--desde AAAA-MM-DD] [--ate AAAA-MM-DD] [--saida AR
 3. Casa cada rajada com os alertas `VELOCITY_CHECK` de `serving.alerta` pela entidade e pela
    sobreposição de janela, e confere o `alerta_id` (UUID v5 sobre o `cliente_id`, nunca o CPF).
    Alerta de rajada sem rajada sobreposta é falso; a meta é menos de 1 por hora simulada.
+   As rajadas provocadas de propósito (saídas de `make rajada-marcada`) entram em `--marcadas`:
+   também precisam ter gerado alerta, e o alerta delas não conta como falso.
 4. Confere que o período de concentração gerou alerta para o segmento injetado e nenhum outro
    segmento recebeu alerta de concentração no período.
 
@@ -69,6 +72,11 @@ class RajadaAgendada:
     entidade: str | None = None  # cliente_id ou dispositivo_id, descoberto no banco
     cpf_mascarado: str | None = None
     alertas: list[str] = field(default_factory=list)
+    marcada: bool = False  # provocada por `make rajada-marcada`, fora da agenda do simulador
+
+    @property
+    def rotulo(self) -> str:
+        return f"marcada#{self.indice}" if self.marcada else f"{self.dia}#{self.indice}"
 
 
 def agenda_rajadas(cfg: Mapping[str, Any], dias: Iterable[date]) -> list[RajadaAgendada]:
@@ -87,6 +95,21 @@ def agenda_rajadas(cfg: Mapping[str, Any], dias: Iterable[date]) -> list[RajadaA
                                          _utc(instante(dia, inicio)),
                                          _utc(instante(dia, inicio + janela))))
     return agenda
+
+
+def ler_marcadas(caminhos: Iterable[Path]) -> list[RajadaAgendada]:
+    """As saídas de `simulator.rajada_marcada`, com a entidade já conhecida."""
+    marcadas = []
+    for i, caminho in enumerate(caminhos):
+        try:
+            d = json.loads(caminho.read_text(encoding="utf-8"))
+            inicio, fim = (_utc(datetime.fromisoformat(d[c])) for c in ("inicio", "fim"))
+            marcadas.append(RajadaAgendada(inicio.date(), i, d["tipo"], d["propostas"], inicio, fim,
+                                           entidade=d["entidade_id"], marcada=True))
+        except (OSError, ValueError, KeyError, TypeError) as erro:
+            raise ValueError(f"rajada marcada ilegível em {caminho}: "
+                             f"{type(erro).__name__}") from None
+    return marcadas
 
 
 def periodo_concentracao(cfg: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -158,7 +181,7 @@ def relatorio(agenda: list[RajadaAgendada], alertas: list[Alerta], dias: list[da
     casamento = casar_rajadas(agenda, alertas)
     horas = 24 * len(dias)
     falsos_por_hora = len(casamento["falsos"]) / horas if horas else 0.0
-    sem_alerta = [f"{r.dia}#{r.indice}" for r in agenda if not r.alertas]
+    sem_alerta = [r.rotulo for r in agenda if not r.alertas]
     concentracao = conferir_concentracao(periodo, alertas, dias)
     ok = (not sem_alerta and falsos_por_hora < META_FALSOS_POR_HORA
           and not casamento["ids_divergentes"] and alertas_retrato == 0 and concentracao["ok"])
@@ -182,21 +205,25 @@ def relatorio(agenda: list[RajadaAgendada], alertas: list[Alerta], dias: list[da
 
 
 def entidades_das_rajadas(dsn: str, agenda: list[RajadaAgendada]) -> None:
+    """Descobre a entidade das rajadas do simulador e o CPF mascarado de todas."""
     import psycopg
 
+    marcadas = [r.entidade for r in agenda if r.marcada]
     with psycopg.connect(dsn, autocommit=True) as conn:
         for r in agenda:
-            coluna = "cliente_id" if r.tipo == "cpf" else "dispositivo_id"
-            linha = conn.execute(
-                f"SELECT {coluna}::TEXT, count(*) FROM core.proposta "
-                "WHERE criado_em BETWEEN %s AND %s GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
-                (r.inicio, r.fim)).fetchone()
-            if linha and linha[1] >= r.propostas:
-                r.entidade = linha[0]
-                if r.tipo == "cpf":
-                    [(cpf,)] = conn.execute("SELECT cpf FROM core.cliente WHERE cliente_id = %s",
-                                            (int(r.entidade),)).fetchall()
-                    r.cpf_mascarado = mascarar_cpf(cpf)
+            if not r.marcada:
+                coluna = "cliente_id" if r.tipo == "cpf" else "dispositivo_id"
+                linha = conn.execute(
+                    f"SELECT {coluna}::TEXT, count(*) FROM core.proposta "
+                    f"WHERE criado_em BETWEEN %s AND %s AND {coluna}::TEXT <> ALL(%s) "
+                    "GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
+                    (r.inicio, r.fim, marcadas)).fetchone()
+                if linha and linha[1] >= r.propostas:
+                    r.entidade = linha[0]
+            if r.entidade and r.tipo == "cpf":
+                linha = conn.execute("SELECT cpf FROM core.cliente WHERE cliente_id = %s",
+                                     (int(r.entidade),)).fetchone()
+                r.cpf_mascarado = mascarar_cpf(linha[0]) if linha else None
 
 
 def dias_ao_vivo(dsn: str, cfg: Mapping[str, Any]) -> list[date]:
@@ -230,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m flink.alertas")
     parser.add_argument("--desde", type=date.fromisoformat)
     parser.add_argument("--ate", type=date.fromisoformat)
+    parser.add_argument("--marcadas", type=Path, nargs="*", default=[],
+                        help="saídas de `make rajada-marcada`")
     parser.add_argument("--saida", type=Path, default=EVIDENCIA)
     args = parser.parse_args(argv)
     from db.conexao import PreCondicao, dsn_admin_serving, dsn_debezium
@@ -240,11 +269,11 @@ def main(argv: list[str] | None = None) -> int:
         oltp = dsn_debezium()
         dias = [d for d in dias_ao_vivo(oltp, cfg)
                 if (args.desde is None or d >= args.desde) and (args.ate is None or d <= args.ate)]
-        agenda = agenda_rajadas(cfg, dias)
+        agenda = agenda_rajadas(cfg, dias) + ler_marcadas(args.marcadas)
         entidades_das_rajadas(oltp, agenda)
         alertas, no_retrato = separar_retrato(ler_alertas(dsn_admin_serving()),
                                               fim_do_historico(cfg))
-    except PreCondicao as erro:
+    except (PreCondicao, ValueError) as erro:
         log.erro("pre_condicao", str(erro))
         return 2
     dados = relatorio(agenda, alertas, dias, periodo_concentracao(cfg), no_retrato)

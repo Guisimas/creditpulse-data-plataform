@@ -405,11 +405,11 @@ make lint       # só ruff e terraform fmt
 make segredos   # gitleaks no repositório e nos logs de criação (infra/logs/)
 ```
 
-O CI (`.github/workflows/ci.yml`) roda os mesmos testes (inclusive os de integração da captura,
-marcados `lento`, com Postgres, Redpanda e Kafka Connect descartáveis), os testes do Flink
-(`mvn -B verify`) e a integração do streaming com a imagem do Flink, a validação do Terraform,
-a checagem de compatibilidade dos contratos, a conferência do OpenAPI da API e a varredura
-de segredos a cada push. Senhas existem só no Key Vault, no state remoto (criptografado) e no
+O CI (`.github/workflows/ci.yml`) roda, a cada push, os mesmos testes em jobs separados: os
+unitários do Python com a conferência do OpenAPI da API (`unitarios`), os que sobem Postgres,
+Redpanda, Kafka Connect e Flink descartáveis (`integracao`) e os dos jobs do Flink (`java`, com
+`mvn -B verify`). Também roda a validação do Terraform, a checagem de compatibilidade dos contratos
+e a varredura de segredos. Sem Docker, use `uv run pytest -m "not integracao"`. Senhas existem só no Key Vault, no state remoto (criptografado) e no
 `.env` local, que nunca é versionado.
 
 ## Onde está cada coisa
@@ -436,6 +436,7 @@ de segredos a cada push. Senhas existem só no Key Vault, no state remoto (cript
 | `docs/evidencias/fase-2/` | Evidências dos critérios da fase 2 |
 | `docs/evidencias/fase-3/` | Evidências dos critérios da fase 3 |
 | `docs/evidencias/fase-4/` | Evidências dos critérios da fase 4 |
+| `docs/evidencias/fase-5/` | Evidências dos critérios da fase 5 (em andamento) |
 | `spikes/` | Fase 0 (validação de viabilidade) |
 
 ## Fase 0 — validação de viabilidade

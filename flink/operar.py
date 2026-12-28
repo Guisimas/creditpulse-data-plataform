@@ -213,6 +213,16 @@ class Flink:
         bruto = self._pedir("GET", f"{caminho}?get={consulta}&agg={agregacao}") or []
         return {m["id"]: float(m[agregacao]) for m in bruto if m.get(agregacao) is not None}
 
+    def taskmanagers(self) -> list[str]:
+        """Ids dos TaskManagers registrados; o id muda quando o processo é outro."""
+        resposta = self._pedir("GET", "/taskmanagers") or {}
+        return [t["id"] for t in resposta.get("taskmanagers", [])]
+
+    def metricas_taskmanager(self, tm: str, nomes: Iterable[str]) -> dict[str, float]:
+        consulta = urllib.parse.quote(",".join(nomes), safe=",")
+        caminho = f"/taskmanagers/{urllib.parse.quote(tm, safe='')}/metrics?get={consulta}"
+        return {m["id"]: float(m["value"]) for m in self._pedir("GET", caminho) or []}
+
     def causa_raiz(self, jid: str) -> str:
         excecoes = self._pedir("GET", f"/jobs/{jid}/exceptions") or {}
         historico = excecoes.get("exceptionHistory", {}).get("entries", [])

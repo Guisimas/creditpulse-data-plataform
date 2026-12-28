@@ -1,0 +1,121 @@
+"""Testes de `flink/recarga.py`: critério, pré-condições e o ciclo com o Flink falso."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from flink import operar, recarga
+
+MB = 1024 * 1024
+
+
+def _carga(n, metaspace=100 * MB, classes=10_000, pid=7, tm="tm-1", jobs=operar.ATIVOS):
+    return {"carga": n, "pid": pid, "inicio_processo": "2026-12-27T00:00:00Z", "taskmanager": tm,
+            "metaspace_bytes": metaspace, "classes": classes, "jobs_rodando": list(jobs)}
+
+
+def _cargas(ultima=None):
+    # A primeira carga é menor: a referência é a segunda.
+    lista = [_carga(1, metaspace=60 * MB, classes=6_000)] + [_carga(n) for n in range(2, 7)]
+    if ultima:
+        lista[-1] = {**lista[-1], **ultima}
+    return lista
+
+
+def test_aprova_uso_estavel_ate_cinco_por_cento():
+    assert recarga.avaliar(_cargas(), 5)["ok"] is True
+    assert recarga.avaliar(_cargas({"metaspace_bytes": 105 * MB, "classes": 10_500}), 5)["ok"]
+
+
+@pytest.mark.parametrize("ultima, motivo", [
+    ({"metaspace_bytes": 105 * MB + 1}, "metaspace_bytes"),
+    ({"classes": 10_501}, "classes"),
+    ({"pid": 8}, "processo"),
+    ({"inicio_processo": "outro"}, "processo"),
+    ({"taskmanager": "tm-2"}, "processo"),
+    ({"jobs_rodando": ["validador"]}, "fora de RUNNING"),
+])
+def test_reprova(ultima, motivo):
+    resultado = recarga.avaliar(_cargas(ultima), 5)
+    assert resultado["ok"] is False and motivo in " ".join(resultado["motivos"])
+
+
+def test_menos_de_cinco_recargas_nunca_aprova():
+    assert recarga.avaliar(_cargas()[:3], 2)["ok"] is False
+    assert recarga.avaliar(_cargas()[:4], 5)["ok"] is False
+    assert recarga.avaliar([], 5, "carga 1: caiu")["motivos"][0] == "carga 1: caiu"
+
+
+class FlinkFalso:
+    def __init__(self, jobs=operar.ATIVOS):
+        self.nomes, self.leituras = list(jobs), 0
+
+    def disponivel(self):
+        return True
+
+    def jobs(self):
+        return [{"jid": n, "name": n, "state": "RUNNING"} for n in self.nomes]
+
+    def taskmanagers(self):
+        return ["tm-1"]
+
+    def metricas_taskmanager(self, tm, nomes):
+        self.leituras += 1
+        # A primeira leitura de cada par é a antiga.
+        valor = {"Used": 100 * MB if self.leituras % 2 == 0 else 1, "Max": 256 * MB,
+                 "ClassesLoaded": 12_000, "ClassesUnloaded": 2_000}
+        return {n: float(valor[n.rsplit(".", 1)[-1]]) for n in nomes}
+
+
+@pytest.fixture
+def sem_espera(monkeypatch):
+    monkeypatch.setattr(recarga.time, "sleep", lambda s: None)
+    monkeypatch.setattr(recarga, "ler_memoria",
+                        lambda f, _ler=recarga.ler_memoria: _ler(f, lambda s: None))
+    monkeypatch.setattr(recarga, "processo", lambda: {"pid": 7, "inicio_processo": "t0"})
+    monkeypatch.setattr(recarga, "forcar_coleta", lambda: True)
+
+
+def test_ciclo_completo_grava_o_relatorio(sem_espera, monkeypatch, tmp_path, capsys):
+    chamadas = []
+    monkeypatch.setattr(operar, "Flink", FlinkFalso)
+    monkeypatch.setattr(operar, "down",
+                        lambda f, sem_savepoint: chamadas.append(("down", sem_savepoint)) or 0)
+    monkeypatch.setattr(operar, "up",
+                        lambda j, sem_savepoint, flink: chamadas.append(("up", sem_savepoint)) or 0)
+    saida = tmp_path / "m.json"
+    assert recarga.main(["--saida", str(saida)]) == 0
+    dados = json.loads(saida.read_text(encoding="utf-8"))
+    assert chamadas == [("down", False), ("up", False)] * 5  # sempre com savepoint
+    assert [c["carga"] for c in dados["cargas"]] == [1, 2, 3, 4, 5, 6]
+    assert dados["cargas"][0]["metaspace_bytes"] == 100 * MB
+    assert dados["cargas"][0]["classes"] == 10_000
+    # Não sobrescreve uma evidência.
+    assert recarga.main(["--saida", str(saida)]) == 2
+    capsys.readouterr()
+
+
+def test_queda_no_meio_vira_relatorio_reprovado(sem_espera, monkeypatch, tmp_path, capsys):
+    voltas = iter([0, 1])
+    monkeypatch.setattr(operar, "Flink", FlinkFalso)
+    monkeypatch.setattr(operar, "down", lambda f, sem_savepoint: 0)
+    monkeypatch.setattr(operar, "up", lambda j, sem_savepoint, flink: next(voltas))
+    saida = tmp_path / "m.json"
+    assert recarga.main(["--saida", str(saida)]) == 1
+    dados = json.loads(saida.read_text(encoding="utf-8"))
+    assert len(dados["cargas"]) == 2 and "carga 3" in dados["motivos"][0]
+    capsys.readouterr()
+
+
+def test_pre_condicao_nao_mexe_nos_jobs(sem_espera, monkeypatch, tmp_path):
+    def proibido(*a, **k):
+        raise AssertionError("não devia parar nem subir jobs")
+
+    monkeypatch.setattr(operar, "Flink", lambda: FlinkFalso(["validador"]))
+    monkeypatch.setattr(operar, "down", proibido)
+    monkeypatch.setattr(operar, "up", proibido)
+    assert recarga.main(["--saida", str(tmp_path / "m.json")]) == 2
+    assert recarga.main(["--vezes", "0", "--saida", str(tmp_path / "m.json")]) == 2
+    assert not (tmp_path / "m.json").exists()

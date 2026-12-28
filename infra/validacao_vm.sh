@@ -7,6 +7,10 @@
 # o resource group dela e as regras de firewall. Parada, a VM ainda cobraria disco e IP (~US$ 40
 # por mês, acima do orçamento de US$ 5): o caminho é sempre apagar e recriar.
 #
+# Rede de segurança contra uma VM esquecida: `criar` programa o desligamento automático para até
+# HORAS_VM horas depois (padrão e máximo: 12). Ele para a cobrança da VM, mas não a do disco, do IP
+# nem a do Postgres: não substitui o `apagar`.
+#
 # Uso (da raiz do repositório, com `az login` feito e o ambiente criado por `make infra-up`):
 #   infra/validacao_vm.sh criar      # VM, preparação (Docker, make, uv), cópia e firewall
 #   infra/validacao_vm.sh ssh [cmd]  # shell ou comando na VM (o repositório fica em ~/CreditPulse)
@@ -29,6 +33,8 @@ USUARIO="cp"
 # Em ordem de preferência; a região às vezes fica sem capacidade de um tamanho (ADR 012).
 TAMANHOS="${TAMANHOS_VM:-Standard_D4as_v5 Standard_D4s_v5 Standard_D4s_v4 Standard_D4s_v3 Standard_B4ms}"
 
+HORAS_VM="${HORAS_VM:-12}"
+
 log() { printf '%s\n' "$*" >&2; }
 
 ip_vm() { cat "$ESTADO/ip"; }
@@ -46,7 +52,22 @@ meu_ip() {
     printf '%s' "$ip"
 }
 
+programar_desligamento() {  # programar_desligamento <segundos desde a época>
+    local hora
+    hora="$(date -u -d "@$1" +%H%M)"
+    if ! az vm auto-shutdown -g "$GRUPO" -n "$VM" --time "$hora" -o none; then
+        log "ERRO: o desligamento automático não foi programado e a VM está LIGADA, cobrando."
+        log "Apague agora com: infra/validacao_vm.sh apagar"
+        exit 1
+    fi
+    log "desligamento_programado utc=$(date -u -d "@$1" +%FT%H:%MZ)" \
+        "brasilia=$(date -u -d "@$(($1 - 3 * 3600))" +%FT%H:%M)"
+}
+
 criar_vm() {
+    [[ "$HORAS_VM" =~ ^([1-9]|1[0-2])$ ]] || { log "HORAS_VM precisa ser de 1 a 12"; exit 2; }
+    # Contado de antes da criação, para nunca passar de HORAS_VM.
+    local desligar_em=$(($(date +%s) + HORAS_VM * 3600))
     mkdir -p "$ESTADO"
     [ -f "$ESTADO/chave" ] || ssh-keygen -q -t ed25519 -N "" -f "$ESTADO/chave" -C validacao
     az group create -n "$GRUPO" -l "$REGIAO" -o none \
@@ -68,6 +89,7 @@ criar_vm() {
         grep -q SkuNotAvailable "$ESTADO/criar.log" || { cat "$ESTADO/criar.log" >&2; exit 1; }
         log "sem capacidade para $tamanho; tentando o próximo"
     done
+    programar_desligamento "$desligar_em"
     az vm show -d -g "$GRUPO" -n "$VM" --query publicIps -o tsv > "$ESTADO/ip"
     local nsg
     nsg="$(az network nsg list -g "$GRUPO" --query "[0].name" -o tsv)"
@@ -155,5 +177,5 @@ case "${1:-}" in
         mkdir -p "$RAIZ/$2"
         ssh_vm "cd ~/CreditPulse && tar -czf - '$2'" | (cd "$RAIZ" && tar -xzf -) ;;
     apagar) apagar ;;
-    *) sed -n '2,20p' "${BASH_SOURCE[0]}"; exit 2 ;;
+    *) sed -n '2,24p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac

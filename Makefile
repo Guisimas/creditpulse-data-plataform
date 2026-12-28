@@ -9,6 +9,13 @@ PY := uv run python -m
 TF_RAIZES := infra/bootstrap infra/terraform spikes/terraform
 GITLEAKS := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0
 
+# Fase 5
+VEZES ?= 5
+TIPO ?= cpf
+MARCADAS ?=
+A ?=
+B ?=
+
 # Fase 4
 ALERTA ?=
 INCLUIR_INCERTOS ?=
@@ -52,6 +59,7 @@ DURACAO_S ?= 1800
 	vm-validacao-up vm-validacao-down \
 	consumo-up consumo-down consumo-build funcao-publicar api-contrato api-carga \
 	alertas-entrega alertas-reenviar pagamento-marcado over90-referencia \
+	recarregar-jobs rajada-marcada serving-retrato serving-comparar \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -191,7 +199,7 @@ reprocessar-dlq:
 		$(if $(CONFIRMAR),--confirmar,)
 
 alertas-conferir:
-	$(PY) flink.alertas $(if $(SAIDA),--saida $(SAIDA),)
+	$(PY) flink.alertas $(if $(MARCADAS),--marcadas $(MARCADAS),) $(if $(SAIDA),--saida $(SAIDA),)
 
 latencia-e2e:
 	$(PY) flink.latencia --duracao-min $(DURACAO_MIN_E2E) $(if $(SAIDA),--saida $(SAIDA),)
@@ -238,6 +246,22 @@ pagamento-marcado:
 
 over90-referencia:
 	$(PY) db.consultas over90 $(if $(SAIDA),--saida $(SAIDA),)
+
+## ---------------------------------------------------------------- Fase 5: operação
+# Para e sobe os sete jobs VEZES vezes no mesmo TaskManager e mede Metaspace e classes.
+recarregar-jobs:
+	$(PY) flink.recarga --vezes $(VEZES) $(if $(SAIDA),--saida $(SAIDA),)
+
+# Provoca na hora uma rajada de propostas; guarde a SAIDA para o `alertas-conferir MARCADAS=...`.
+rajada-marcada:
+	$(PY) simulator.rajada_marcada --tipo $(TIPO) $(if $(SAIDA),--saida $(SAIDA),)
+
+# O retrato traz os dados do serving: arquivo de trabalho, nunca evidência.
+serving-retrato:
+	$(PY) flink.comparar retrato --saida $(SAIDA)
+
+serving-comparar:
+	$(PY) flink.comparar comparar --a $(A) --b $(B) $(if $(SAIDA),--saida $(SAIDA),)
 
 ## ---------------------------------------------------------------- Qualidade
 lint:

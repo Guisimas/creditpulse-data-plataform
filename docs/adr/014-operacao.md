@@ -1,0 +1,123 @@
+# ADR 014 — Operação de produção (fase 5)
+
+- **Status**: aceito, em implementação. Nada foi validado na nuvem ainda
+  (`docs/evidencias/fase-5/`).
+- **Data**: 2026-12-27
+
+## Contexto
+
+As fases 1 a 4 entregaram o pipeline completo, da captura ao canal de alertas. A fase 5 o prepara
+para ser operado: um painel de saúde, alertas operacionais, testes de caos, reprocessamento (replay),
+runbook e o CI completo. Antes disso, ela resolve três pendências da fase 4: o pagamento isolado que
+demora a chegar ao `serving`, o Metaspace que se esgota ao recarregar os jobs e a máscara do CPF no
+Discord. As decisões abaixo não decorrem diretamente dos requisitos.
+
+## Decisões
+
+### 1. Alerta de DLQ sobre uma janela de 5 minutos
+
+O alerta dispara quando mais de 0,5% dos eventos lidos pelo validador nos últimos 5 minutos foram
+reprovados. Sem eventos na janela, o estado é normal. O percentual desde o início da sessão
+esconderia um problema novo atrás de horas de tráfego bom, e uma janela mais curta dispararia com
+poucos eventos ruins. O limite de 0,5% não muda.
+
+### 2. Alertas operacionais só no Grafana
+
+Os alertas desta fase falam do pipeline, não do crédito. Eles aparecem no Grafana e não vão a nenhum
+canal externo. O canal do Discord continua só com os alertas de risco, e o caminho de envio da fase 4
+(ADR 013) não muda. Quem opera precisa olhar o Grafana: nesta fase, ninguém é avisado fora dele.
+
+### 3. Três alertas complementares
+
+Além dos quatro exigidos (lag alto, conector parado, DLQ alta e carga diária atrasada), há três:
+slot de replicação crescendo, job do Flink fora do ar e checkpoint atrasado. São
+falhas que os quatro não mostram a tempo. Um slot que cresce, por exemplo, enche o disco do
+Postgres sem gerar atraso no Kafka. Eles não contam para o critério de aceite.
+
+O alerta de carga diária atrasada é criado agora e testado na fase 6, quando a carga existir.
+
+### 4. Serviço `monitor-saude`
+
+Alguns indicadores do painel não existem no Prometheus: latência ponta a ponta, latência da captura,
+atualidade de cada tabela, resultado da última reconciliação e estado do conector. Um serviço novo os
+publica na porta 9407, só em `127.0.0.1`.
+
+Ele não foi juntado ao `monitor-slot`, que já existe, porque os dois precisam de credenciais
+diferentes. O `monitor-slot` tem só a senha do papel `debezium`. O `monitor-saude` lê também o
+`serving` e grava a sonda da captura, com os papéis `api_reader` e `simulador`. Juntos, um serviço
+simples passaria a carregar três senhas, e uma falha num indicador derrubaria a vigilância do slot,
+que protege o disco do banco.
+
+O perfil `observabilidade` passa a pedir até 512 MiB a mais de memória. A validação completa roda na
+VM de validação, onde esse valor cabe.
+
+Alternativas descartadas: um exportador genérico de SQL (peça nova, e não faz o pareamento entre a
+origem e o `serving`); medir dentro do Flink (não enxerga o commit no `serving`).
+
+### 5. Replay a partir dos eventos já validados
+
+O replay relê os tópicos `valido.*` nos cinco jobs que gravam o `serving` (`posicao`, `carteira`,
+`velocity`, `concentracao` e `espelho`). Ele aceita qualquer offset ou data da sessão atual. O estado
+inicial é o ponto guardado mais recente que não passe do pedido: savepoints dos cinco jobs e, tirada
+**depois** deles, uma cópia das tabelas. Nessa ordem a cópia pode estar à frente do estado, e o
+reprocessamento a sobrescreve; na ordem contrária, eventos se perderiam.
+
+O `validador` e o `arquivamento` ficam fora: reler os eventos brutos gravaria de novo os tópicos
+validados e o arquivo do ADLS.
+
+O resultado é conferido linha a linha (`flink/comparar.py`). Só ficam fora da comparação os horários
+de gravação e as colunas de envio dos alertas:
+
+| Tabela | Fora da comparação |
+|---|---|
+| `posicao_contrato`, `posicao_carteira`, `cliente_features` | `atualizado_em` |
+| `transicao_faixa` | `processado_em`, `gravado_em` |
+| `alerta` | `gravado_em` e as colunas de envio (`status_envio`, `enviado_em`, `mensagem_id`, `resumo_id`, `reservado_em`, `tentativas`, `motivo`) |
+
+Excluir outra coluna exige registro aqui. Uma divergência se resolve na causa, não na lista.
+
+### 6. Dez minutos para se recuperar da queda do Postgres
+
+No teste em que o Postgres é reiniciado, o pipeline tem 10 minutos para voltar ao normal, contados da
+primeira conexão que o banco aceita, sem ação humana. Reinícios automáticos de um job ou da tarefa do
+conector são aceitos e ficam registrados. O requisito pede recuperação sozinha, mas não dá prazo; sem
+um prazo, qualquer demora passaria.
+
+### 7. O CI lê o estado real do Terraform, só para leitura
+
+O CI passa a rodar `terraform plan` contra o estado verdadeiro. A autenticação usa OIDC: o GitHub
+troca um token de curta duração com o Azure, sem senha guardada. A identidade só lê o arquivo de
+estado do ambiente e não tem nenhum papel na assinatura. O plano roda sem atualizar o estado a partir
+da nuvem (`-refresh=false`) e sem trava, então não abre o firewall do cofre nem grava nada.
+
+**Risco aceito pelo responsável (27/12/2026):** o arquivo de estado contém as senhas do ambiente. Quem
+puder enviar código a uma branch deste repositório pode alterar o CI e lê-las. O risco é aceito
+porque só o responsável tem essa permissão e o ambiente só existe durante as validações. As proteções
+são: o job não roda em pull request de fork, só ele pode pedir o token, e a saída mostra apenas o
+endereço de cada recurso e a ação, nunca valores.
+
+Dar permissão de envio a outra pessoa exige rever esta decisão antes.
+
+Alternativa descartada: planejar contra um estado vazio. Não exige acesso, mas só mostra que tudo
+seria criado, e não o que a mudança altera.
+
+### 8. Suíte do Python dividida em dois jobs
+
+Todo teste que sobe contêiner recebe o marcador `integracao`, aplicado pelo `conftest.py` da raiz a
+partir das fixtures que ele usa. O CI roda `unitarios` e `integracao` em paralelo, e um teste confere
+que cada teste cai em exatamente um dos dois. Os testes em Java ganham um job próprio.
+
+### 9. Desligamento automático da VM de validação
+
+Em 27/12/2026 a VM ficou quase 9 h ligada sem uso depois da suíte. A criação dela passa a programar o
+desligamento para até 12 h depois. Se a programação falhar, o comando avisa que a VM está ligada e
+termina em erro. O desligamento para só a cobrança da VM; disco, IP e Postgres continuam cobrados
+até a remoção, que segue obrigatória.
+
+## Consequências
+
+- O painel, os alertas e o monitor sobem pelo perfil `observabilidade`, separado do pipeline: sem ele,
+  o pipeline funciona, mas ninguém o vigia.
+- O replay só alcança a sessão atual. Os tópicos e os pontos guardados somem com o `make down`.
+- O CI passa a depender do Azure num dos jobs. Uma falha externa o deixa vermelho, com uma mensagem
+  que a distingue de um erro do código.
