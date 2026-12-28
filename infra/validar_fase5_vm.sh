@@ -27,7 +27,10 @@ EV=docs/evidencias/fase-5
 L=~/val
 mkdir -p "$L" "$EV"
 
+# A VM não tem `az login`: a leitura do ADLS (DefaultAzureCredential) usa o SP do Flink.
 set -a; . ./.env; set +a
+export AZURE_CLIENT_ID="$FLINK_SP_CLIENT_ID" AZURE_TENANT_ID="$FLINK_SP_TENANT_ID" \
+    AZURE_CLIENT_SECRET="$FLINK_SP_CLIENT_SECRET"
 
 FALHAS=0
 

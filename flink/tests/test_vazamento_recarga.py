@@ -31,6 +31,8 @@ def test_cinco_recargas_nao_acumulam_classes(streaming, tmp_path, monkeypatch):
                for c in resultado["cargas"]]
     assert resultado["ok"], (resultado["motivos"], medidas)
     assert all(coleta for *_, coleta, _ in medidas), "sem coleta completa, o número inclui lixo"
-    # O driver registrado é um só, o do carregador do Flink: nenhum job encerrado fica preso.
+    # O driver registrado é um só, o do carregador do Flink. Sobra no máximo um job encerrado: a
+    # thread de limpeza do driver, única na JVM, guarda o contexto do job que a criou. Um segundo já
+    # seria acúmulo.
     carregadores = recarga.contar_carregadores()
-    assert carregadores <= len(operar.ATIVOS), carregadores
+    assert carregadores <= len(operar.ATIVOS) + 1, carregadores

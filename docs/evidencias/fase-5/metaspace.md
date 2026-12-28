@@ -78,3 +78,19 @@ para vencer o cache de classes geradas do Flink (5 min).
 Da 2ª para a 6ª, o Metaspace varia +0,15% e as classes, -0,28%; o limite é 5%. A alternância entre dois
 patamares não cresce: as cargas pares e as ímpares ficam, cada uma, no mesmo valor. Relatório:
 `metaspace-depois.json`.
+
+### O carregador que sobra
+
+Em quase todas as medições há 8 carregadores de classes para 7 jobs, e não 7. Um segundo despejo, tirado mais
+de 2 horas depois da última recarga e analisado na própria VM, mostrou um único carregador fechado, com
+um só caminho até a raiz:
+
+```text
+ChildFirstClassLoader (fechado, 0,87 MB retidos)
+  <- ProtectionDomain <- AccessControlContext
+  <- Thread "PostgreSQL-JDBC-Cleaner"
+```
+
+É a thread de limpeza do driver do Postgres. Há uma por JVM, e ela herda o contexto do job que abriu a
+primeira conexão. Por isso segura no máximo um job encerrado, e não um por recarga: na 6ª carga continuava
+sendo um só. O teste automático reprova a partir do segundo.
