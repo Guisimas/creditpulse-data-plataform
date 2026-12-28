@@ -43,6 +43,11 @@ public final class Ambiente {
         // Temporizadores na heap: no RocksDB cada um custa leituras e escritas a mais. Com um
         // temporizador ativo por chave (ADR 012, decisão 12), são poucos mesmo no retrato.
         c.setString("state.backend.rocksdb.timer-service.factory", "HEAP");
+        // Memtable de 8 MB, no lugar de 64 MB. O RocksDB reserva memória em blocos de 1/8 da memtable, e
+        // um bloco de 8 MB por estado não cabe na cota do slot (~23 MB): com três estados em uso, cada
+        // gravação forçava uma descarga em disco. A `concentracao` levava ~10 s por janela diária, com o
+        // checkpoint parado por mais de 10 minutos (ADR 014).
+        c.setString("state.backend.rocksdb.writebuffer.size", "8mb");
         // Checkpoint alinhado. O não alinhado com temporizadores interrompíveis (FLIP-443,
         // experimental no 1.20) travou o validador no retrato em volume cheio: um checkpoint ficou
         // pendente sem nenhuma confirmação, o disparo dos temporizadores parou à espera de buffer de

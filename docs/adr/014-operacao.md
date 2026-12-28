@@ -238,6 +238,22 @@ estouraria a meta de latência.
 - **Rajada do próprio teste no caso 3**, para haver um alerta novo dentro do prazo. Não é ação humana.
 - **Um job com outro identificador reprova**, porque só aparece quando alguém o submete de novo.
 
+### 17. Memtable de 8 MB no RocksDB
+
+Na validação de 28/12, a `concentracao` ficou para trás depois da carga histórica: cada janela diária
+levava ~10 s, com um checkpoint parado por mais de 10 minutos e a CPU ociosa. A leitura em ordem
+(decisão 12) não criou o problema, só o expôs: antes, o job descartava as janelas antigas em vez de
+calculá-las.
+
+- **Causa.** O RocksDB reserva memória em blocos de 1/8 da memtable. Com a memtable padrão de 64 MB, cada
+  bloco tem 8 MB, e a cota de um slot é de ~23 MB. Três estados em uso já passam dela, e cada gravação
+  forçava uma descarga em disco. É o mesmo sintoma do ADR 012 (decisão 14), que aumentou a cota sem
+  chegar à causa.
+- **Ajuste.** `state.backend.rocksdb.writebuffer.size: 8mb` em todos os jobs. O bloco cai para 1 MB e a
+  memória total não muda.
+- **Resultado.** De 55.686 para 410 trocas de memtable, e o acúmulo inteiro lido em menos de 3 minutos
+  ([medição](../evidencias/fase-5/rocksdb.md)).
+
 ## Consequências
 
 - O painel, os alertas e o monitor sobem pelo perfil `observabilidade`, separado do pipeline: sem ele,
