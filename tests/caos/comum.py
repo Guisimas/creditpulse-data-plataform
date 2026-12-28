@@ -221,7 +221,7 @@ class Ambiente:
     def identificadores(self) -> dict[str, dict[str, int]]:
         """Identificadores emitidos nos tópicos, quantos deles estão no serving e o que há a mais.
 
-        O serving guarda as sessões anteriores, e os tópicos só a atual: o que sobra nele não é erro,
+        O serving guarda as sessões anteriores, e os tópicos só a atual: o que sobra não é erro,
         desde que não cresça durante o experimento.
         """
         from connect.reconciliar import ler_topicos
