@@ -735,6 +735,9 @@
         },
         "colorMode": "value",
         "graphMode": "none",
+        "text": {
+          "valueSize": 24
+        },
         "textMode": "auto"
       }
     },
@@ -1108,6 +1111,9 @@
         },
         "colorMode": "value",
         "graphMode": "none",
+        "text": {
+          "valueSize": 24
+        },
         "textMode": "auto"
       }
     },

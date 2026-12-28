@@ -15,6 +15,7 @@
 #   pendencias   pagamento isolado e cinco recargas, com as correções
 #   aovivo       2 h ao vivo: latência, carga na API e memória; reconciliação com a fonte parada
 #   alertas      provoca os alertas de lag e de DLQ (o do conector é provocado no caso 1 de caos)
+#   sessao       recomeça os tópicos e os jobs, sem os eventos injetados, antes do caos
 #   caos [N...]  casos de caos; sem número, 1 e 2. No 3, o operador reinicia o Postgres da máquina
 #                dele (`make chaos-reiniciar-postgres`) quando o progresso pedir
 #   replay       replay por offset, por data e repetido; pede OFFSET=t:p:o e DATA=ISO no ambiente
@@ -163,6 +164,20 @@ operar.gravar_savepoints({**operar.ler_savepoints(), "velocity": caminho})'
     rodar injetar-falhas make injetar-falhas TAXA_PCT=2 DURACAO_MIN=6
     p "o alerta dlq_alta deve normalizar em até 5 min"
     wait
+    ;;
+sessao)
+    # A injeção da etapa `alertas` deixa na captura eventos sem par no banco, que o caos acusaria.
+    p "== sessão nova: tópicos e estado do zero, com os dados do banco"
+    rodar down make down
+    exigir up make up
+    esperar_saude localhost:8083/ 300 || exit 1
+    exigir cdc-up make cdc-up ESPERAR=1
+    exigir streaming-up make streaming-up
+    exigir consumo-up make consumo-up
+    esperar_saude localhost:9406/health 180
+    exigir observabilidade-up make observabilidade-up
+    esperar_saude localhost:9407/health 180
+    esperar_atraso_zero 900 || exit 1
     ;;
 caos)
     shift

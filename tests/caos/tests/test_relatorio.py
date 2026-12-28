@@ -34,6 +34,7 @@ class Falso:
         self.restaurado = 7
         self.serving = "igual"
         self.gravados = 5
+        self.linhas_a_mais = 0
 
     # relógio
     def agora(self):
@@ -119,7 +120,9 @@ class Falso:
         return {"diferencas": self.diferencas}
 
     def identificadores(self):
-        return {"alerta": {"emitidos": 5, "gravados": self.gravados}}
+        a_mais = self.linhas_a_mais if self.acoes else 0
+        return {"alerta": {"emitidos": 5, "gravados": self.gravados,
+                           "fora_do_topico": 30 + a_mais}}
 
     def entrega(self):
         return {"mensagens_duplicadas": self.duplicadas, "invariante_resumos": {"divergencias": []}}
@@ -208,6 +211,7 @@ def test_caso_3_conta_o_prazo_da_primeira_conexao_e_nao_da_queda(tmp_path):
     (1, {"retrato_novo": None}, "refez o retrato"),
     (1, {"diferencas": [{"tabela": "x"}]}, "reconciliação"),
     (1, {"gravados": 4}, "identificadores"),
+    (1, {"linhas_a_mais": 1}, "nenhum tópico tem"),
     (1, {"duplicadas": ["m"]}, "mensagens repetidas"),
     (2, {"restaurado": 6}, "checkpoint"),
     (2, {"serving_do_replay": "outro"}, "serving difere"),

@@ -219,14 +219,22 @@ class Ambiente:
         return {**relatorio, "captura": captura, "diferencas": diferencas}
 
     def identificadores(self) -> dict[str, dict[str, int]]:
-        """Identificadores distintos emitidos nos tópicos e linhas gravadas no serving."""
+        """Identificadores emitidos nos tópicos, quantos deles estão no serving e o que há a mais.
+
+        O serving guarda as sessões anteriores, e os tópicos só a atual: o que sobra nele não é erro,
+        desde que não cresça durante o experimento.
+        """
         from connect.reconciliar import ler_topicos
 
         saida = {}
         for tabela, (topico, campo) in IDENTIFICADORES.items():
             emitidos = {str(v[campo]) for _, _, v in ler_topicos([topico]) if v}
-            saida[tabela] = {"emitidos": len(emitidos), "gravados": self._sql(
-                self.dsn_serving, f"SELECT count(*) FROM serving.{tabela}")}
+            total = self._sql(self.dsn_serving, f"SELECT count(*) FROM serving.{tabela}")
+            gravados = self._sql(
+                self.dsn_serving, f"SELECT count(*) FROM serving.{tabela} "
+                f"WHERE {campo}::text = ANY(%s)", sorted(emitidos))
+            saida[tabela] = {"emitidos": len(emitidos), "gravados": gravados,
+                             "fora_do_topico": total - gravados}
         return saida
 
     def entrega(self) -> dict[str, Any]:
@@ -354,6 +362,8 @@ def avaliar(r: Mapping[str, Any]) -> list[str]:
     ids = r.get("identificadores")
     if not ids or any(v["emitidos"] != v["gravados"] for v in ids.values()):
         faltas.append("identificadores emitidos e gravados diferem")
+    elif {t: v["fora_do_topico"] for t, v in ids.items()} != r.get("fora_do_topico_antes"):
+        faltas.append("o serving ganhou linhas que nenhum tópico tem")
     if r.get("mensagens_repetidas") != 0:
         faltas.append("mensagens repetidas no canal")
     if r["caso"] == 1:
@@ -409,6 +419,8 @@ def executar(caso: int, roteiro: Callable[[Ambiente, dict[str, Any]], None], amb
         return 2
     jids, antes = amb.jids(), amb.reinicios()
     try:
+        relatorio["fora_do_topico_antes"] = {
+            t: v["fora_do_topico"] for t, v in amb.identificadores().items()}
         roteiro(amb, relatorio)
     except (Exception, KeyboardInterrupt) as erro:  # noqa: BLE001  (a evidência sai de todo jeito)
         relatorio["erro"] = f"{type(erro).__name__}: {erro}"[:500]
