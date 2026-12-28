@@ -17,6 +17,8 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[2]
 CI = yaml.safe_load((RAIZ / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
 JOBS = ("unitarios", "integracao")
+PARTES = {p["parte"]: p["testes"].split()
+          for p in CI["jobs"]["integracao"]["strategy"]["matrix"]["include"]}
 SOBE_CONTEINER = re.compile(r"Container$|^(DockerImage|DockerCompose|Network)$")
 
 
@@ -38,7 +40,9 @@ def _coletar(args: list[str]) -> list[str]:
 
 @pytest.fixture(scope="module")
 def colecoes() -> dict[str, list[str]]:
-    pedidos = {"todos": [], **{job: _argumentos_do_pytest(job) for job in JOBS}}
+    pedidos = {"todos": [], "unitarios": ["-m", "not integracao"],
+               "integracao": ["-m", "integracao"],
+               **{f"parte:{p}": ["-m", "integracao", *testes] for p, testes in PARTES.items()}}
     with ThreadPoolExecutor(len(pedidos)) as grupo:
         return dict(zip(pedidos, grupo.map(_coletar, pedidos.values()), strict=True))
 
@@ -51,10 +55,17 @@ def test_cada_teste_cai_em_exatamente_um_job(colecoes):
     assert len(colecoes["unitarios"]) + len(colecoes["integracao"]) == len(colecoes["todos"])
 
 
+def test_cada_teste_de_integracao_cai_em_exatamente_uma_parte(colecoes):
+    partes = [teste for p in PARTES for teste in colecoes[f"parte:{p}"]]
+    assert sorted(partes) == sorted(colecoes["integracao"])
+
+
 def test_os_jobs_so_selecionam_pelo_marcador():
     # `--ignore`, `-k` ou `--deselect` esconderiam testes sem ninguém perceber.
     assert _argumentos_do_pytest("unitarios") == ["-m", "not integracao"]
-    assert _argumentos_do_pytest("integracao") == ["-m", "integracao"]
+    assert _argumentos_do_pytest("integracao") == ["-m", "integracao", "${{", "matrix.testes",
+                                                   "}}"]
+    assert not [a for testes in PARTES.values() for a in testes if a.startswith("-")]
     for job in (*JOBS, "java"):
         assert not CI["jobs"][job].get("continue-on-error")
         assert not any(p.get("continue-on-error") for p in CI["jobs"][job]["steps"])

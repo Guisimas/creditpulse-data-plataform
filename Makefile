@@ -61,6 +61,7 @@ DURACAO_S ?= 1800
 	consumo-up consumo-down consumo-build funcao-publicar api-contrato api-carga \
 	alertas-entrega alertas-reenviar pagamento-marcado over90-referencia \
 	observabilidade-up observabilidade-down recarregar-jobs pagamento-isolado rajada-marcada serving-retrato serving-comparar \
+	replay replay-ponto replay-pontos \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -111,6 +112,8 @@ down:
 	-$(PY) connect.operar down --tolerante
 	docker compose --profile streaming --profile simulador --profile observabilidade --profile consumo down
 	-docker volume rm -f creditpulse_flink-checkpoints
+	-rm -rf flink/.replay
+	-rm -f observability/.estado/replay.json
 
 ## ---------------------------------------------------------------- Fase 2: captura
 cdc-up:
@@ -279,6 +282,18 @@ serving-retrato:
 
 serving-comparar:
 	$(PY) flink.comparar comparar --a $(A) --b $(B) $(if $(SAIDA),--saida $(SAIDA),)
+
+# Refaz o serving relendo os tópicos da sessão. Sem CONFIRMAR=1, só mostra o que faria.
+# DATA pede o fuso: DATA=2026-12-28T10:30:00-03:00
+replay:
+	$(PY) flink.replay executar $(if $(OFFSET),--offset $(OFFSET),) $(if $(DATA),--data $(DATA),) \
+		$(if $(CONFIRMAR),--confirmar,)
+
+replay-ponto:
+	$(PY) flink.replay ponto
+
+replay-pontos:
+	$(PY) flink.replay listar
 
 ## ---------------------------------------------------------------- Qualidade
 lint:

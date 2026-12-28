@@ -27,6 +27,8 @@ class PlanoDosJobsSqlTest {
                 java.util.Map.of()));
         List<String> comandos = ScriptSql.comandos(sql);
         assertDoesNotThrow(() -> {
+            ExecutorSql.fontes(tEnv, env, job, ClienteRegistro.url("http://localhost:1"),
+                    br.creditpulse.flink.comum.Regras.carregar());
             StreamStatementSet conjunto = ExecutorSql.preparar(tEnv, comandos, job);
             ExecutorSql.anexarAlertas(tEnv, ClienteRegistro.url("http://localhost:1"), job);
             conjunto.attachAsDataStream();

@@ -1,46 +1,62 @@
 package br.creditpulse.flink.posicao;
 
+import br.creditpulse.flink.comum.EmOrdem;
 import br.creditpulse.flink.comum.Evento;
+import java.util.Comparator;
+import java.util.Map;
 import org.apache.flink.api.common.functions.OpenContext;
 import org.apache.flink.api.common.state.MapState;
 import org.apache.flink.api.common.state.MapStateDescriptor;
 import org.apache.flink.api.common.typeinfo.Types;
-import org.apache.flink.streaming.api.functions.KeyedProcessFunction;
+import org.apache.flink.api.java.tuple.Tuple2;
 import org.apache.flink.util.Collector;
 
 /**
- * Recálculo diário: a cada fechamento ao vivo, um "tique" para cada contrato ativo,
- * com o {@code commit_em} do fechamento. O tique entra no buffer do contrato e é aplicado depois do
- * grupo do fechamento, quando o watermark passa; assim os dias de atraso envelhecem mesmo sem
- * evento do contrato. As linhas do retrato do calendário não geram tique.
+ * Recálculo diário: a cada fechamento ao vivo, um "tique" para cada contrato ativo naquele
+ * instante, com o {@code commit_em} do fechamento. O tique é aplicado depois do grupo do fechamento,
+ * quando o watermark passa; assim os dias de atraso envelhecem mesmo sem evento do contrato. As
+ * linhas do retrato do calendário não geram tique.
+ *
+ * <p>Contratos e fechamentos entram na ordem do banco ({@link EmOrdem}): na releitura de um acúmulo, o
+ * calendário chega bem antes dos contratos, e o tique sairia para a lista errada.
  */
-public class Tiques extends KeyedProcessFunction<Integer, Evento, Evento> {
+public class Tiques extends EmOrdem<Evento> {
 
     private static final long serialVersionUID = 1L;
     public static final String TABELA = "tique";
 
-    private transient MapState<Long, Boolean> ativos;
+    /** Contrato → {lsn da última versão, se está ativo}. */
+    private transient MapState<Long, Tuple2<Long, Boolean>> contratos;
 
     @Override
-    public void open(OpenContext contexto) {
-        ativos = getRuntimeContext().getMapState(
-                new MapStateDescriptor<>("contratos-ativos", Types.LONG, Types.BOOLEAN));
+    public void open(OpenContext contexto) throws Exception {
+        super.open(contexto);
+        contratos = getRuntimeContext().getMapState(new MapStateDescriptor<>("contratos", Types.LONG,
+                Types.TUPLE(Types.LONG, Types.BOOLEAN)));
     }
 
     @Override
-    public void processElement(Evento e, Context ctx, Collector<Evento> saida) throws Exception {
+    protected Comparator<Evento> desempate() {
+        return Comparator.comparing((Evento e) -> !"contrato".equals(e.tabela))
+                .thenComparingLong(e -> e.lsn);
+    }
+
+    @Override
+    protected void aplicar(Evento e, Collector<Evento> saida) throws Exception {
         if ("contrato".equals(e.tabela)) {
             long id = e.longo("contrato_id");
-            if (!"d".equals(e.op) && "ativo".equals(e.col("status"))) {
-                ativos.put(id, true);
-            } else {
-                ativos.remove(id);
+            Tuple2<Long, Boolean> visto = contratos.get(id);
+            // O validador entrega "pelo menos uma vez": uma versão repetida não reabre o contrato.
+            if (visto == null || e.lsn >= visto.f0) {
+                contratos.put(id, Tuple2.of(e.lsn, !"d".equals(e.op) && "ativo".equals(e.col("status"))));
             }
             return;
         }
         if ("calendario_operacional".equals(e.tabela) && "c".equals(e.op)) {
-            for (Long id : ativos.keys()) {
-                saida.collect(tique(id, e));
+            for (Map.Entry<Long, Tuple2<Long, Boolean>> c : contratos.entries()) {
+                if (c.getValue().f1) {
+                    saida.collect(tique(c.getKey(), e));
+                }
             }
         }
     }

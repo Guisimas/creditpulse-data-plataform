@@ -270,6 +270,13 @@ class Flink:
 
     def parar_com_savepoint(self, jid: str, timeout_s: float = 180) -> str:
         gatilho = self._pedir("POST", f"/jobs/{jid}/stop", {"drain": False})["request-id"]
+        return self.esperar_savepoint(jid, gatilho, timeout_s)
+
+    def pedir_savepoint(self, jid: str) -> str:
+        """Pede um savepoint com o job no ar; o caminho vem de `esperar_savepoint`."""
+        return self._pedir("POST", f"/jobs/{jid}/savepoints", {"cancel-job": False})["request-id"]
+
+    def esperar_savepoint(self, jid: str, gatilho: str, timeout_s: float = 180) -> str:
         limite = time.monotonic() + timeout_s
         while time.monotonic() < limite:
             estado = self._pedir("GET", f"/jobs/{jid}/savepoints/{gatilho}") or {}

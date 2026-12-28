@@ -18,15 +18,33 @@ jobs:
       - run: uv run python -m api.contrato --conferir
       - run: uv run pytest -m "not integracao"
 
-  # Sobe Postgres, Redpanda, Kafka Connect e Flink descartáveis (Testcontainers).
+  # Sobe Postgres, Redpanda, Kafka Connect e Flink descartáveis (Testcontainers). Três partes em
+  # paralelo, cada uma com a sua pilha; test_ci.py confere que nenhum arquivo ficou sem parte.
   integracao:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - parte: captura-e-consumo
+            testes: >-
+              db simulator infra connect contracts api alert_relay functions observability spikes
+              flink/tests/test_alertas.py flink/tests/test_comparar.py
+              flink/tests/test_pagamento_isolado.py
+          - parte: jobs
+            testes: >-
+              flink/tests/test_streaming.py flink/tests/test_streaming_arquivo.py
+              flink/tests/test_streaming_dlq.py flink/tests/test_streaming_velocity.py
+          - parte: operacao
+            testes: >-
+              flink/tests/test_replay_igualdade.py flink/tests/test_tcp_ocioso.py
+              flink/tests/test_vazamento_recarga.py
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
-      - run: uv run pytest -m integracao
+      - run: uv run pytest -m integracao ${{ matrix.testes }}
 
   # Testes dos jobs do Flink, sem contêiner.
   java:

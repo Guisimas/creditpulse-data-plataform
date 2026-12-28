@@ -1,4 +1,4 @@
-"""Padrões injetados no histórico reduzido (FR-029a)."""
+"""Padrões injetados no histórico reduzido."""
 
 from __future__ import annotations
 

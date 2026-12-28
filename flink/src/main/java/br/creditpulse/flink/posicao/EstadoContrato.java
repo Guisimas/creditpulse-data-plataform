@@ -106,9 +106,11 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         if (Tiques.TABELA.equals(e.tabela)) {
             // O tique é só um temporizador no commit_em do fechamento (ADR 012, decisão 13): sem
             // buffer e sem escrita de estado. Os temporizadores ficam na heap e um repetido no
-            // mesmo instante é o mesmo temporizador. Ele dispara depois dos eventos anteriores ao
-            // fechamento, porque o watermark só passa do instante depois deles.
-            ctx.timerService().registerEventTimeTimer(e.commitEm);
+            // mesmo instante é o mesmo temporizador. Os disparos seguem a ordem dos instantes, então
+            // ele recalcula depois dos eventos anteriores ao fechamento e antes dos seguintes.
+            if (!superado(e.commitEm, ctx)) {
+                ctx.timerService().registerEventTimeTimer(e.commitEm);
+            }
             return;
         }
         buffer.add(e);
@@ -120,6 +122,20 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             ctx.timerService().registerEventTimeTimer(e.commitEm);
             proximo.update(e.commitEm);
         }
+    }
+
+    /** Um tique repetido e atrasado: já passou o fechamento de um dia mais novo que o dele. */
+    private boolean superado(long instante, ReadOnlyContext ctx) throws Exception {
+        long watermark = ctx.timerService().currentWatermark();
+        if (instante > watermark) {
+            return false;
+        }
+        for (Map.Entry<Long, Long> f : ctx.getBroadcastState(FECHAMENTOS).immutableEntries()) {
+            if (f.getValue() > instante && f.getValue() <= watermark) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -137,45 +153,43 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
 
     @Override
     public void onTimer(long instante, OnTimerContext ctx, Collector<Posicao> saida) throws Exception {
-        long watermark = ctx.timerService().currentWatermark();
+        // Só o que vai até o instante do disparo, mesmo que o watermark já esteja adiante: num acúmulo
+        // ele salta vários dias de uma vez, e cada fechamento precisa ver a posição do seu dia
+        // (ADR 014). O Flink dispara os seguintes em ordem, no mesmo avanço.
         List<Evento> prontos = new ArrayList<>();
         List<Evento> restantes = new ArrayList<>();
         for (Evento e : buffer.get()) {
-            (e.commitEm <= watermark ? prontos : restantes).add(e);
+            (e.commitEm <= instante ? prontos : restantes).add(e);
         }
-        agendarProximo(restantes, watermark, ctx);
+        agendarProximo(restantes, instante, ctx);
         if (!prontos.isEmpty()) {
             buffer.update(restantes);
             aplicarProntos(prontos, ctx, saida);
         }
         // Tique: recalcula no instante do fechamento. Sem mudança de faixa nem de campo do
         // carteira, nada é gravado.
-        if (tiqueVale(instante, watermark, ctx)) {
+        if (tiqueVale(instante, ctx)) {
             recalcular(instante, false, null, ctx, saida);
         }
     }
 
     /**
-     * O disparo vale como tique se o instante é o {@code commit_em} de um fechamento, se nenhum
-     * fechamento mais novo já passou pelo watermark (um tique repetido e atrasado não volta a
-     * posição de dia) e se nenhum grupo de eventos igual ou mais novo já foi aplicado. Um disparo
-     * de evento repetido nunca coincide com um fechamento e não recalcula, como antes.
+     * O disparo vale como tique se o instante é o {@code commit_em} de um fechamento e se nenhum
+     * grupo de eventos igual ou mais novo já foi aplicado. Um disparo de evento repetido nunca
+     * coincide com um fechamento e não recalcula. O tique repetido e atrasado nem chega a ser
+     * agendado ({@link #superado}).
      */
-    private boolean tiqueVale(long instante, long watermark, OnTimerContext ctx) throws Exception {
+    private boolean tiqueVale(long instante, OnTimerContext ctx) throws Exception {
         Long ultimo = ultimoGrupo.value();
         if (ultimo != null && instante <= ultimo) {
             return false;
         }
-        boolean ehFechamento = false;
         for (Map.Entry<Long, Long> f : ctx.getBroadcastState(FECHAMENTOS).immutableEntries()) {
-            long commit = f.getValue();
-            if (commit == instante) {
-                ehFechamento = true;
-            } else if (commit > instante && commit <= watermark) {
-                return false;
+            if (f.getValue() == instante) {
+                return true;
             }
         }
-        return ehFechamento;
+        return false;
     }
 
     private void aplicarProntos(List<Evento> prontos, OnTimerContext ctx, Collector<Posicao> saida)
@@ -218,7 +232,7 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
     }
 
     /** Um único temporizador ativo por contrato: o do menor commit_em que ainda espera. */
-    private void agendarProximo(List<Evento> restantes, long watermark, OnTimerContext ctx)
+    private void agendarProximo(List<Evento> restantes, long instante, OnTimerContext ctx)
             throws Exception {
         long menor = restantes.stream().mapToLong(e -> e.commitEm).min().orElse(Long.MAX_VALUE);
         if (menor == Long.MAX_VALUE) {
@@ -228,7 +242,7 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             return;
         }
         Long agendado = proximo.value();
-        if (agendado == null || agendado <= watermark || menor < agendado) {
+        if (agendado == null || agendado <= instante || menor < agendado) {
             ctx.timerService().registerEventTimeTimer(menor);
             proximo.update(menor);
         }

@@ -87,7 +87,7 @@ def aplicar_pagamentos(
         [[c, amortizado[c]] for c in contratos],
         atribuicoes="saldo_devedor = greatest(alvo.saldo_devedor - t.amortizacao, 0)",
     )
-    # Todas as parcelas pagas → contrato liquidado (FR-029a).
+    # Todas as parcelas pagas → contrato liquidado.
     liquidados = conn.execute(
         "UPDATE core.contrato AS c SET status = 'liquidado', saldo_devedor = 0 "
         "WHERE c.contrato_id = ANY(%s) AND c.status = 'ativo' AND NOT EXISTS ("

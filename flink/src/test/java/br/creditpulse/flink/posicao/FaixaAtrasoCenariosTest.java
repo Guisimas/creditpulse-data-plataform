@@ -122,4 +122,38 @@ class FaixaAtrasoCenariosTest {
         assertEquals(1, tr.size());
         assertEquals("atraso_1_30", tr.get(0).campos.get("faixa_nova"));
     }
+
+    /** 40 dias com um pagamento no meio; {@code acumulado}: tudo lido antes de o watermark andar. */
+    private static Cenario quarentaDias(boolean acumulado) throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2026-03-01", "vencida"));
+        c.enviar(c.parcela("r", 500L, 11, "2026-04-01", "aberta"));
+        LocalDate d = LocalDate.parse("2026-03-11");
+        for (int i = 0; i < 40; i++, d = d.plusDays(1)) {
+            long t = c.proximo();
+            c.fechar(d.toString(), t, true);
+            if (i == 25) {
+                c.enviar(c.parcela("u", t + 300, 10, "2026-03-01", "paga_atraso"));
+                c.enviar(c.parcela("u", t + 300, 11, "2026-04-01", "vencida"));
+            }
+            if (!acumulado) {
+                c.marca(t + 500);
+            }
+        }
+        c.marca(c.proximo());
+        return c;
+    }
+
+    @Test
+    void lerUmAcumuloDaOMesmoResultadoQueAoVivo() throws Exception {
+        Cenario aoVivo = quarentaDias(false);
+        Cenario acumulado = quarentaDias(true);
+        List<String> ids = aoVivo.dominio(FAIXA).stream().map(d -> d.id).toList();
+        assertEquals(2, ids.size(), "31_60 e, com o pagamento, de volta a 1_30");
+        assertEquals(ids, acumulado.dominio(FAIXA).stream().map(d -> d.id).toList());
+        assertEquals(aoVivo.posicoes().stream().map(p -> p.dataReferencia + "|" + p.diasAtraso).toList(),
+                acumulado.posicoes().stream().map(p -> p.dataReferencia + "|" + p.diasAtraso).toList());
+    }
 }

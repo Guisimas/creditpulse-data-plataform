@@ -141,6 +141,43 @@ As duas causas foram confirmadas na nuvem (`docs/evidencias/fase-5/pagamento-iso
   classes do job depois de encerrado. O driver passa para `/opt/flink/lib`, um só para todos. Subir o
   teto do Metaspace foi descartado, porque só adiaria a queda.
 
+### 12. Leitura na ordem do banco quando há acúmulo
+
+Ao vivo, os tópicos andam juntos, e o maior `commit_em` já lido serve de relógio para todos. Com
+acúmulo (a volta de uma queda, um replay), não: o calendário, pequeno, é lido inteiro num instante,
+enquanto as parcelas ainda estão no começo. O relógio saltava para o fim, e o que faltava ler era
+aplicado fora de ordem, o que podia criar transições que nunca existiram ou deixar a posição num dia
+anterior.
+
+- **Relógio da partição mais atrasada.** Na subida, a `posicao` e o `concentracao` consultam o fim de
+  cada partição. Até todas chegarem lá, o watermark é o da mais atrasada (`LeituraOrdenada`). Depois,
+  volta a regra de sempre: a latência ao vivo não muda.
+- **Um fechamento de cada vez.** O estado do contrato aplicava tudo o que o watermark tinha liberado
+  antes de recalcular o fechamento. Num salto de vários dias, só o último contava. Agora cada disparo
+  aplica só o que vai até o seu instante.
+- **Tiques na ordem do banco.** O fechamento espera os contratos gravados antes dele (`EmOrdem`), sem
+  atraso a mais, porque a posição já esperava o mesmo watermark.
+- **Originação do `concentracao`.** Contratos e clientes deixam de ser duas tabelas unidas por um join
+  comum, que entregava os contratos fora de ordem e fazia a janela descartá-los. É o risco que o ADR
+  012 (decisão 12) deixou para esta fase.
+
+Os jobs `velocity` e `carteira` não mudam: o watermark deles já é calculado por partição, na fonte.
+
+### 13. Replay do `serving`
+
+`make replay` refaz as cinco tabelas gravadas pelos jobs relendo `valido.*`, a partir de um estado
+guardado por `make replay-ponto` ou do início da sessão.
+
+- **Fora do replay:** o `validador` e o `arquivamento`, que duplicariam `valido.*` e o data lake; e
+  `resumo_envio`, `parametro_provisao` e `pd_contrato`, que os jobs não gravam.
+- **Savepoints antes da cópia.** A cópia à frente do estado é corrigida pelo reprocessamento; atrás
+  dele, perderia eventos.
+- **Nenhum alerta é reenviado.** O `alert-relay` fica parado, e as colunas de envio são guardadas em
+  arquivo antes e repostas depois. Com algum envio em aberto, o comando recusa.
+- **Sem desfazer.** Se parar no meio, o envio continua pausado, e o mesmo comando recomeça.
+- **Limite conhecido:** os percentuais de provisão relidos são os atuais. Se a tabela mudar no meio da
+  sessão, o replay aplica o valor novo também aos dias anteriores.
+
 ## Consequências
 
 - O painel, os alertas e o monitor sobem pelo perfil `observabilidade`, separado do pipeline: sem ele,

@@ -1,4 +1,4 @@
-"""Inadimplência e pagamentos (FR-029a).
+"""Inadimplência e pagamentos.
 
 Cada contrato tem um destino sorteado pela semente e pelo `contrato_id`: com probabilidade
 base(modalidade) × região × score × safra, o cliente para de pagar a partir de uma parcela entre
@@ -140,7 +140,7 @@ def pagamentos_do_dia(
                 parcela_id=p.parcela_id,
                 contrato_id=p.contrato_id,
                 numero=p.numero,
-                valor=p.valor_parcela,  # sempre integral (FR-029a)
+                valor=p.valor_parcela,  # sempre integral
                 meio=meio_de_pagamento(rng, p.modalidade),
                 idempotency_key=chave_idempotencia(p.contrato_id, p.numero),
                 pago_em=instante(dia, rng.uniform(6 * 3600, 23 * 3600)),
