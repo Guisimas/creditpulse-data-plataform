@@ -42,7 +42,7 @@ resource "random_password" "api_chave_demo" {
 resource "azurerm_resource_group" "this" {
   name     = "rg-creditpulse"
   location = var.regiao
-  tags     = local.tags
+  tags     = merge(local.tags, { teste = "plano-no-ci" })
 }
 
 module "monitor" {

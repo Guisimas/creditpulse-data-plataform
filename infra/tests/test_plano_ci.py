@@ -106,10 +106,13 @@ def test_so_a_configuracao_que_o_provider_nao_le_conta_como_sem_efeito():
     vazia = {"A": "1", "AzureWebJobsStorage": ""}
     assert _funcao(antes, {"nome": "f", "app_settings": vazia},
                    after_unknown={"identity": [{}]}) == [("regravar sem efeito", "f")]
-    for depois, extra in (({"nome": "g", "app_settings": vazia}, {}),
-                          ({"nome": "f", "app_settings": {**vazia, "A": "2"}}, {}),
-                          ({"nome": "f", "app_settings": {**vazia, "AzureWebJobsStorage": "x"}}, {}),
-                          ({"nome": "f", "app_settings": vazia}, {"after_unknown": {"id": True}})):
+    casos = [
+        ({"nome": "g", "app_settings": vazia}, {}),
+        ({"nome": "f", "app_settings": {**vazia, "A": "2"}}, {}),
+        ({"nome": "f", "app_settings": {**vazia, "AzureWebJobsStorage": "x"}}, {}),
+        ({"nome": "f", "app_settings": vazia}, {"after_unknown": {"id": True}}),
+    ]
+    for depois, extra in casos:
         assert _funcao(antes, depois, **extra) == [("alterar", "f")]
 
 
