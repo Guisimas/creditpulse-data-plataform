@@ -122,11 +122,20 @@ class Ambiente:
         return self._http("http://127.0.0.1:9406/health") == "ok"
 
     def reinicios(self) -> dict[str, int]:
-        """Contadores de reinício automático: por job, da tarefa do conector e dos contêineres."""
+        """Contadores de reinício automático: por job, da tarefa do conector e dos contêineres.
+
+        O dos jobs vem do Prometheus: a API do Flink segue devolvendo o valor antigo por minutos
+        depois que um TaskManager morre.
+        """
+        corpo = json.loads(self._http(
+            "http://127.0.0.1:9090/api/v1/query?query=flink_jobmanager_job_numRestarts"))
+        contados = {s["metric"]["job_id"]: int(float(s["value"][1]))
+                    for s in corpo["data"]["result"]}
         saida = {}
         for nome, jid in self.jids().items():
-            lidas = self.flink._pedir("GET", f"/jobs/{jid}/metrics?get=numRestarts") or []
-            saida[f"job:{nome}"] = int(float(lidas[0]["value"])) if lidas else 0
+            if jid not in contados:
+                raise RuntimeError(f"o Prometheus não tem o contador de reinícios do job {nome}")
+            saida[f"job:{nome}"] = contados[jid]
         saida["conector"] = int(self.metrica("creditpulse_conector_reinicios_total") or 0)
         for servico in ("taskmanager", "jobmanager", "connect", "redpanda", "api", "alert-relay"):
             conteiner = self._docker("compose", "--profile", "*", "ps", "-q", servico)
@@ -300,6 +309,7 @@ def recuperar(amb: Ambiente, relatorio: dict[str, Any], consumo: bool = False,
     """Espera até 10 min, contados do fim da falha, sem tocar em nada."""
     fim = datetime.fromisoformat(relatorio["fim_falha_em"])
     lsn: str | None = None
+    vistas: list[str] | None = None
     while True:
         if lsn is None:
             try:
@@ -310,6 +320,10 @@ def recuperar(amb: Ambiente, relatorio: dict[str, Any], consumo: bool = False,
         if not faltam and not tambem():
             faltam = [o_que]
         agora = amb.agora()
+        if faltam != vistas:
+            log.info("falta_para_normalizar", ", ".join(faltam), lsn=lsn,
+                     segundos=round((agora - fim).total_seconds(), 1))
+            vistas = faltam
         if not faltam:
             relatorio["recuperado_em"] = agora.isoformat()
             relatorio["segundos_ate_normalizar"] = round((agora - fim).total_seconds(), 1)
