@@ -71,6 +71,8 @@ def _recusa(dsn: str, tabela: str, linha: dict) -> None:
         ("alerta", ALERTA, "severidade", "ALTA"),
         ("alerta", ALERTA, "entidade_tipo", "cliente"),
         ("alerta", ALERTA, "entidade_id", "12345678901"),  # CPF em claro
+        ("alerta", ALERTA, "entidade_id", "eaca0543-9f2a-4aa6-902c-736255608753 12345678901"),
+        ("alerta", ALERTA, "entidade_id", "4aa6-902c-736255608753"),  # não é um UUID completo
         ("alerta", ALERTA, "descricao", None),
     ],
 )
@@ -180,3 +182,11 @@ def test_flink_writer_nao_acessa_o_oltp(banco_migrado, banco_serving):
                        user="flink_writer", password=SENHA_TESTE["flink_writer"])
     with psycopg.connect(dsn) as conn, pytest.raises(psycopg.errors.InsufficientPrivilege):
         conn.execute("SELECT count(*) FROM core.contrato")
+
+
+def test_aparelho_com_onze_digitos_no_uuid_nao_e_cpf(banco_serving):
+    linha = ALERTA | {"alerta_id": str(uuid.uuid4()), "entidade_tipo": "dispositivo",
+                      "entidade_id": "eaca0543-9f2a-4aa6-902c-736255608753"}
+    with psycopg.connect(banco_serving) as conn:
+        _inserir(conn, "alerta", linha)
+        conn.rollback()

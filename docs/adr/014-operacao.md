@@ -267,6 +267,18 @@ grupo inclui até 30 s de mensagens já processadas (ADR 012, decisão 14).
 - **Alternativa descartada:** o `pendingRecords` do leitor. Na `concentracao` travada (decisão 17), ele
   marcava zero: tudo já tinha sido lido, e nada processado.
 
+### 19. O identificador de um aparelho não é conferido como CPF
+
+Durante o caos, o `espelho` passou a reiniciar sem parar: o banco recusava um alerta de velocity pela regra que
+impede CPF em claro (nenhuma sequência de 11 dígitos em `entidade_id`). O valor era o UUID de um aparelho,
+terminado em `736255608753`. Um em cada ~130 UUIDs tem 11 dígitos seguidos, e um só deles parava a gravação de
+todos os alertas e transições seguintes.
+
+- **Medida.** A migração `S004` tira os UUIDs completos do texto antes de procurar os 11 dígitos. A regra continua
+  igual para todo o resto, inclusive para um CPF ao lado de um UUID.
+- **Efeito.** O `espelho` voltou sozinho na tentativa seguinte e gravou os 453 eventos que esperavam, sem perda.
+- **Por que não apareceu antes.** Depende do sorteio: nas fases 3 e 4, nenhum aparelho com alerta caiu nesse caso.
+
 ## Consequências
 
 - O painel, os alertas e o monitor sobem pelo perfil `observabilidade`, separado do pipeline: sem ele,
