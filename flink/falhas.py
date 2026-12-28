@@ -2,12 +2,15 @@
 
 Uso:
     python -m flink.falhas injetar [--casos DQ-01,DQ-04] [--execucao-id ID]
+    python -m flink.falhas injetar --taxa-pct 2 --duracao-min 6
     python -m flink.falhas conferir [--execucao-id ID] [--esperar-min 6] [--saida ARQ]
     python -m flink.falhas reprocessar (--regra DQ-06 | --offsets 10,11) [--correcao ARQ.toml]
                                        [--confirmar]
 
 - `injetar` publica os casos de `flink/falhas/catalogo.toml` direto nos tópicos `cdc.core.*`, cada
   um com o cabeçalho `creditpulse.injecao=<execucao_id>:<caso>`.
+  Com `--taxa-pct`, repete um caso sem parar por `--duracao-min`, até ele ser essa parte dos
+  eventos lidos: é como se provoca o alerta de DLQ, com a fonte gravando.
 - `conferir` lê as DLQs e confere, caso a caso, o tópico e a regra (`dlq.regra`). O caso `DOMINIO`
   só é conferido com `teste_dominio.ativo = true`; senão sai como `pulado`.
 - `reprocessar` lista (sem `--confirmar`) ou reenvia ao tópico de origem as mensagens da
@@ -22,6 +25,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import random
 import sys
 import time
@@ -41,6 +45,9 @@ EVIDENCIA = RAIZ.parent / "docs" / "evidencias" / "fase-3" / "dlq-injecao.json"
 CABECALHO_INJECAO = "creditpulse.injecao"
 CABECALHO_REPROCESSADO = "creditpulse.reprocessado"
 DLQ_CDC = "dlq.cdc"
+PREFIXO_CDC = "cdc.core."
+# Reprovado sem estado e sem banco, com chave negativa: repetir não muda nada no serving.
+CASO_EM_VOLUME = "DQ-02-pagamento-valor-negativo"
 DLQ_DOMINIO = "dlq.dominio"
 SCHEMA_INEXISTENTE = 2**31 - 1
 
@@ -70,6 +77,10 @@ class Kafka(Protocol):
                  cabecalhos: dict[str, str]) -> None: ...
 
     def ler(self, topico: str) -> list[Mensagem]: ...
+
+    def fim(self, prefixo: str) -> int: ...
+
+    def confirmar(self) -> None: ...
 
 
 class Registro(Protocol):
@@ -289,6 +300,59 @@ def injetar(kafka: Kafka, registro: Registro, banco: Banco | None, catalogo: Cat
     return {"execucao_id": execucao_id, "injetados": injetados, "gerados_pelo_job": pulados}
 
 
+def quantas_injetar(da_fonte: int, taxa_pct: float) -> int:
+    """Quantas falhas somar a `da_fonte` eventos para elas serem `taxa_pct` do total."""
+    parte = taxa_pct / 100
+    return math.ceil(da_fonte * parte / (1 - parte))
+
+
+def injetar_em_volume(kafka: Kafka, registro: Registro, catalogo: Catalogo, taxa_pct: float,
+                      duracao_s: float, passo_s: float = 10, medida_s: float = 60,
+                      relogio: Callable[[], float] = time.monotonic,
+                      dormir: Callable[[float], None] = time.sleep,
+                      agora: Callable[[], datetime] = lambda: datetime.now(UTC),
+                      ) -> dict[str, Any]:
+    """Acompanha o que a fonte grava e injeta na mesma proporção durante `duracao_s`.
+
+    A quantidade segue o tráfego de cada passo, e não uma taxa fixa, porque ele vem em rajadas: o
+    fechamento de um dia simulado grava milhares de eventos em poucos segundos.
+    """
+    if not 0 < taxa_pct < 100 or duracao_s <= 0:
+        raise PreCondicao("a taxa vai de 0 a 100 (sem os extremos) e a duração é maior que zero")
+    momento = agora()
+    execucao_id = novo_execucao_id(momento)
+    caso = next(c for c in catalogo.casos if c.id == CASO_EM_VOLUME)
+    antes = kafka.fim(PREFIXO_CDC)
+    dormir(medida_s)
+    ultimo = kafka.fim(PREFIXO_CDC)
+    if ultimo == antes:
+        raise PreCondicao(f"nenhum evento da fonte em {medida_s:.0f} s: ligue o simulador")
+    por_segundo = (ultimo - antes) / medida_s
+    log.info("injecao_iniciada", execucao_id=execucao_id, eventos_por_segundo=round(por_segundo, 1),
+             taxa_pct=taxa_pct, duracao_s=duracao_s)
+    topico, chave, valor = mensagem_do_caso(caso, catalogo, registro, None,
+                                            int(momento.timestamp() * 1000),
+                                            random.Random(execucao_id))
+    cabecalhos = {CABECALHO_INJECAO: f"{execucao_id}:{caso.id}"}
+    inicio = relogio()
+    da_fonte = injetados = 0
+    while relogio() - inicio < duracao_s:
+        dormir(passo_s)
+        fim = kafka.fim(PREFIXO_CDC)
+        novos = fim - ultimo
+        lote = quantas_injetar(novos, taxa_pct)
+        for _ in range(lote):
+            kafka.produzir(topico, chave, valor, cabecalhos)
+        kafka.confirmar()
+        da_fonte += novos
+        injetados += lote
+        ultimo = fim + lote
+    return {"execucao_id": execucao_id, "caso": caso.id, "inicio": momento.isoformat(),
+            "duracao_s": round(relogio() - inicio, 1), "eventos_por_segundo": round(por_segundo, 1),
+            "da_fonte": da_fonte, "injetados": injetados, "taxa_pedida_pct": taxa_pct,
+            "taxa_obtida_pct": round(100 * injetados / max(da_fonte + injetados, 1), 2)}
+
+
 # ------------------------------------------------------------------ conferir
 
 
@@ -414,6 +478,22 @@ class KafkaReal:
                               headers=[(k, v.encode()) for k, v in cabecalhos.items()])
         self.produtor.poll(0)
 
+    def fim(self, prefixo: str) -> int:
+        """Soma dos offsets finais dos tópicos com esse prefixo."""
+        from confluent_kafka import Consumer, TopicPartition
+
+        consumidor = Consumer({"bootstrap.servers": self.bootstrap, "group.id": "falhas-fim"})
+        try:
+            return sum(
+                consumidor.get_watermark_offsets(TopicPartition(nome, p), timeout=15)[1]
+                for nome, meta in consumidor.list_topics(timeout=15).topics.items()
+                if nome.startswith(prefixo) for p in meta.partitions)
+        finally:
+            consumidor.close()
+
+    def confirmar(self) -> None:
+        self.fechar()
+
     def fechar(self) -> None:
         if self.produtor.flush(30) > 0:
             raise RuntimeError("mensagens não confirmadas pelo Kafka em 30 s")
@@ -513,6 +593,8 @@ def main(argv: list[str] | None = None) -> int:
     p_inj = sub.add_parser("injetar")
     p_inj.add_argument("--casos")
     p_inj.add_argument("--execucao-id")
+    p_inj.add_argument("--taxa-pct", type=float)
+    p_inj.add_argument("--duracao-min", type=float, default=6)
     p_conf = sub.add_parser("conferir")
     p_conf.add_argument("--execucao-id")
     p_conf.add_argument("--casos")
@@ -532,6 +614,11 @@ def main(argv: list[str] | None = None) -> int:
     casos = args.casos.split(",") if getattr(args, "casos", None) else None
     try:
         kafka = KafkaReal(bootstrap)
+        if args.comando == "injetar" and args.taxa_pct is not None:
+            resultado = injetar_em_volume(kafka, RegistroReal(url), catalogo, args.taxa_pct,
+                                          args.duracao_min * 60)
+            _gravar(resultado, None)
+            return 0
         if args.comando == "injetar":
             from db.conexao import dsn_debezium
 

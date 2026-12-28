@@ -18,6 +18,8 @@ FIXTURES_COM_CONTEINER = frozenset({
     "pilha_flink",           # flink/tests/conftest.py
     "registro_descartavel",  # contracts/tests/test_checar.py
     "redpanda",              # alert_relay/tests/test_integracao_alertas.py
+    "pilha_observabilidade",  # observability/monitor/tests/test_pilha.py
+    "promtool",
 })
 
 

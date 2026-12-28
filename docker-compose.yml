@@ -6,7 +6,9 @@
 # (`make streaming-up`), e o Grafana (256 MB) vai para o perfil `observabilidade` até a fase 5:
 # soma de 8.064 MiB (7,9 GiB). Com a fase 4, a API (256 MB) e o relay dos alertas (128 MB) sobem
 # com o perfil `consumo` (`make consumo-up`): 8.448 MiB (~8,3 GiB), acima do teto de ~8 GB da
-# stack por 384 MiB (desvio registrado no ADR 013). A validação roda numa VM de 16 GiB. O
+# stack por 384 MiB (desvio registrado no ADR 013). Com a fase 5, o perfil `observabilidade`
+# (`make observabilidade-up`) soma o Grafana e o `monitor-saude` (256 MB cada; ADR 014): 8.960 MiB
+# com tudo ligado. A validação roda numa VM de 16 GiB. O
 # pico real é medido por `make memoria` e registrado em docs/evidencias/fase-N/.
 name: creditpulse
 
@@ -203,7 +205,7 @@ services:
     build:
       context: .
       dockerfile: docker/ops/Dockerfile
-    image: creditpulse/ops:0.3.0
+    image: creditpulse/ops:0.4.0
     environment:
       PG_HOST: ${PG_HOST:-}
       PG_DEBEZIUM_SENHA: ${PG_DEBEZIUM_SENHA:-}
@@ -268,18 +270,54 @@ services:
       timeout: 5s
       retries: 3
 
-  # Fase 3: fora do padrão até o painel da fase 5, para caber na memória.
+  # Fase 5: painel "Saúde do pipeline" e alertas operacionais, todos por arquivo. Os alertas ficam
+  # só no Grafana: não há SMTP nem outro destino configurado.
   grafana:
     image: grafana/grafana:12.1.1
     profiles: ["observabilidade"]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
     volumes:
-      - ./observability/grafana:/etc/grafana/provisioning/datasources:ro
+      - ./observability/grafana:/etc/grafana/provisioning:ro
     ports:
       - "127.0.0.1:3000:3000"
     mem_limit: 256m
+
+  # Fase 5: métricas que os outros componentes não publicam (latências, idade das tabelas, lag,
+  # checkpoint, conector, reconciliação). Recebe só as senhas dos papéis `simulador` (sonda da
+  # captura e leitura do oltp) e `api_reader` (leitura do serving).
+  monitor-saude:
+    profiles: ["observabilidade"]
+    image: creditpulse/ops:0.4.0
+    entrypoint: ["python", "-m", "observability.monitor"]
+    environment:
+      PG_HOST: ${PG_HOST:-}
+      PG_BANCO_SERVING: ${PG_BANCO_SERVING:-serving}
+      PG_SIMULADOR_SENHA: ${PG_SIMULADOR_SENHA:-}
+      PG_API_SENHA: ${PG_API_SENHA:-}
+      KAFKA_BOOTSTRAP: redpanda:9092
+      CONTRATOS_REGISTRO: http://redpanda:8081
+      CONNECT_URL: http://connect:8083
+      FLINK_URL: http://jobmanager:8081
+      MONITOR_ESTADO: /estado
+      # A partir de quando a carga diária é cobrada (AAAA-MM-DD). Vazia até a carga existir (fase 6).
+      CARGA_DIARIA_INICIO: ""
+    volumes:
+      - ./observability/.estado:/estado:ro
+    ports:
+      - "127.0.0.1:9407:9407"
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9407/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 volumes:
   # Checkpoints e savepoints do Flink; removido no `make down` (a sessão recomeça sem estado).

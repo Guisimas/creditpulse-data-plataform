@@ -22,7 +22,7 @@ def _relatorio(oltp, serving, st_oltp=None, st_serving=None, dup=None):
 def test_comparacao_exata_em_decimal(tmp_path, capsys):
     oltp = {"pessoal": (2, Decimal("1000.10"))}
     serving = {"pessoal": (2, Decimal("1000.10"))}
-    saida = tmp_path / "rec.json"
+    saida = tmp_path / "r.json"
     assert r.concluir(_relatorio(oltp, serving), saida) == 0
     dados = json.loads(saida.read_text(encoding="utf-8"))
     assert dados["ok"] is True
@@ -149,3 +149,37 @@ def test_sessoes_do_arquivo_sao_as_iniciadas_depois_do_corte():
     assert arquivo.sessoes_desde(achadas, "2026-12-13T09:00:00Z") == {
         "2026-12-13T10:00:00Z", "2026-12-13T11:30:00Z"}
     assert arquivo.sessoes_desde(achadas, None) == {"2026-12-13T11:30:00Z"}
+
+
+def test_resumo_soma_as_diferencas_e_separa_as_repetidas():
+    relatorio = {
+        "por_modalidade": r.comparar_modalidades(
+            {"pessoal": (10, Decimal("100.00")), "cartao": (5, Decimal("50.00"))},
+            {"pessoal": (8, Decimal("100.00")), "cartao": (5, Decimal("49.00"))}),
+        "por_status": {}, "duplicidades": {"alerta": 3, "transicao_faixa": 0}}
+    assert r.resumir(relatorio) == {"perdidos": 3, "duplicados": 3}
+
+
+def test_resumo_vai_para_o_estado_com_a_sessao(tmp_path, monkeypatch):
+    from flink import sessao
+
+    monkeypatch.setenv("MONITOR_ESTADO", str(tmp_path / "estado"))
+    monkeypatch.setattr(sessao, "id_atual", lambda: "cluster-a")
+    r.gravar_resumo({"momento": "2026-12-28T10:00:00+00:00", "por_modalidade": {},
+                       "por_status": {}, "duplicidades": {"alerta": 0}})
+    assert sessao.ler_estado("reconciliacao") == {
+        "momento": "2026-12-28T10:00:00+00:00", "sessao": "cluster-a", "perdidos": 0,
+        "duplicados": 0, "ok": True}
+
+
+def test_broker_fora_nao_derruba_a_reconciliacao(tmp_path, monkeypatch):
+    from flink import sessao
+
+    monkeypatch.setenv("MONITOR_ESTADO", str(tmp_path))
+
+    def falha():
+        raise RuntimeError("sem broker")
+
+    monkeypatch.setattr(sessao, "id_atual", falha)
+    r.gravar_resumo({"momento": "x", "duplicidades": {}})
+    assert sessao.ler_estado("reconciliacao") is None

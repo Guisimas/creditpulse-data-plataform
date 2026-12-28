@@ -1,0 +1,272 @@
+"""As fontes do `monitor-saude`: uma função ou classe por origem, cada uma devolve as amostras.
+
+Papéis do banco: `api_reader` no `serving` (já lê todas as tabelas, e os alertas pela visão) e
+`simulador` no `oltp`, o mesmo que grava a sonda da captura. Os horários da latência ponta a ponta
+vêm do relógio do Postgres; os da sonda, do relógio deste processo.
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from collections.abc import Callable, Iterable
+from datetime import UTC, date, datetime, timedelta, timezone
+from typing import Any
+
+from connect.latencia import Leitor, Medicao, percentil
+from flink import operar, sessao
+from flink.latencia import Amostrador, JanelaMovel
+from observability.monitor.metricas import Amostra, Fonte
+
+JANELA_S = 300
+QUANTIS = (("0.5", 50), ("0.95", 95), ("0.99", 99))
+# O Brasil não tem horário de verão desde 2019, e a imagem não precisa da base de fusos.
+BRASILIA = timezone(timedelta(hours=-3))
+HORA_DA_CARGA = 8
+SITUACOES_DE_ENVIO = ("pendente", "enviando", "enviado", "falhou")
+TABELAS = {"posicao_contrato": "atualizado_em", "posicao_carteira": "atualizado_em",
+           "cliente_features": "atualizado_em", "transicao_faixa": "gravado_em",
+           "alerta": "gravado_em"}
+# O papel de leitura não vê a tabela dos alertas, que traz o identificador completo: lê a visão.
+VISOES = {"alerta": "alerta_consumo"}
+
+
+def _quantis(metrica: str, valores: list[float], por_segundo: float) -> list[Amostra]:
+    return [Amostra(metrica, percentil(valores, p) / por_segundo, (rotulo,))
+            for rotulo, p in QUANTIS if valores]
+
+
+def conectar(dsn: str) -> Any:
+    import psycopg
+
+    # Uma conexão morta em silêncio dá erro em 30 s, em vez de prender o laço por 16 min.
+    return psycopg.connect(dsn, autocommit=True, keepalives_idle=60, keepalives_interval=10,
+                           keepalives_count=3, tcp_user_timeout=30_000)
+
+
+# ------------------------------------------------------------------ latências
+
+
+class LatenciaPontaAPonta:
+    """A medição de `flink.latencia`, sem fim, sobre os últimos 5 minutos."""
+
+    def __init__(self, dsn_oltp: str, dsn_serving: str,
+                 conexao: Callable[[str], Any] = conectar) -> None:
+        self._dsns = (dsn_oltp, dsn_serving)
+        self._conectar = conexao
+        self._conexoes: list[Any] = []
+        self._amostrador: Amostrador | None = None
+        self._janela = JanelaMovel(JANELA_S)
+
+    def _fechar(self) -> None:
+        for conn in self._conexoes:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001, S110
+                pass
+        self._conexoes, self._amostrador = [], None
+
+    def __call__(self) -> list[Amostra]:
+        try:
+            if not self._conexoes:
+                for dsn in self._dsns:
+                    self._conexoes.append(self._conectar(dsn))
+            oltp, serving = self._conexoes
+            agora = datetime.now(UTC)
+            if self._amostrador is None:
+                self._amostrador = Amostrador(oltp, agora)
+            # Só os fechamentos recentes interessam; o resto já saiu da janela.
+            self._amostrador.inicio = max(self._amostrador.inicio,
+                                          agora - timedelta(seconds=2 * JANELA_S))
+            self._amostrador.passo(oltp, serving)
+            self._janela.recolher(self._amostrador.medicao, agora)
+        except Exception:
+            self._fechar()  # recomeça com conexões novas na próxima volta
+            raise
+        valores = self._janela.valores()
+        return [Amostra("creditpulse_e2e_amostras", len(valores)),
+                *_quantis("creditpulse_e2e_latencia_segundos", valores, 1000)]
+
+
+class LatenciaDaCaptura:
+    """A sonda de `connect.latencia`, sem fim: uma linha por volta e o leitor numa thread."""
+
+    def __init__(self, dsn: str, bootstrap: str, registro: str,
+                 conexao: Callable[[str], Any] = conectar,
+                 leitor: Callable[..., Any] = Leitor) -> None:
+        self._dsn, self._bootstrap, self._registro = dsn, bootstrap, registro
+        self._conectar, self._criar_leitor = conexao, leitor
+        self._conn: Any = None
+        self._leitor: Any = None
+        self.medicao = Medicao(execucao_id=str(uuid.uuid4()), intervalo_s=0)
+        self._numero = 0
+
+    def _garantir_leitor(self) -> None:
+        if self._leitor is not None and self._leitor.is_alive() and not self._leitor.erro:
+            return
+        self._leitor = self._criar_leitor(self.medicao, self._bootstrap, self._registro)
+        self._leitor.start()
+        if not self._leitor.pronto.wait(60) or self._leitor.erro:
+            erro, self._leitor = self._leitor.erro, None
+            raise RuntimeError("leitor da sonda não iniciou") from erro
+
+    def _gravar(self) -> None:
+        marca = str(uuid.uuid5(uuid.UUID(self.medicao.execucao_id), str(self._numero)))
+        self._numero += 1
+        try:
+            if self._conn is None:
+                self._conn = self._conectar(self._dsn)
+            antes = time.monotonic()
+            self._conn.execute(
+                "INSERT INTO monitoramento.sonda_latencia (execucao_id) VALUES (%s)", (marca,))
+        except Exception:
+            conn, self._conn = self._conn, None
+            if conn is not None:
+                conn.close()
+            raise
+        with self.medicao.trava:
+            self.medicao.enviadas[marca] = antes
+
+    def __call__(self) -> list[Amostra]:
+        self._garantir_leitor()
+        self._gravar()
+        limite = time.monotonic() - JANELA_S
+        with self.medicao.trava:
+            for marcas in (self.medicao.enviadas, self.medicao.recebidas):
+                for marca in [m for m, quando in marcas.items() if quando < limite]:
+                    del marcas[marca]
+            valores = [self.medicao.recebidas[m] - t0
+                       for m, t0 in self.medicao.enviadas.items() if m in self.medicao.recebidas]
+        return _quantis("creditpulse_cdc_latencia_segundos", valores, 1)
+
+
+# ------------------------------------------------------------------ banco
+
+
+def carga_atrasada(agora: datetime, inicio: date | None, ultima: datetime | None) -> bool:
+    """Se já passou das 8h de Brasília, a cobrança começou e não há carga de hoje."""
+    if inicio is None:
+        return False
+    local = agora.astimezone(BRASILIA)
+    if local.date() < inicio or local.hour < HORA_DA_CARGA:
+        return False
+    return ultima is None or ultima.astimezone(BRASILIA).date() < local.date()
+
+
+def ler_serving(conn: Any, agora: datetime, inicio_da_carga: date | None) -> list[Amostra]:
+    saida = []
+    for tabela, coluna in TABELAS.items():
+        (quando,) = conn.execute(
+            f"SELECT max({coluna}) FROM serving.{VISOES.get(tabela, tabela)}").fetchone()
+        if quando is not None:
+            saida.append(Amostra("creditpulse_serving_atualizado_em", quando.timestamp(),
+                                 (tabela,)))
+    contagem = dict(conn.execute(
+        "SELECT status_envio, count(*) FROM serving.alerta_consumo "
+        "GROUP BY status_envio").fetchall())
+    saida += [Amostra("creditpulse_envios_alertas", contagem.get(s, 0), (s,))
+              for s in SITUACOES_DE_ENVIO]
+    (carga,) = conn.execute("SELECT max(escorado_em) FROM serving.pd_contrato").fetchone()
+    if carga is not None:
+        saida.append(Amostra("creditpulse_carga_diaria_concluida_em", carga.timestamp(),
+                             ("pd_contrato",)))
+    saida.append(Amostra("creditpulse_carga_diaria_atrasada",
+                         int(carga_atrasada(agora, inicio_da_carga, carga))))
+    return saida
+
+
+def ler_fonte(conn: Any) -> list[Amostra]:
+    (quando,) = conn.execute(
+        "SELECT greatest((SELECT max(atualizado_em) FROM core.contrato),"
+        " (SELECT max(atualizado_em) FROM core.cliente),"
+        " (SELECT max(fechado_em) FROM core.calendario_operacional))").fetchone()
+    return [] if quando is None else [
+        Amostra("creditpulse_fonte_ultima_gravacao_em", quando.timestamp())]
+
+
+# ------------------------------------------------------------------ componentes
+
+
+class Conector:
+    def __init__(self, api: Any) -> None:
+        self.api = api
+        self.reinicios = 0
+
+    def __call__(self) -> list[Amostra]:
+        estado = self.api.estado()
+        ativo = bool(estado and estado["conector"] == "RUNNING" and estado["tarefas"]
+                     and all(t == "RUNNING" for t in estado["tarefas"]))
+        return [Amostra("creditpulse_conector_ativo", int(ativo)),
+                Amostra("creditpulse_conector_reinicios_total", self.reinicios)]
+
+
+def ler_lag(atraso: Callable[[Iterable[str]], dict[str, int | None]] = operar.atraso_por_grupo,
+            ) -> list[Amostra]:
+    """A mesma conta de `make streaming-status`; um grupo sem offsets fica sem série."""
+    lag = atraso(f"flink-{nome}" for nome in operar.ATIVOS)
+    if all(v is None for v in lag.values()):
+        raise RuntimeError("nenhum grupo respondeu")
+    return [Amostra("creditpulse_flink_lag_mensagens", v, (grupo,))
+            for grupo, v in lag.items() if v is not None]
+
+
+def ler_checkpoints(flink: operar.Flink) -> list[Amostra]:
+    saida = []
+    for nome, job in operar.ativos(flink).items():
+        if nome not in operar.ATIVOS:
+            continue
+        ultimo = flink.ultimo_checkpoint(job["jid"])
+        inicio_ms = job["start-time"]
+        fim_ms = max((ultimo or {}).get("fim_ms") or 0, inicio_ms)
+        saida.append(Amostra("creditpulse_flink_checkpoint_em", fim_ms / 1000, (nome,)))
+    return saida
+
+
+# ------------------------------------------------------------------ estado deixado pelos comandos
+
+
+def ler_reconciliacao() -> list[Amostra]:
+    """Vazio sem reconciliação nesta sessão: a de outra sessão não diz nada sobre esta."""
+    dados = sessao.ler_estado("reconciliacao")
+    if dados is None or dados.get("sessao") != sessao.id_atual():
+        return []
+    return [Amostra("creditpulse_reconciliacao_em",
+                    datetime.fromisoformat(dados["momento"]).timestamp()),
+            Amostra("creditpulse_reconciliacao_perdidos", dados["perdidos"]),
+            Amostra("creditpulse_reconciliacao_duplicados", dados["duplicados"])]
+
+
+def ler_replay() -> list[Amostra]:
+    dados = sessao.ler_estado("replay") or {}
+    return [Amostra("creditpulse_replay_em_andamento", int(bool(dados.get("em_andamento"))))]
+
+
+# ------------------------------------------------------------------ montagem
+
+
+def montar(dsn_oltp: str, dsn_serving: str, bootstrap: str, registro: str,
+           inicio_da_carga: date | None) -> list[Fonte]:
+    from connect.connect_api import Connect
+
+    flink = operar.Flink(timeout=10)
+
+    def no_banco(dsn: str, ler: Callable[[Any], list[Amostra]]) -> Callable[[], list[Amostra]]:
+        def coletar() -> list[Amostra]:
+            with conectar(dsn) as conn:
+                return ler(conn)
+        return coletar
+
+    return [
+        Fonte("latencia", LatenciaPontaAPonta(dsn_oltp, dsn_serving), 10),
+        Fonte("captura", LatenciaDaCaptura(dsn_oltp, bootstrap, registro), 5),
+        Fonte("serving", no_banco(dsn_serving, lambda c: ler_serving(
+            c, datetime.now(UTC), inicio_da_carga))),
+        Fonte("oltp", no_banco(dsn_oltp, ler_fonte)),
+        Fonte("conector", Conector(Connect(timeout=10))),
+        Fonte("lag", ler_lag),
+        # Mais curto que os outros: o alerta compara a idade do checkpoint com dois intervalos de
+        # 30 s, e a espera da coleta e da raspagem soma nela.
+        Fonte("checkpoints", lambda: ler_checkpoints(flink), 5),
+        Fonte("reconciliacao", ler_reconciliacao),
+        Fonte("replay", ler_replay, 5),
+    ]

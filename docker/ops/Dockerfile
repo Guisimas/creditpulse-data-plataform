@@ -1,4 +1,4 @@
-# Imagem de operação da fase 2: serviço `monitor-slot` da stack.
+# Imagem de operação: serviços `monitor-slot` (fase 2) e `monitor-saude` (fase 5) da stack.
 # Construída a partir da raiz do repositório (docker compose build monitor-slot).
 # Credenciais chegam só em tempo de execução, por variáveis do compose; nada sensível na imagem.
 FROM python:3.12-slim
@@ -24,9 +24,12 @@ RUN uv sync --locked --no-dev --no-install-project
 
 COPY db ./db
 COPY connect ./connect
+COPY flink/*.py ./flink/
+COPY observability/__init__.py ./observability/
+COPY observability/monitor ./observability/monitor
 
 RUN useradd --create-home --uid 10001 operador
 USER operador
 
-EXPOSE 9405
+EXPOSE 9405 9407
 ENTRYPOINT ["python", "-m", "connect.monitor_slot"]

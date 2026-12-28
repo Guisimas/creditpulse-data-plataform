@@ -1,0 +1,250 @@
+# Alertas operacionais: falam do pipeline, não do crédito, e ficam só no Grafana.
+#
+# `A` é o valor medido e `C`, a comparação com o limite. `noDataState: Alerting` só no conector e nos
+# jobs, porque ali a falta da métrica quer dizer componente fora; nos demais, "sem dado" aparece como
+# estado próprio. O procedimento de cada um está em docs/runbook.md, na âncora de `runbook`.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: operacao
+    folder: CreditPulse
+    interval: 30s
+    rules:
+      - uid: lag_alto
+        title: Lag alto
+        condition: C
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severidade: critico
+        annotations:
+          resumo: Um job do Flink está atrasado na leitura do Kafka
+          descricao: O maior atraso entre os grupos está em 1.000 mensagens ou mais há 5 minutos.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }} mensagens'
+          runbook: docs/runbook.md#lag-alto
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: max(creditpulse_flink_lag_mensagens)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gte
+                    params:
+                      - 1000
+      - uid: conector_parado
+        title: Conector parado
+        condition: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels:
+          severidade: critico
+        annotations:
+          resumo: A captura do Debezium está parada
+          descricao: O conector ou a tarefa dele está fora de RUNNING, ou sem resposta, há 1 minuto.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }} (1 = em RUNNING)'
+          runbook: docs/runbook.md#conector-parado
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: max(creditpulse_conector_ativo)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 1
+      - uid: dlq_alta
+        title: DLQ alta
+        condition: C
+        for: 0s
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severidade: critico
+        annotations:
+          resumo: Eventos demais estão sendo reprovados pelo validador
+          descricao: Mais de 0,5% dos eventos lidos nos últimos 5 minutos foram para a DLQ.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }}%'
+          runbook: docs/runbook.md#dlq-crescendo
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: 100 * (sum(increase(flink_taskmanager_job_task_operator_regra_creditpulse_dq_reprovados_total{job_name="validador"}[5m])) or vector(0)) / (sum(increase(flink_taskmanager_job_task_operator_numRecordsIn{job_name="validador",operator_name=~"decodificar.*"}[5m])) > 0) or 0 * sum(increase(flink_taskmanager_job_task_operator_numRecordsIn{job_name="validador",operator_name=~"decodificar.*"}[5m]))
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.5
+      - uid: carga_diaria_atrasada
+        title: Carga diária atrasada
+        condition: C
+        for: 0s
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severidade: critico
+        annotations:
+          resumo: A carga diária não chegou até as 8h
+          descricao: Já passou das 8h de Brasília e não há carga de hoje. Só vale a partir da data de início da cobrança.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }} (1 = atrasada)'
+          runbook: docs/runbook.md#carga-diaria-atrasada
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: max(creditpulse_carga_diaria_atrasada)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gte
+                    params:
+                      - 1
+      - uid: slot_crescendo
+        title: Slot crescendo
+        condition: C
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severidade: aviso
+        annotations:
+          resumo: O slot de replicação está segurando WAL no Postgres
+          descricao: O WAL retido chegou a 768 MiB. O limite é 1 GiB.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }} bytes'
+          runbook: docs/runbook.md#slot-de-replicacao
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: max(creditpulse_slot_retido_bytes)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gte
+                    params:
+                      - 805306368
+      - uid: job_fora
+        title: Job do Flink fora do ar
+        condition: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels:
+          severidade: critico
+        annotations:
+          resumo: Falta pelo menos um dos sete jobs do Flink
+          descricao: Menos de sete jobs em RUNNING, ou nenhuma resposta do Flink, há 1 minuto.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }} de 7 jobs'
+          runbook: docs/runbook.md#job-do-flink
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: count(flink_jobmanager_job_runningTime{job_name=~"validador|posicao|carteira|velocity|concentracao|espelho|arquivamento"} > 0)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 7
+      - uid: checkpoint_atrasado
+        title: Checkpoint atrasado
+        condition: C
+        for: 30s
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severidade: aviso
+        annotations:
+          resumo: Um job do Flink está sem concluir checkpoint
+          descricao: O último checkpoint concluído de algum job tem mais de 60 segundos, o dobro do intervalo.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }} segundos'
+          runbook: docs/runbook.md#job-do-flink
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: max(time() - creditpulse_flink_checkpoint_em)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 60

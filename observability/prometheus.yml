@@ -30,3 +30,8 @@ scrape_configs:
   - job_name: alert-relay
     static_configs:
       - targets: ["alert-relay:9406"]
+
+  # Fase 5: saúde do pipeline, só com o perfil `observabilidade`.
+  - job_name: monitor-saude
+    static_configs:
+      - targets: ["monitor-saude:9407"]

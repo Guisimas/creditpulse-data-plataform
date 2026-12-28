@@ -77,3 +77,26 @@ def test_sem_par_conta_as_pendentes_velhas():
                               (2, Decimal("1.00"), "ativo", _s(100))])
     rel = la.relatorio(m, T0, _s(130), 5, _s(130))
     assert rel["sem_par"] == 1
+
+
+def test_janela_movel_so_guarda_o_periodo_e_solta_o_que_a_medicao_nao_usa():
+    relogio = [0.0]
+    janela = la.JanelaMovel(300, relogio=lambda: relogio[0])
+    m = la.Medicao()
+    m.contrato_ms = [1000.0]
+    m.fechamento_ms = [2000.0]
+    dias = [date(2026, 3, d) for d in (1, 2, 3)]
+    m.fechamentos = {d: _s(0) for d in dias}
+    m.vistos = {(d, 1) for d in dias}
+    la.registrar_mudancas(m, [(1, Decimal("1.00"), "ativo", _s(0)),
+                              (2, Decimal("1.00"), "ativo", _s(100))])
+    janela.recolher(m, agora=_s(130))
+    assert sorted(janela.valores()) == [1000.0, 2000.0]
+    assert m.contrato_ms == m.fechamento_ms == []
+    assert set(m.pendentes) == {2}, "acima do prazo, a mudança não terá par"
+    assert m.vistos == {(dias[1], 1), (dias[2], 1)}
+    relogio[0] = 200
+    m.contrato_ms = [3000.0]
+    janela.recolher(m, agora=_s(200))
+    relogio[0] = 301
+    assert janela.valores() == [3000.0], "a amostra velha saiu"

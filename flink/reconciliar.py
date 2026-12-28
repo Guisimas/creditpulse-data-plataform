@@ -89,6 +89,35 @@ def diferencas(relatorio: dict[str, Any]) -> list[dict[str, Any]]:
     return achadas
 
 
+def resumir(relatorio: Mapping[str, Any]) -> dict[str, int]:
+    """`perdidos` e `duplicados`: a soma das diferenças de quantidade e de chaves repetidas.
+
+    Um saldo divergente com a quantidade certa também é uma mudança perdida, e conta como uma.
+    """
+    perdidos = duplicados = 0
+    for d in diferencas(dict(relatorio)):
+        if d["campo"] == "duplicidade":
+            duplicados += int(d["serving"])
+        elif d["campo"] == "saldo":
+            perdidos += 1
+        else:
+            perdidos += abs(int(d["oltp"]) - int(d["serving"]))
+    return {"perdidos": perdidos, "duplicados": duplicados}
+
+
+def gravar_resumo(relatorio: Mapping[str, Any]) -> None:
+    """O resumo que o painel mostra. Falhar aqui não muda o resultado da reconciliação."""
+    from flink import sessao
+
+    contagens = resumir(relatorio)
+    try:
+        sessao.gravar_estado("reconciliacao", {
+            "momento": relatorio["momento"], "sessao": sessao.id_atual(), **contagens,
+            "ok": not any(contagens.values())})
+    except Exception as erro:  # noqa: BLE001
+        log.aviso("resumo_nao_gravado", f"{type(erro).__name__}: {erro}"[:300])
+
+
 # ------------------------------------------------------------------ estabilização
 
 
@@ -233,6 +262,7 @@ def main(argv: list[str] | None = None) -> int:
             from flink.arquivo import reconciliar_arquivo
 
             relatorio["arquivo"] = reconciliar_arquivo(args.sessao)
+            gravar_resumo(relatorio)
         return concluir(relatorio, args.saida)
     except (PreCondicao, PreCondicaoDb) as erro:
         log.erro("pre_condicao", str(erro))

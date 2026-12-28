@@ -11,6 +11,7 @@ GITLEAKS := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/repo" -w /repo ghc
 
 # Fase 5
 VEZES ?= 5
+TAXA_PCT ?=
 TIPO ?= cpf
 MARCADAS ?=
 A ?=
@@ -59,7 +60,7 @@ DURACAO_S ?= 1800
 	vm-validacao-up vm-validacao-down \
 	consumo-up consumo-down consumo-build funcao-publicar api-contrato api-carga \
 	alertas-entrega alertas-reenviar pagamento-marcado over90-referencia \
-	recarregar-jobs pagamento-isolado rajada-marcada serving-retrato serving-comparar \
+	observabilidade-up observabilidade-down recarregar-jobs pagamento-isolado rajada-marcada serving-retrato serving-comparar \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -187,8 +188,10 @@ arquivo-conferir:
 	$(PY) flink.reconciliar --so-arquivo $(if $(SESSAO),--sessao $(SESSAO),) \
 		$(if $(SAIDA),--saida $(SAIDA),)
 
+# TAXA_PCT=2 [DURACAO_MIN=6]: em volume, para provocar o alerta de DLQ com o simulador ligado.
 injetar-falhas:
-	$(PY) flink.falhas injetar $(if $(CASOS),--casos $(CASOS),)
+	$(PY) flink.falhas injetar $(if $(CASOS),--casos $(CASOS),) $(if $(TAXA_PCT),--taxa-pct \
+		$(TAXA_PCT) --duracao-min $(if $(filter file,$(origin DURACAO_MIN)),6,$(DURACAO_MIN)),)
 
 conferir-dlq:
 	$(PY) flink.falhas conferir $(if $(SAIDA),--saida $(SAIDA),)
@@ -248,6 +251,15 @@ over90-referencia:
 	$(PY) db.consultas over90 $(if $(SAIDA),--saida $(SAIDA),)
 
 ## ---------------------------------------------------------------- Fase 5: operação
+# Painel e alertas em http://127.0.0.1:3000. A pasta de estado precisa existir antes, senão o Docker
+# a cria como root e os comandos que gravam nela falham.
+observabilidade-up:
+	mkdir -p observability/.estado
+	docker compose --profile observabilidade up -d --build prometheus monitor-saude grafana
+
+observabilidade-down:
+	docker compose --profile observabilidade stop grafana monitor-saude
+
 # Para e sobe os sete jobs VEZES vezes no mesmo TaskManager e mede Metaspace e classes.
 recarregar-jobs:
 	$(PY) flink.recarga --vezes $(VEZES) $(if $(SAIDA),--saida $(SAIDA),)
