@@ -10,6 +10,15 @@ import org.apache.flink.connector.jdbc.JdbcExecutionOptions;
  */
 public final class SinkJdbc {
 
+    /**
+     * A rede entre a VM e o Postgres corta conexões ociosas sem avisar. Sem estes limites, o comando
+     * seguinte esperava ~16 min até o TCP desistir, mais que os 10 min da transação do Kafka, e os
+     * eventos de domínio dela se perdiam. O keepalive evita a ociosidade (o intervalo vem dos
+     * {@code sysctls} do compose; o padrão do Linux é 2 h). Se a conexão cair mesmo assim, o
+     * {@code socketTimeout} devolve o erro em 30 s, e o sink reconecta e grava de novo.
+     */
+    static final String LIMITES = "&tcpKeepAlive=true&connectTimeout=10&socketTimeout=30";
+
     private SinkJdbc() {}
 
     /** URL dos sinks SQL, que reduzem o lote pela chave primária antes de gravar. */
@@ -29,7 +38,7 @@ public final class SinkJdbc {
         boolean local = host.equals("localhost") || host.equals("127.0.0.1") || host.equals("postgres");
         String ssl = System.getenv().getOrDefault("PG_SSLMODE", local ? "prefer" : "require");
         return "jdbc:postgresql://" + host + ":" + porta + "/" + banco + "?sslmode=" + ssl
-                + "&ApplicationName=creditpulse-flink&reWriteBatchedInserts=" + reescrever;
+                + "&ApplicationName=creditpulse-flink&reWriteBatchedInserts=" + reescrever + LIMITES;
     }
 
     public static String usuario() {

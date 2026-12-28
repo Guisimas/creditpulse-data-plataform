@@ -79,7 +79,7 @@ services:
     build:
       context: .
       dockerfile: flink/Dockerfile
-    image: creditpulse/flink:0.4.0
+    image: creditpulse/flink:0.5.0
     profiles: ["streaming"]
     command: jobmanager
     environment: &flink-ambiente
@@ -147,6 +147,11 @@ services:
     ports:
       - "127.0.0.1:8081:8081"
     mem_limit: 1152m
+    # Conexão ociosa com o Postgres: sonda a cada 60 s, para a rede não a cortar em silêncio.
+    sysctls: &flink-keepalive
+      net.ipv4.tcp_keepalive_time: 60
+      net.ipv4.tcp_keepalive_intvl: 10
+      net.ipv4.tcp_keepalive_probes: 3
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:8081/overview > /dev/null || exit 1"]
       interval: 10s
@@ -154,7 +159,7 @@ services:
       retries: 18
 
   taskmanager:
-    image: creditpulse/flink:0.4.0
+    image: creditpulse/flink:0.5.0
     profiles: ["streaming"]
     command: taskmanager
     depends_on:
@@ -166,6 +171,7 @@ services:
     volumes:
       - flink-checkpoints:/opt/flink/checkpoints
     mem_limit: 2688m
+    sysctls: *flink-keepalive
 
   prometheus:
     image: prom/prometheus:v3.5.0

@@ -37,10 +37,17 @@ dele de `mais_90` para `61_90`.
 - As conexões presas são as que gravariam o pagamento. Elas aparecem como estabelecidas, mas nada do
   que enviam é confirmado, e as retransmissões vão de 0 a 15.
 - O banco estava no ar: assim que o TCP desistiu, as conexões novas gravaram em menos de 1 s.
-- O evento já estava calculado às 06:36:38. A captura, o `validador` e o cálculo não esperaram.
+- O evento já estava calculado às 06:36:38. Dali até a gravação, 15 min 51 s, só a conexão o segurou.
 - O watermark parado é efeito: só a subtarefa presa na gravação deixa de avançar.
 
 Não foi identificado qual equipamento do caminho corta a conexão ociosa, nem depois de quanto tempo.
+
+## Uma segunda espera, de 60 s, antes da gravação
+
+Mesmo com a conexão boa, o pagamento não chegaria em 60 s. O `validador` e o `posicao` esperam 30 s sem
+eventos novos antes de liberar o último, para manter a ordem (ADR 012, decisão 12). Com um evento só,
+as duas esperas se somam: 30,4 s até `valido.core.*` e mais 30,2 s até o cálculo, 60,6 s no total. Com
+tráfego contínuo isso não acontece, porque o evento seguinte libera o anterior.
 
 ## A transição perdida
 
@@ -63,7 +70,8 @@ também estavam ociosas.
 
 1. Conexões que não ficam ociosas do ponto de vista da rede (keepalive curto).
 2. Um limite para a espera de cada comando, muito abaixo dos 600 s da transação.
-3. As três tabelas gravadas em até 60 s, e a transição presente no tópico com `read_committed`.
+3. A espera por ociosidade dos dois jobs compatível com o limite de 60 s.
+4. As três tabelas gravadas em até 60 s, e a transição presente no tópico com `read_committed`.
 
 ## Arquivos
 
