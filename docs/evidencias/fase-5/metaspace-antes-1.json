@@ -1,0 +1,56 @@
+{
+  "vezes": 1,
+  "folga": 0.05,
+  "cargas": [
+    {
+      "carga": 1,
+      "medido_em": "2026-12-28T07:01:25+00:00",
+      "pid": 9684,
+      "inicio_processo": "2026-12-28T05:59:15.004632626Z",
+      "taskmanager": "172.18.0.7:38583-fa2ddf",
+      "metaspace_bytes": 212706720,
+      "metaspace_max_bytes": 268435456,
+      "classes": 32851,
+      "coleta_forcada": false,
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ]
+    },
+    {
+      "carga": 2,
+      "medido_em": "2026-12-28T07:03:17+00:00",
+      "pid": 9684,
+      "inicio_processo": "2026-12-28T05:59:15.004632626Z",
+      "taskmanager": "172.18.0.7:38583-fa2ddf",
+      "metaspace_bytes": 229113456,
+      "metaspace_max_bytes": 268435456,
+      "classes": 36242,
+      "coleta_forcada": false,
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ],
+      "recarga_s": 69.0
+    }
+  ],
+  "recargas": 1,
+  "variacao_sobre_a_segunda": {
+    "metaspace_bytes": 0.0,
+    "classes": 0.0
+  },
+  "motivos": [
+    "o critério pede pelo menos 5 recargas"
+  ],
+  "ok": false
+}

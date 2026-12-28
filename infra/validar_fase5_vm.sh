@@ -92,12 +92,13 @@ pagamento_isolado() {  # pagamento_isolado <sufixo>
 }
 
 despejo() {  # heap dump do TaskManager em ~/val: tem dados e senhas em memória, nunca sai da VM
-    local tm dono
+    local tm
     tm=$(docker compose --profile streaming ps -q taskmanager)
-    dono=$(docker exec "$tm" stat -c %u:%g /proc/1)
-    rodar "despejo-$1" docker run --rm --pid="container:$tm" --user "$dono" --entrypoint jcmd \
-        maven:3.9-eclipse-temurin-17 1 GC.heap_dump "/tmp/carga-$1.hprof" \
-        && docker cp "$tm:/tmp/carga-$1.hprof" "$L/" && docker exec "$tm" rm "/tmp/carga-$1.hprof"
+    rodar "despejo-$1" uv run python -c "
+from flink import recarga
+print(recarga.jcmd('GC.heap_dump', '/tmp/carga-$1.hprof'))" \
+        && docker cp "$tm:/tmp/carga-$1.hprof" "$L/" \
+        && docker exec -u 0 "$tm" rm "/tmp/carga-$1.hprof"
 }
 
 etapa=${1:-}

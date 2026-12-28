@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 
 import pytest
 
@@ -119,3 +120,34 @@ def test_pre_condicao_nao_mexe_nos_jobs(sem_espera, monkeypatch, tmp_path):
     assert recarga.main(["--saida", str(tmp_path / "m.json")]) == 2
     assert recarga.main(["--vezes", "0", "--saida", str(tmp_path / "m.json")]) == 2
     assert not (tmp_path / "m.json").exists()
+
+
+def test_jcmd_copia_o_jdk_uma_vez_e_usa_o_dono_da_jvm(monkeypatch):
+    chamadas, copiado = [], []
+
+    def docker(*args, timeout=60):
+        chamadas.append(args)
+        if args[:3] == ("exec", "tm", "test") and not copiado:
+            raise subprocess.CalledProcessError(1, "docker")
+        if args[0] == "create":
+            return "jdk"
+        if args[0] == "cp" and args[2].startswith("tm:"):
+            copiado.append(args[2])
+        return "9999:9999" if "stat" in args else "ok"
+
+    monkeypatch.setattr(recarga, "_docker", docker)
+    monkeypatch.setattr(recarga, "conteiner_taskmanager", lambda: "tm")
+    assert recarga.forcar_coleta() is True
+    assert ("rm", "jdk") in chamadas  # o contêiner de origem não sobra
+    assert chamadas[-1] == ("exec", "--user", "9999:9999", "tm",
+                            f"{recarga.JDK_NO_CONTEINER}/bin/jcmd", "1", "GC.run")
+    assert recarga.jcmd("VM.version") == "ok"
+    assert len(copiado) == 1
+
+
+def test_coleta_que_falha_so_avisa(monkeypatch):
+    def falhar(*args):
+        raise subprocess.CalledProcessError(1, "docker")
+
+    monkeypatch.setattr(recarga, "jcmd", falhar)
+    assert recarga.forcar_coleta() is False

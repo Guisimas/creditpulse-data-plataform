@@ -1,0 +1,10 @@
+{
+  "consulta": "Cost Management API (ActualCost), por resource group e serviço, em BRL",
+  "momento": "2026-12-28T07:25:00+00:00",
+  "sessao": {
+    "vm_criada": "2026-12-28T05:31Z (aprox.)",
+    "ambiente_removido": "2026-12-28T07:22:45Z"
+  },
+  "observacao": "Pendente: logo depois da remoção, o Azure ainda não tinha apurado o gasto do dia (atraso de até 24 h). Repetir a consulta e gravar o resultado em outro arquivo.",
+  "total_brl": null
+}

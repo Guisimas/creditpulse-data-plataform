@@ -1,0 +1,58 @@
+{
+  "vezes": 4,
+  "folga": 0.05,
+  "cargas": [
+    {
+      "carga": 1,
+      "medido_em": "2026-12-28T07:05:10+00:00",
+      "pid": 9684,
+      "inicio_processo": "2026-12-28T05:59:15.004632626Z",
+      "taskmanager": "172.18.0.7:38583-fa2ddf",
+      "metaspace_bytes": 229557832,
+      "metaspace_max_bytes": 268435456,
+      "classes": 36172,
+      "coleta_forcada": true,
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ]
+    },
+    {
+      "carga": 2,
+      "medido_em": "2026-12-28T07:06:55+00:00",
+      "pid": 9684,
+      "inicio_processo": "2026-12-28T05:59:15.004632626Z",
+      "taskmanager": "172.18.0.7:38583-fa2ddf",
+      "metaspace_bytes": 265693248,
+      "metaspace_max_bytes": 268435456,
+      "classes": 41708,
+      "coleta_forcada": true,
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ],
+      "recarga_s": 73.4
+    }
+  ],
+  "recargas": 1,
+  "variacao_sobre_a_segunda": {
+    "metaspace_bytes": 0.0,
+    "classes": 0.0
+  },
+  "motivos": [
+    "carga 3: um job não voltou",
+    "só 1 de 4 recargas terminaram",
+    "o critério pede pelo menos 5 recargas"
+  ],
+  "ok": false
+}

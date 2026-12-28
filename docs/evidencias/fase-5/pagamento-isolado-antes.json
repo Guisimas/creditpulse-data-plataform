@@ -1,0 +1,5010 @@
+{
+  "contrato": {
+    "contrato_id": 7786,
+    "modalidade": "cartao",
+    "uf": "PB",
+    "faixa_antes": "mais_90",
+    "faixa_esperada": "61_90"
+  },
+  "parcela": 5,
+  "sem_trafego_s": {
+    "core.contrato": 1810.5,
+    "core.cliente": 1811.3,
+    "core.calendario_operacional": 1810.5,
+    "serving.posicao_contrato": 1527.6,
+    "serving.posicao_carteira": 1330.7,
+    "serving.cliente_features": 1287.4,
+    "serving.transicao_faixa": 1526.1,
+    "serving.alerta": 1526.1,
+    "job posicao": 2169.4,
+    "job carteira": 2148.5,
+    "job espelho": 2122.6
+  },
+  "commit_em": "2026-12-28T06:35:38.016+00:00",
+  "topicos_em": {
+    "valido.core.parcela": "2026-12-28T06:36:08.426+00:00",
+    "valido.core.contrato": "2026-12-28T06:36:08.446+00:00",
+    "interno.posicao_contrato": "2026-12-28T06:36:38.634+00:00"
+  },
+  "serving_em": {
+    "posicao_contrato": "2026-12-28T06:52:29.974+00:00",
+    "posicao_carteira": "2026-12-28T06:52:29.013+00:00",
+    "transicao_faixa": null
+  },
+  "demora_s": {
+    "posicao": 1011.959,
+    "carteira": 1010.998,
+    "espelho": null
+  },
+  "limite_s": 60,
+  "motivos": [
+    "posicao: 1012.0 s, acima de 60 s",
+    "carteira: 1011.0 s, acima de 60 s",
+    "espelho: não chegou a serving.transicao_faixa"
+  ],
+  "ok": false,
+  "erros_de_gravacao": [
+    {
+      "em": "2026-12-28T06:52:28.919Z",
+      "mensagem": "JDBC executeBatch error, retry times = 0",
+      "causa": "Batch entry 0 INSERT INTO serving.cliente_features(cliente_id, dias_atraso_max, qtd_propostas_24h, comprometimento_renda, saldo_total) VALUES (('3075'::int8), ('90'::int4), ('1'::int4), ('3.4670'::num"
+    },
+    {
+      "em": "2026-12-28T06:52:28.919Z",
+      "mensagem": "JDBC executeBatch error, retry times = 0",
+      "causa": "Batch entry 0 INSERT INTO serving.posicao_carteira(modalidade, uf, qtd_contratos, saldo_total, saldo_em_dia, saldo_1_30, saldo_31_60, saldo_61_90, saldo_mais_90, over30_pct, over90_pct, provisao_total"
+    }
+  ],
+  "amostras": [
+    {
+      "em": "2026-12-28T06:35:38+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439706715
+          ],
+          "tiques do fechamento": [
+            1798439706715
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439706715,
+            1798439706715,
+            1798439706715
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798437924466
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798437924466
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798437924466
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798437924466
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:36:08+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439706715
+          ],
+          "tiques do fechamento": [
+            1798439706715
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439706715,
+            1798439706715,
+            1798439706715
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798437924466
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798437924466
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798437924466
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798437924466
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:36:38+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439738095
+          ],
+          "tiques do fechamento": [
+            1798439738095
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439738095,
+            1798439738095,
+            1798439738095
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798437924466
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798437924466
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798437924466
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798437924466
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:37:08+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 7
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 7
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 7
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439738297
+          ],
+          "tiques do fechamento": [
+            1798439738297
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439738297,
+            1798439738297,
+            1798439738297
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798437924466
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798437924466
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798437924466
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798437924466
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:37:38+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 8
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 8
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 8
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439798450
+          ],
+          "tiques do fechamento": [
+            1798439798450
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439798249,
+            1798439780343,
+            1798439798249
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:38:08+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 8
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 8
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 8
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439828632
+          ],
+          "tiques do fechamento": [
+            1798439828632
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439828430,
+            1798439780343,
+            1798439828430
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:38:38+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 9
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439858807
+          ],
+          "tiques do fechamento": [
+            1798439858807
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439858605,
+            1798439780343,
+            1798439858605
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:39:09+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 9
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439888981
+          ],
+          "tiques do fechamento": [
+            1798439888779
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439888779,
+            1798439780343,
+            1798439888779
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:39:39+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 9
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439918959
+          ],
+          "tiques do fechamento": [
+            1798439918959
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439918959,
+            1798439780343,
+            1798439918959
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:40:09+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 9
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 9
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439949138
+          ],
+          "tiques do fechamento": [
+            1798439949138
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439949138,
+            1798439780343,
+            1798439949138
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:40:39+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 10
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798439979313
+          ],
+          "tiques do fechamento": [
+            1798439979313
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798439979313,
+            1798439780343,
+            1798439979313
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:41:09+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 10
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440009492
+          ],
+          "tiques do fechamento": [
+            1798440009492
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440009492,
+            1798439780343,
+            1798440009492
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:41:39+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 10
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440039668
+          ],
+          "tiques do fechamento": [
+            1798440039668
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440039668,
+            1798439780343,
+            1798440039668
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:42:09+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 10
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 10
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440069840
+          ],
+          "tiques do fechamento": [
+            1798440069840
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440069639,
+            1798439780343,
+            1798440069639
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:42:40+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 11
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440100024
+          ],
+          "tiques do fechamento": [
+            1798440100024
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440099822,
+            1798439780343,
+            1798440099822
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:43:10+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 11
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440130006
+          ],
+          "tiques do fechamento": [
+            1798440130006
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440130006,
+            1798439780343,
+            1798440130006
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:43:40+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 11
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440160185
+          ],
+          "tiques do fechamento": [
+            1798440160185
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440160185,
+            1798439780343,
+            1798440160185
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:44:10+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 11
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 11
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440190363
+          ],
+          "tiques do fechamento": [
+            1798440190363
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440190363,
+            1798439780343,
+            1798440190363
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:44:40+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 12
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440220541
+          ],
+          "tiques do fechamento": [
+            1798440220541
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440220340,
+            1798439780343,
+            1798440220340
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:45:10+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 12
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440250715
+          ],
+          "tiques do fechamento": [
+            1798440250715
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440250715,
+            1798439780343,
+            1798440250715
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:45:41+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 12
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440280890
+          ],
+          "tiques do fechamento": [
+            1798440280890
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440280689,
+            1798439780343,
+            1798440280689
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:46:11+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 12
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 12
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440311064
+          ],
+          "tiques do fechamento": [
+            1798440311064
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440310863,
+            1798439780343,
+            1798440310863
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:46:41+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 13
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440341057
+          ],
+          "tiques do fechamento": [
+            1798440341057
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440341057,
+            1798439780343,
+            1798440341057
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:47:11+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 13
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440371238
+          ],
+          "tiques do fechamento": [
+            1798440371238
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440371238,
+            1798439780343,
+            1798440371238
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:47:41+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 13
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440401421
+          ],
+          "tiques do fechamento": [
+            1798440401421
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440401220,
+            1798439780343,
+            1798440401220
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:48:11+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 13
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 13
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440431602
+          ],
+          "tiques do fechamento": [
+            1798440431602
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440431602,
+            1798439780343,
+            1798440431602
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:48:41+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 14
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440461781
+          ],
+          "tiques do fechamento": [
+            1798440461781
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440461579,
+            1798439780343,
+            1798440461579
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:49:12+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 14
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440491960
+          ],
+          "tiques do fechamento": [
+            1798440491960
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440491757,
+            1798439780343,
+            1798440491757
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:49:42+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 14
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440521938
+          ],
+          "tiques do fechamento": [
+            1798440522139
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440521938,
+            1798439780343,
+            1798440521938
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:50:12+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 14
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 14
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440552322
+          ],
+          "tiques do fechamento": [
+            1798440552322
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440552121,
+            1798439780343,
+            1798440552121
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:50:42+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 15
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440582297
+          ],
+          "tiques do fechamento": [
+            1798440582297
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440582297,
+            1798439780343,
+            1798440582297
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:51:12+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 15
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440612489
+          ],
+          "tiques do fechamento": [
+            1798440612489
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440612489,
+            1798439780343,
+            1798440612489
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:51:42+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 15
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440642667
+          ],
+          "tiques do fechamento": [
+            1798440642667
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440642667,
+            1798439780343,
+            1798440642667
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:52:13+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35294,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 929,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 59270,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 148,
+          "retransmissoes": 15
+        },
+        {
+          "porta_local": 59280,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 274,
+          "retransmissoes": 15
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440672861
+          ],
+          "tiques do fechamento": [
+            1798440672861
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440672660,
+            1798439780343,
+            1798440672660
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:52:43+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440703037
+          ],
+          "tiques do fechamento": [
+            1798440703037
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440702836,
+            1798439780343,
+            1798440702836
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:53:13+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440733217
+          ],
+          "tiques do fechamento": [
+            1798440733217
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440733016,
+            1798440733016,
+            1798440733016
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:53:43+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440763201
+          ],
+          "tiques do fechamento": [
+            1798440763201
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440763201,
+            1798440763201,
+            1798440763201
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:54:13+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440793378
+          ],
+          "tiques do fechamento": [
+            1798440793378
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440793378,
+            1798440793378,
+            1798440793378
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:54:43+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440823560
+          ],
+          "tiques do fechamento": [
+            1798440823560
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440823560,
+            1798440823560,
+            1798440823560
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:55:13+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440853740
+          ],
+          "tiques do fechamento": [
+            1798440853740
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440853740,
+            1798440853740,
+            1798440853740
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:55:44+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440883916
+          ],
+          "tiques do fechamento": [
+            1798440883916
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440883916,
+            1798440883916,
+            1798440883916
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:56:14+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440914098
+          ],
+          "tiques do fechamento": [
+            1798440914098
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440914098,
+            1798440914098,
+            1798440914098
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:56:44+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440944278
+          ],
+          "tiques do fechamento": [
+            1798440944278
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440944278,
+            1798440944278,
+            1798440944278
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:57:14+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798440974457
+          ],
+          "tiques do fechamento": [
+            1798440974457
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798440974256,
+            1798440974256,
+            1798440974256
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:57:44+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798441004633
+          ],
+          "tiques do fechamento": [
+            1798441004633
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798441004432,
+            1798441004633,
+            1798441004432
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:58:14+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798441034608
+          ],
+          "tiques do fechamento": [
+            1798441034608
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798441034608,
+            1798441034608,
+            1798441034608
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:58:45+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798441064792
+          ],
+          "tiques do fechamento": [
+            1798441064792
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798441064792,
+            1798441064792,
+            1798441064792
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:59:15+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798441094968
+          ],
+          "tiques do fechamento": [
+            1798441094968
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798441094766,
+            1798441094766,
+            1798441094766
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T06:59:45+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798441125144
+          ],
+          "tiques do fechamento": [
+            1798441125144
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798441124943,
+            1798441125144,
+            1798441124943
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    },
+    {
+      "em": "2026-12-28T07:00:15+00:00",
+      "conexoes": [
+        {
+          "porta_local": 35276,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 35286,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36734,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36736,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 36754,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38102,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        },
+        {
+          "porta_local": 38104,
+          "estabelecida": true,
+          "bytes_sem_confirmacao": 0,
+          "retransmissoes": 0
+        }
+      ],
+      "watermarks": {
+        "posicao": {
+          "Source: valido.core.* -> decodificar valido -> watermark commit_em -> (contratos": [],
+          "uf do cliente": [
+            1798441155327
+          ],
+          "tiques do fechamento": [
+            1798441155327
+          ],
+          "estado do contrato -> (Sink: serving.posicao_contrato, serializar interno -> int": [
+            1798441155126,
+            1798441155126,
+            1798441155126
+          ]
+        },
+        "carteira": {
+          "Source: posicao[1] -> (Calc[2], Calc[15])": [],
+          "Source: cliente[10]": [],
+          "Source: proposta[26] -> Calc[27]": [],
+          "ChangelogNormalize[4] -> Calc[5]": [
+            1798439736023
+          ],
+          "GroupAggregate[7] -> Calc[8] -> ConstraintEnforcer[9] -> Sink: serving_posicao_c": [
+            1798439736023
+          ],
+          "ChangelogNormalize[17] -> Calc[18]": [
+            1798439736023
+          ],
+          "GroupAggregate[20] -> Calc[21]": [
+            1798439736023
+          ],
+          "Deduplicate[12] -> Calc[13]": [
+            1798437923639
+          ],
+          "Join[23] -> Calc[24]": [
+            1798437923639
+          ],
+          "OverAggregate[29] -> Calc[30]": [
+            1767663397441
+          ],
+          "Deduplicate[32] -> Calc[33]": [
+            1767663397441
+          ],
+          "Join[35] -> Calc[36] -> ConstraintEnforcer[37] -> Sink: serving_cliente_features": [
+            1767663397441
+          ]
+        },
+        "espelho": {
+          "Source: faixa_atraso[176] -> Calc[177] -> Sink: serving_transicao[178]": [],
+          "Source: alerta[179] -> Calc[180] -> Sink: serving_alerta[181]": []
+        }
+      }
+    }
+  ]
+}

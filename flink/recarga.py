@@ -7,9 +7,10 @@ volta. Depois de cada carga, com os jobs estáveis, registra o processo do TaskM
 início e id no jobmanager), o Metaspace usado e as classes carregadas.
 
 Classes de um job encerrado só saem da memória numa coleta completa. Sem ela, o número mistura lixo
-ainda não coletado com vazamento; por isso a medição pede uma coleta antes, com o `jcmd` de uma
-imagem com JDK no mesmo espaço de processos (a imagem do Flink só tem o JRE). O relatório diz, em
-`coleta_forcada`, se ela funcionou.
+ainda não coletado com vazamento; por isso a medição pede uma coleta antes, com o `jcmd`. A imagem
+do Flink só tem o JRE, então o comando copia o JDK para o contêiner em execução: o `jcmd` fala
+com a JVM por um socket em `/tmp`, que outro contêiner no mesmo espaço de processos não alcança. O
+relatório diz, em `coleta_forcada`, se ela funcionou.
 
 Reprova se o processo mudar, se algum job não voltar ou se a última carga passar de 5% acima da
 segunda, em Metaspace ou em classes. O critério pede pelo menos cinco recargas: com menos, o
@@ -24,6 +25,7 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -38,6 +40,8 @@ SAIDA = RAIZ / "docs" / "evidencias" / "fase-5" / "metaspace.json"
 MINIMO_RECARGAS = 5
 FOLGA = 0.05
 IMAGEM_JDK = "maven:3.9-eclipse-temurin-17"  # a mesma do build do jar
+JDK_NA_IMAGEM = "/opt/java/openjdk"
+JDK_NO_CONTEINER = "/opt/jdk"
 # O jobmanager só busca as métricas de novo depois de 10 s (metrics.fetcher.update-interval), e a
 # leitura que dispara a busca ainda devolve o valor antigo.
 ESPERA_METRICA_S = 11
@@ -72,15 +76,31 @@ def processo() -> dict[str, Any]:
     return {"pid": int(pid), "inicio_processo": inicio}
 
 
+def jcmd(*args: str) -> str:
+    """`jcmd` na JVM do TaskManager; na primeira vez, copia o JDK para dentro do contêiner."""
+    conteiner = conteiner_taskmanager()
+    try:
+        _docker("exec", conteiner, "test", "-x", f"{JDK_NO_CONTEINER}/bin/jcmd")
+    except subprocess.CalledProcessError:
+        origem = _docker("create", IMAGEM_JDK, timeout=300)  # criado, nunca iniciado
+        try:
+            with tempfile.TemporaryDirectory() as pasta:
+                _docker("cp", f"{origem}:{JDK_NA_IMAGEM}", f"{pasta}/jdk", timeout=300)
+                _docker("cp", f"{pasta}/jdk", f"{conteiner}:{JDK_NO_CONTEINER}", timeout=300)
+        finally:
+            _docker("rm", origem)
+    # A JVM só aceita o pedido de um processo com o mesmo usuário que ela.
+    dono = _docker("exec", conteiner, "stat", "-c", "%u:%g", "/proc/1")
+    return _docker("exec", "--user", dono, conteiner, f"{JDK_NO_CONTEINER}/bin/jcmd", "1", *args,
+                   timeout=300)
+
+
 def forcar_coleta() -> bool:
     """Coleta completa na JVM do TaskManager; False se o `jcmd` não conseguir (só avisa)."""
     try:
-        conteiner = conteiner_taskmanager()
-        dono = _docker("exec", conteiner, "stat", "-c", "%u:%g", "/proc/1")
-        _docker("run", "--rm", f"--pid=container:{conteiner}", "--user", dono,
-                "--entrypoint", "jcmd", IMAGEM_JDK, "1", "GC.run", timeout=300)
+        jcmd("GC.run")
         return True
-    except (subprocess.SubprocessError, operar.PreCondicao) as erro:
+    except (subprocess.SubprocessError, OSError, operar.PreCondicao) as erro:
         log.aviso("coleta_nao_forcada", type(erro).__name__)
         return False
 
