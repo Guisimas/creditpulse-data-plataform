@@ -23,6 +23,7 @@ from flink.log_json import Log
 RAIZ = Path(__file__).resolve().parents[2]
 EVIDENCIAS = RAIZ / "docs" / "evidencias" / "fase-5"
 PRAZO_S = 600
+ESPERA_INICIO_S = 120
 LAG_META = 1000  # o mesmo limite do alerta "Lag alto"
 FONTE = "creditpulse-caos-fonte"
 IDENTIFICADORES = {"transicao_faixa": ("credito.contrato.faixa_atraso.v1", "evento_id"),
@@ -329,8 +330,18 @@ def conferir_inicio(amb: Ambiente) -> dict[str, bool]:
         except Exception:  # noqa: BLE001
             return False
 
+    def pipeline_normal() -> bool:
+        # O slot só confirma a posição de agora alguns segundos depois: a captura tem um prazo.
+        lsn = amb.lsn()
+        for _ in range(ESPERA_INICIO_S // 5):
+            if not (faltam := pendencias(amb, lsn, consumo=True)):
+                return True
+            amb.dormir(5)
+        log.aviso("pipeline_fora_do_normal", ", ".join(faltam))
+        return False
+
     return {
-        "pipeline_normal": tentar(lambda: not pendencias(amb, amb.lsn(), consumo=True)),
+        "pipeline_normal": tentar(pipeline_normal),
         "monitor_saude_no_ar": tentar(lambda: amb.metrica("creditpulse_conector_ativo") == 1),
         "nenhum_simulador_ligado": tentar(lambda: not amb.simuladores()),
         "nenhum_envio_em_aberto": tentar(lambda: amb.envios_abertos() == 0),

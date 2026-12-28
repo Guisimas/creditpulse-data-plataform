@@ -192,6 +192,13 @@ def test_aprovado(caso, tmp_path):
     assert r["mensagens_repetidas"] == 0
 
 
+def test_a_captura_tem_um_prazo_para_alcancar_o_banco(tmp_path):
+    amb = _preparar(1)
+    amb.captura_chegou = lambda _: amb.t >= 15 and not amb.parado
+    codigo, r = _rodar(1, amb, tmp_path)
+    assert codigo == 0, r
+
+
 def test_roteiro_do_caso_2_mata_com_a_janela_aberta_e_compara_com_o_replay(tmp_path):
     amb = _preparar(2)
     _, r = _rodar(2, amb, tmp_path)
