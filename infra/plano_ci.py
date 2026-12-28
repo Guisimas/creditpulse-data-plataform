@@ -102,13 +102,38 @@ def variaveis(state: Mapping[str, Any]) -> dict[str, str]:
 # ------------------------------------------------------------------ plano
 
 
+def _so_regrava(r: Mapping[str, Any]) -> bool:
+    """Se a única diferença é o `AzureWebJobsStorage` vazio da Function.
+
+    O provider nunca devolve essa configuração na leitura, então todo plano a mostra como nova e o
+    `apply` grava de novo o mesmo valor vazio. Qualquer outra diferença junto continua "alterar".
+    """
+    c = r["change"]
+    if r.get("type") != "azurerm_function_app_flex_consumption" or c["actions"] != ["update"]:
+        return False
+    antes, depois = dict(c["before"]), dict(c["after"])
+    config = dict(depois.pop("app_settings", None) or {})
+    return (config.pop("AzureWebJobsStorage", None) == ""
+            and config == dict(antes.pop("app_settings", None) or {})
+            and antes == depois and not _tem_desconhecido(c.get("after_unknown")))
+
+
+def _tem_desconhecido(valor: Any) -> bool:
+    if isinstance(valor, Mapping):
+        return any(map(_tem_desconhecido, valor.values()))
+    if isinstance(valor, list):
+        return any(map(_tem_desconhecido, valor))
+    return valor is True
+
+
 def mudancas(plano: Mapping[str, Any]) -> list[tuple[str, str]]:
     """(ação, endereço) de cada recurso que muda; nada além disso sai daqui."""
     saida = []
     for r in plano.get("resource_changes", []):
         acoes = tuple(r["change"]["actions"])
         if r.get("mode") == "managed" and acoes in ACOES:
-            saida.append((ACOES[acoes], r["address"]))
+            acao = "regravar sem efeito" if _so_regrava(r) else ACOES[acoes]
+            saida.append((acao, r["address"]))
     return sorted(saida)
 
 

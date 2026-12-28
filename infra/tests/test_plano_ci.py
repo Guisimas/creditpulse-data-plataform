@@ -95,6 +95,24 @@ def test_plano_mostra_so_acao_e_endereco(ambiente, monkeypatch, capsys):
         "  recriar random_string.sufixo"]
 
 
+def _funcao(antes: dict, depois: dict, **change) -> list[tuple[str, str]]:
+    return plano_ci.mudancas({"resource_changes": [{
+        "mode": "managed", "type": "azurerm_function_app_flex_consumption", "address": "f",
+        "change": {"actions": ["update"], "before": antes, "after": depois, **change}}]})
+
+
+def test_so_a_configuracao_que_o_provider_nao_le_conta_como_sem_efeito():
+    antes = {"nome": "f", "app_settings": {"A": "1"}}
+    vazia = {"A": "1", "AzureWebJobsStorage": ""}
+    assert _funcao(antes, {"nome": "f", "app_settings": vazia},
+                   after_unknown={"identity": [{}]}) == [("regravar sem efeito", "f")]
+    for depois, extra in (({"nome": "g", "app_settings": vazia}, {}),
+                          ({"nome": "f", "app_settings": {**vazia, "A": "2"}}, {}),
+                          ({"nome": "f", "app_settings": {**vazia, "AzureWebJobsStorage": "x"}}, {}),
+                          ({"nome": "f", "app_settings": vazia}, {"after_unknown": {"id": True}})):
+        assert _funcao(antes, depois, **extra) == [("alterar", "f")]
+
+
 def test_plano_usa_os_valores_do_state_sem_refresh_nem_trava(ambiente, monkeypatch):
     chamadas = _terraform_falso(monkeypatch)
     plano_ci.main([])
