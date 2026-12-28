@@ -30,4 +30,20 @@ O próprio job tenta e falha se alguma tentativa passar:
 | ler o state do `infra/bootstrap` | recusado |
 | ler uma versão antiga do state | recusado |
 
-Falta repetir com o ambiente no ar, sem mudança e com uma mudança inofensiva.
+## Com o ambiente no ar
+
+Três execuções do job, com o ambiente ligado. O cofre continuou fechado para o CI: o plano só lê o state.
+
+| Execução | Situação | Plano | Recusas |
+|---|---|---|---|
+| 52343419215 (`997e4c7`) | sem mudança | 1 a alterar: a Function | as três |
+| 52344003615 (`e5fe3b7`) | sem mudança | nenhuma alteração; a Function em "regravar sem efeito" | as três |
+| 52344428280 (`b5b7395`) | etiqueta nova no resource group | 1 a alterar: `azurerm_resource_group.this` | as três |
+
+A etiqueta foi desfeita no commit seguinte (`f7791d7`) e nunca foi aplicada.
+
+A primeira execução mostrou um defeito: sem mudança nenhuma, a Function aparecia como alterada. O provider
+nunca devolve o `AzureWebJobsStorage`, que o módulo deixa vazio de propósito, e todo plano o vê como novo. O
+resumo separa agora esse caso exato; qualquer outra diferença na Function continua em "alterar".
+
+Procurei nos logs o id da assinatura, o IP e o e-mail do operador: nenhum aparece.
