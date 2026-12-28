@@ -401,8 +401,8 @@ make lint       # só ruff e terraform fmt
 make segredos   # gitleaks no repositório e nos logs de criação (infra/logs/)
 ```
 
-O CI (`.github/workflows/ci.yml`) roda, a cada push, os mesmos testes em jobs separados: os
-unitários do Python com a conferência do OpenAPI da API (`unitarios`), os que sobem Postgres,
+O CI (`.github/workflows/ci.yml`) roda, a cada push, os mesmos testes em jobs separados: o estilo do
+Python e do Terraform (`lint`), os unitários do Python com a conferência do OpenAPI da API (`unitarios`), os que sobem Postgres,
 Redpanda, Kafka Connect e Flink descartáveis (`integracao`) e os dos jobs do Flink (`java`, com
 `mvn -B verify`). Também roda a validação do Terraform, a checagem de compatibilidade dos contratos
 e a varredura de segredos. Sem Docker, use `uv run pytest -m "not integracao"`. Senhas existem só no Key Vault, no state remoto (criptografado) e no

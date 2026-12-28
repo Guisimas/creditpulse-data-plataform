@@ -10,6 +10,8 @@ locals {
   }
   s             = random_string.sufixo.result
   regiao_funcao = var.regiao_funcao != "" ? var.regiao_funcao : var.regiao
+  # Quem recebe os papéis de operação. Por padrão, quem está rodando o Terraform.
+  operador_object_id = var.operador_object_id != "" ? var.operador_object_id : data.azurerm_client_config.atual.object_id
 }
 
 data "azurerm_client_config" "atual" {}
@@ -72,7 +74,7 @@ module "storage" {
   nome                = "stcpdl${local.s}"
   resource_group_name = azurerm_resource_group.this.name
   regiao              = azurerm_resource_group.this.location
-  operador_object_id  = data.azurerm_client_config.atual.object_id
+  operador_object_id  = local.operador_object_id
   tags                = local.tags
 }
 
@@ -83,7 +85,7 @@ module "keyvault" {
   resource_group_name = azurerm_resource_group.this.name
   regiao              = azurerm_resource_group.this.location
   tenant_id           = data.azurerm_client_config.atual.tenant_id
-  operador_object_id  = data.azurerm_client_config.atual.object_id
+  operador_object_id  = local.operador_object_id
   ip_local            = var.ip_local
   segredos = {
     pg-admin-senha     = random_password.banco["admin"].result

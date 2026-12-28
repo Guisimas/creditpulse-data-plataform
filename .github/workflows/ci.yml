@@ -4,7 +4,23 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.11"
+      - run: terraform fmt -check -recursive infra
+      - run: terraform fmt -check -recursive spikes/terraform
+
   # O marcador `integracao` (conftest.py da raiz) divide a suíte do Python entre os dois jobs
   # abaixo; infra/tests/test_ci.py confere que cada teste cai em exatamente um.
   unitarios:
@@ -13,7 +29,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
-      - run: uv run ruff check .
       # O OpenAPI gerado pela API precisa ser igual ao versionado em contracts/api/.
       - run: uv run python -m api.contrato --conferir
       - run: uv run pytest -m "not integracao"
@@ -76,10 +91,9 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "~1.11"
-      - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -input=false
       - run: terraform validate
-      # Provider simulado: nenhum acesso à nuvem. OIDC e `terraform plan` entram na fase 5.
+      # Provider simulado: nenhum acesso à nuvem.
       - run: terraform test
 
   segredos:

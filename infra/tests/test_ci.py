@@ -96,6 +96,22 @@ def test_toda_fixture_que_sobe_conteiner_esta_na_lista(pytestconfig):
     assert achadas == raiz.FIXTURES_COM_CONTEINER
 
 
+def test_lint_cobre_o_python_e_todo_o_terraform():
+    comandos = [p["run"] for p in CI["jobs"]["lint"]["steps"] if "run" in p]
+    assert "uv run ruff check ." in comandos
+    formatadas = {c.split()[-1] for c in comandos
+                  if c.startswith("terraform fmt -check -recursive")}
+    for raiz in CI["jobs"]["terraform"]["strategy"]["matrix"]["raiz"]:
+        assert any(raiz.startswith(pasta) for pasta in formatadas), raiz
+
+
+def test_so_o_plano_pode_pedir_o_token_da_nuvem():
+    assert CI["permissions"] == {"contents": "read"}
+    for nome, job in CI["jobs"].items():
+        if nome != "plano":
+            assert "permissions" not in job, nome
+
+
 def test_java_roda_a_suite_completa():
     [comando] = [p for p in CI["jobs"]["java"]["steps"] if "run" in p]
     assert comando["run"] == "mvn -B verify" and comando["working-directory"] == "flink"

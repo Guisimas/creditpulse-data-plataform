@@ -98,6 +98,17 @@ endereço de cada recurso e a ação, nunca valores.
 
 Dar permissão de envio a outra pessoa exige rever esta decisão antes.
 
+Como ficou:
+
+- A leitura vale só para o arquivo de estado do ambiente, na versão atual. O estado do bootstrap e as
+  versões antigas são recusados, e o CI confere isso: só a resposta 403 conta como recusa.
+- A credencial aceita o identificador do repositório com os números do dono e do projeto. Um repositório
+  recriado com o mesmo nome não ganha acesso.
+- IP, e-mail, webhook e operador saem do próprio estado, sem aparecer no log. Sem ambiente criado, são
+  fictícios. O operador virou variável do Terraform, para a identidade do CI não aparecer como troca de
+  papéis.
+- Um erro do Terraform mostra só o arquivo e a linha, porque a mensagem pode trazer um valor.
+
 Alternativa descartada: planejar contra um estado vazio. Não exige acesso, mas só mostra que tudo
 seria criado, e não o que a mudança altera.
 
