@@ -12,6 +12,10 @@ do Flink só tem o JRE, então o comando copia o JDK para o contêiner em execu�
 com a JVM por um socket em `/tmp`, que outro contêiner no mesmo espaço de processos não alcança. O
 relatório diz, em `coleta_forcada`, se ela funcionou.
 
+O Flink guarda por 5 minutos as classes que gera para os jobs SQL, num cache do próprio processo.
+Uma recarga antes disso empilha gerações que ainda vão vencer, e o número parece vazamento. Por isso
+cada carga fica no ar por `IDADE_MINIMA_S` antes da seguinte: cinco recargas levam uns 30 minutos.
+
 Um job encerrado pode levar alguns segundos para soltar as últimas threads, e com elas as classes. A
 medição repete a coleta até sobrar um carregador de classes por job, por no máximo 90 s. Um
 vazamento não passa com o tempo: ele continua contado em `carregadores` e no Metaspace.
@@ -50,6 +54,7 @@ JDK_NO_CONTEINER = "/opt/jdk"
 # leitura que dispara a busca ainda devolve o valor antigo.
 ESPERA_METRICA_S = 11
 ESPERA_CARREGADORES_S = 90
+IDADE_MINIMA_S = 320  # os 5 min do cache de classes geradas do Flink, com folga
 METRICAS = {
     "metaspace_bytes": "Status.JVM.Memory.Metaspace.Used",
     "metaspace_max_bytes": "Status.JVM.Memory.Metaspace.Max",
@@ -211,11 +216,14 @@ def executar(flink: Any, vezes: int, estabilizar_s: float) -> dict[str, Any]:
     cargas: list[dict[str, Any]] = []
     erro = None
     try:
+        no_ar_desde = time.monotonic()
         cargas.append(medir(flink, 1, estabilizar_s))
         for n in range(vezes):
+            time.sleep(max(0.0, no_ar_desde + IDADE_MINIMA_S - time.monotonic()))
             inicio = time.monotonic()
             recarregar(flink)
-            duracao = round(time.monotonic() - inicio, 1)
+            no_ar_desde = time.monotonic()
+            duracao = round(no_ar_desde - inicio, 1)
             cargas.append({**medir(flink, n + 2, estabilizar_s), "recarga_s": duracao})
     except (operar.ErroFlink, operar.PreCondicao, subprocess.SubprocessError) as e:
         # Uma queda no meio é resultado, não falha do comando: o relatório sai com o que houve.

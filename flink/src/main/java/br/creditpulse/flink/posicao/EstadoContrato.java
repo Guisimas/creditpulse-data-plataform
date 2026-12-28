@@ -78,6 +78,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
      * chega evento do banco, nunca pelo tique (ADR 012, decisão 13).
      */
     private transient ValueState<Long> ultimoGrupo;
+    /** O maior {@code lsn} aplicado nesse grupo. */
+    private transient ValueState<Long> lsnDoGrupo;
 
     public EstadoContrato(FonteProvisao fonteProvisao, String faixaAlerta) {
         this.fonteProvisao = fonteProvisao;
@@ -101,6 +103,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         proximo = getRuntimeContext().getState(new ValueStateDescriptor<>("proximo", Types.LONG));
         ultimoGrupo = getRuntimeContext().getState(
                 new ValueStateDescriptor<>("ultimo-grupo", Types.LONG));
+        lsnDoGrupo = getRuntimeContext().getState(
+                new ValueStateDescriptor<>("lsn-do-grupo", Types.LONG));
     }
 
     @Override
@@ -156,7 +160,7 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         // Tique: recalcula no instante do fechamento. Sem mudança de faixa nem de campo do
         // carteira, nada é gravado.
         if (tiqueVale(instante, ctx)) {
-            recalcular(instante, false, null, ctx, saida);
+            recalcular(instante, false, null, 0L, ctx, saida);
         }
     }
 
@@ -209,11 +213,23 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
                 offsets.put(m.getKey(), m.getValue());
             }
             if (aplicou) {
-                recalcular(grupo, soRetrato, ultimo, ctx, saida);
+                // As linhas de uma transação podem chegar em dois pedaços, e um evento, depois de outro
+                // mais novo. O atrasado entra no estado, mas a posição continua sendo a do grupo mais
+                // novo, com o maior lsn dele: o mesmo que uma releitura em ordem daria (ADR 014).
                 Long anterior = ultimoGrupo.value();
-                if (anterior == null || grupo > anterior) {
-                    ultimoGrupo.update(grupo);
+                long efetivo = anterior == null ? grupo : Math.max(grupo, anterior);
+                Long guardado = lsnDoGrupo.value();
+                long lsn = ultimo.lsn;
+                if (guardado != null && anterior != null && anterior >= grupo) {
+                    lsn = anterior == grupo ? Math.max(lsn, guardado) : guardado;
                 }
+                if (anterior == null || efetivo > anterior) {
+                    ultimoGrupo.update(efetivo);
+                }
+                if (guardado == null || guardado != lsn) {
+                    lsnDoGrupo.update(lsn);
+                }
+                recalcular(efetivo, soRetrato, ultimo, lsn, ctx, saida);
             }
         }
     }
@@ -297,8 +313,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         return true;
     }
 
-    private void recalcular(long grupo, boolean soRetrato, Evento ultimo, OnTimerContext ctx,
-            Collector<Posicao> saida) throws Exception {
+    private void recalcular(long grupo, boolean soRetrato, Evento ultimo, long lsn,
+            OnTimerContext ctx, Collector<Posicao> saida) throws Exception {
         HashMap<String, String> c = contrato.value();
         if (c == null || c.get(EnriquecerCliente.UF) == null) {
             return; // parcelas antes do contrato: esperam o contrato chegar
@@ -332,7 +348,7 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         p.faixaAtraso = Calculo.faixa(p.diasAtraso);
         p.provisaoEstimada = Calculo.provisao(p.saldoDevedor, p.faixaAtraso, percentuais(ctx, grupo));
         p.qtdParcelasAbertasValor = Calculo.abertasValor(lista);
-        p.lsn = ultimo != null ? ultimo.lsn : 0L;
+        p.lsn = lsn;
         p.commitEm = grupo;
         saida.collect(p);
         String assinatura = assinaturaInterna(p);

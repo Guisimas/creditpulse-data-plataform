@@ -171,3 +171,16 @@ def test_coleta_espera_os_jobs_encerrados_soltarem_as_classes(monkeypatch):
 def test_vazamento_continua_contado_depois_do_prazo(monkeypatch):
     r, esperou = _coletar(monkeypatch, [14])
     assert r["carregadores"][-1] == 14 and esperou == recarga.ESPERA_CARREGADORES_S
+
+
+def test_cada_carga_passa_do_cache_do_flink_antes_da_seguinte(monkeypatch):
+    tempo, recargas = [0.0], []
+    monkeypatch.setattr(recarga.time, "monotonic", lambda: tempo[0])
+    monkeypatch.setattr(recarga.time, "sleep", lambda s: tempo.__setitem__(0, tempo[0] + s))
+    monkeypatch.setattr(recarga, "processo", lambda: {"pid": 7, "inicio_processo": "t0"})
+    monkeypatch.setattr(recarga, "medir", lambda f, n, s: tempo.__setitem__(0, tempo[0] + 30) or {
+        "carga": n, "pid": 7, "inicio_processo": "t0", "taskmanager": "tm", "metaspace_bytes": 1,
+        "classes": 1, "jobs_rodando": list(operar.ATIVOS)})
+    monkeypatch.setattr(recarga, "recarregar", lambda f: recargas.append(tempo[0]))
+    assert recarga.executar(FlinkFalso(), 5, 0)["ok"]
+    assert [b - a for a, b in zip([0.0, *recargas], recargas, strict=False)] == [320.0] * 5

@@ -151,6 +151,9 @@ As duas causas foram confirmadas na nuvem (`docs/evidencias/fase-5/pagamento-iso
 - **Driver**: dentro do jar, cada job registrava o seu driver no `DriverManager` da JVM, que prendia as
   classes do job depois de encerrado. O driver passa para `/opt/flink/lib`, um só para todos. Subir o
   teto do Metaspace foi descartado, porque só adiaria a queda.
+- **Medição da recarga**: o Flink guarda por 5 minutos as classes geradas dos jobs SQL. Recarregar a
+  cada minuto empilhava gerações ainda válidas e parecia vazamento. Cada carga passa a ficar mais de 5
+  minutos no ar antes da seguinte. O limite de 5% não mudou.
 
 ### 12. Leitura na ordem do banco quando há acúmulo
 
@@ -176,6 +179,8 @@ anterior.
   comum, que entregava os contratos fora de ordem e fazia a janela descartá-los. É o risco que o ADR
   012 (decisão 12) deixou para esta fase.
 
+- **Evento atrasado não volta a posição.** As linhas de uma transação podem chegar em dois pedaços. O
+  atrasado entra no estado, mas a posição continua com o dia e o maior `lsn` da transação mais nova.
 - **`qtd_propostas_24h` sem janela.** No `carteira`, a contagem usava uma janela de tempo de evento. Com
   o fluxo parado, as últimas propostas esperavam um watermark que não vinha. A contagem agora é uma
   agregação por cliente (`PropostasRecentesFn`), com o mesmo resultado em qualquer ordem, na hora.

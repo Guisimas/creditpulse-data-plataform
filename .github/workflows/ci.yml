@@ -55,7 +55,9 @@ jobs:
             testes: >-
               flink/tests/test_replay_igualdade.py flink/tests/test_evento_repetido.py
               flink/tests/test_tcp_ocioso.py
-              flink/tests/test_vazamento_recarga.py
+          # Sozinho: cada uma das seis cargas precisa ficar mais de 5 minutos no ar.
+          - parte: recarga
+            testes: flink/tests/test_vazamento_recarga.py
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

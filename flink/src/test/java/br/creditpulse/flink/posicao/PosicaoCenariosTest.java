@@ -202,6 +202,47 @@ class PosicaoCenariosTest {
         assertEquals(93, c.ultima().diasAtraso);
     }
 
+    /** As linhas de uma transação podem chegar em dois pedaços, dos lados do watermark. */
+    @Test
+    void transacaoEmDoisPedacosFicaComOMaiorLsn() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2026-03-01", "vencida"));
+        c.marca(600L);
+        long t = c.proximo();
+        var parcela = c.parcela("u", t, 10, "2026-03-01", "paga_atraso");
+        var contrato = c.contrato("u", t, "900.00", "ativo"); // gravado depois da parcela
+        c.enviar(contrato);
+        c.marca(t);
+        c.enviar(parcela);
+        c.marca(t + 200L);
+        assertEquals(0, c.ultima().diasAtraso);
+        assertEquals(contrato.lsn, c.ultima().lsn);
+    }
+
+    /** Um evento de uma transação anterior, que chega atrasado, entra no estado sem voltar o dia. */
+    @Test
+    void eventoAtrasadoDeTransacaoAnteriorNaoVoltaAPosicao() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2026-03-01", "vencida"));
+        c.marca(600L);
+        long t1 = c.proximo();
+        var parcela = c.parcela("u", t1, 10, "2026-03-01", "paga_atraso");
+        long t2 = c.proximo();
+        c.fechar("2026-03-11", t2, true);
+        var contrato = c.contrato("u", t2, "900.00", "ativo");
+        c.enviar(contrato);
+        c.marca(t2);
+        c.enviar(parcela);
+        c.marca(t2 + 200L);
+        assertEquals(0, c.ultima().diasAtraso);
+        assertEquals(Cenario.dia("2026-03-11"), c.ultima().dataReferencia);
+        assertEquals(contrato.lsn, c.ultima().lsn);
+    }
+
     /** Ao retomar, a captura grava de novo o que já tinha gravado, com offsets novos. */
     @Test
     void repeticaoDaCapturaComOutroOffsetNaoMudaNada() throws Exception {
