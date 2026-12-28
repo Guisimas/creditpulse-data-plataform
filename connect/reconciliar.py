@@ -201,8 +201,17 @@ def ler_topicos(
     """Lê cada tópico do início até o fim (offsets no momento da chamada).
 
     Gera `(tópico, chave decodificada, valor decodificado ou None)`, na ordem de cada partição.
+
+    O fim vem do aviso do broker, e não do offset do último registro: num tópico gravado em
+    transação, o último offset é um marcador, que nunca é entregue.
     """
-    from confluent_kafka import OFFSET_BEGINNING, DeserializingConsumer, TopicPartition
+    from confluent_kafka import (
+        OFFSET_BEGINNING,
+        DeserializingConsumer,
+        KafkaError,
+        TopicPartition,
+    )
+    from confluent_kafka.error import ConsumeError
     from confluent_kafka.schema_registry import SchemaRegistryClient
     from confluent_kafka.schema_registry.avro import AvroDeserializer
 
@@ -214,6 +223,7 @@ def ler_topicos(
         "group.id": f"reconciliar-{uuid.uuid4()}",
         "enable.auto.commit": False,
         "auto.offset.reset": "earliest",
+        "enable.partition.eof": True,
         "key.deserializer": AvroDeserializer(cliente),
         "value.deserializer": AvroDeserializer(cliente),
     })
@@ -237,11 +247,18 @@ def ler_topicos(
         while pendentes:
             if time.monotonic() > limite:
                 raise TimeoutError(f"leitura não chegou ao fim em {timeout_s:.0f} s: {pendentes}")
-            msg = consumidor.poll(1.0)
+            try:
+                msg = consumidor.poll(1.0)
+            except ConsumeError as erro:
+                aviso = erro.kafka_message
+                if erro.code != KafkaError._PARTITION_EOF or aviso is None:
+                    raise RuntimeError(str(erro)) from erro
+                alvo = (aviso.topic(), aviso.partition())
+                if aviso.offset() >= fim.get(alvo, 0):
+                    pendentes.discard(alvo)
+                continue
             if msg is None:
                 continue
-            if msg.error():
-                raise RuntimeError(str(msg.error()))
             alvo = (msg.topic(), msg.partition())
             if alvo not in pendentes:
                 continue
