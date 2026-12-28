@@ -5,8 +5,13 @@ FROM quay.io/debezium/connect:3.1.3.Final
 ARG AVRO_CONVERTER_VERSION=7.9.2
 ARG JMX_EXPORTER_VERSION=1.0.1
 
+# O CI deixa o `avro.zip` ao lado deste arquivo, vindo do cache: o site da Confluent sai do ar às vezes.
+# O `jmx-exporter.yml` vai junto porque o COPY precisa achar ao menos um arquivo.
+COPY jmx-exporter.yml avro.zip* /tmp/plugin/
+
 RUN cd /tmp \
-    && curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/${AVRO_CONVERTER_VERSION}/confluentinc-kafka-connect-avro-converter-${AVRO_CONVERTER_VERSION}.zip" \
+    && if [ -f plugin/avro.zip ]; then cp plugin/avro.zip avro.zip; else \
+        curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o avro.zip "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/${AVRO_CONVERTER_VERSION}/confluentinc-kafka-connect-avro-converter-${AVRO_CONVERTER_VERSION}.zip"; fi \
     && unzip -q avro.zip \
     && mkdir -p /kafka/connect/avro-converter \
     && cp confluentinc-kafka-connect-avro-converter-${AVRO_CONVERTER_VERSION}/lib/*.jar /kafka/connect/avro-converter/ \

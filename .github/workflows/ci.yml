@@ -62,6 +62,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
+      # O plugin fica em cache: sem isso, uma queda do site da Confluent reprova o CI.
+      - uses: actions/cache@v4
+        with:
+          path: docker/connect/avro.zip
+          key: conversor-avro-${{ hashFiles('docker/connect/Dockerfile') }}
+      - name: Baixa o conversor Avro, se não estiver no cache
+        run: |
+          cd docker/connect
+          [ -f avro.zip ] && exit 0
+          v=$(sed -n 's/^ARG AVRO_CONVERTER_VERSION=//p' Dockerfile | tr -d '\r')
+          curl -fsSL --retry 20 --retry-all-errors --retry-delay 15 -o avro.tmp \
+            "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/$v/confluentinc-kafka-connect-avro-converter-$v.zip"
+          mv avro.tmp avro.zip
       - run: uv run pytest -m integracao ${{ matrix.testes }}
 
   # Testes dos jobs do Flink, sem contêiner.

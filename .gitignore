@@ -43,3 +43,6 @@ infra/.vm/
 # Fase 5: pontos de replay (cópias do serving) e estado lido pelo monitor de saúde
 flink/.replay/
 observability/.estado/
+
+# Conversor Avro baixado pelo CI (docker/connect/Dockerfile)
+docker/connect/avro.zip
