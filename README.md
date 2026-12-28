@@ -412,7 +412,7 @@ e a varredura de segredos. Sem Docker, use `uv run pytest -m "not integracao"`. 
 
 | Pasta | Conteúdo |
 |---|---|
-| `infra/bootstrap/` | Terraform do state remoto |
+| `infra/bootstrap/` | Terraform do state remoto e da identidade só de leitura do CI |
 | `infra/terraform/` | Terraform da fase 1 (módulos em `modules/`) |
 | `infra/operar.py` | Orquestração de `bootstrap`, `infra-up`, `infra-down` e `env` |
 | `db/migrations/` | Migrações SQL versionadas (`V###__descricao.sql`) |
