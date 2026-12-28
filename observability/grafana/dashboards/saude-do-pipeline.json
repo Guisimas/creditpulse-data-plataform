@@ -2607,13 +2607,13 @@
         "x": 0,
         "y": 55,
         "w": 24,
-        "h": 8
+        "h": 18
       },
       "options": {
         "viewMode": "list",
         "groupMode": "default",
         "maxItems": 20,
-        "sortOrder": 1,
+        "sortOrder": 3,
         "stateFilter": {
           "firing": true,
           "pending": true,
