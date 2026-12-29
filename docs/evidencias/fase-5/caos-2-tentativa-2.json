@@ -1,0 +1,64 @@
+{
+  "caso": 2,
+  "inicio": "2026-12-28T22:40:48.924160+00:00",
+  "falha_em": "2026-12-28T22:44:54.904966+00:00",
+  "fim_falha_em": "2026-12-28T22:44:55.060853+00:00",
+  "recuperado_em": null,
+  "pre_condicoes": {
+    "pipeline_normal": true,
+    "monitor_saude_no_ar": true,
+    "nenhum_simulador_ligado": true,
+    "nenhum_envio_em_aberto": true,
+    "nenhum_replay_pela_metade": true
+  },
+  "checkpoint_retomado": null,
+  "reinicios_automaticos": [],
+  "segundos_ate_normalizar": null,
+  "intervencao_manual": null,
+  "reconciliacao": null,
+  "comparacao": null,
+  "mensagens_repetidas": null,
+  "fora_do_topico_antes": {
+    "transicao_faixa": 29862,
+    "alerta": 1018
+  },
+  "ponto_de_replay": "20261228T224321Z",
+  "erro": "KeyboardInterrupt: ",
+  "ok": false,
+  "reprovado_por": [
+    "KeyboardInterrupt: ",
+    "o experimento não chegou à recuperação",
+    "recuperação acima de 600 s",
+    "houve intervenção manual",
+    "a reconciliação tem diferenças",
+    "identificadores emitidos e gravados diferem",
+    "mensagens repetidas no canal",
+    "a retomada não partiu de um checkpoint com a janela aberta",
+    "o serving difere do de uma execução sem falha"
+  ],
+  "jobs_antes": {
+    "arquivamento": "12b503144034de191a929de5068bab38",
+    "espelho": "7d611fbe038454435bf40856c036691d",
+    "concentracao": "8eafa03457aba2cd1b059fa9e82e2148",
+    "velocity": "83280eed1bad9b93d1b0e409890fc3d4",
+    "carteira": "da40bd903668f85c542151c8703183f5",
+    "validador": "2676f65f3274a546035f68a0d5c2b618",
+    "posicao": "5fd0878db96791531a29b76e50f13fa1"
+  },
+  "reinicios_antes": {
+    "job:concentracao": 1,
+    "job:carteira": 1,
+    "job:velocity": 1,
+    "job:validador": 1,
+    "job:espelho": 1,
+    "job:arquivamento": 1,
+    "job:posicao": 1,
+    "conector": 0,
+    "contêiner:taskmanager": 1,
+    "contêiner:jobmanager": 0,
+    "contêiner:connect": 0,
+    "contêiner:redpanda": 0,
+    "contêiner:api": 0,
+    "contêiner:alert-relay": 0
+  }
+}

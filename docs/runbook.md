@@ -18,14 +18,14 @@ tópicos (7 dias).
 
 | Seção | Já foi exercitada? |
 |---|---|
-| [Lag alto](#lag-alto) | não; prevista para a validação na nuvem |
-| [Schema incompatível](#schema-incompativel) | só a falha, no teste `connect/tests/test_captura.py` |
-| [DLQ crescendo](#dlq-crescendo) | injeção e reprocessamento na fase 3; o alerta, ainda não |
+| [Lag alto](#lag-alto) | alerta e procedimento, em [28/12](evidencias/fase-5/alertas.md) |
+| [Schema incompatível](#schema-incompativel) | do início ao fim, em [28/12](evidencias/fase-5/runbook.md) |
+| [DLQ crescendo](#dlq-crescendo) | reprocessamento na fase 3; alerta em [28/12](evidencias/fase-5/alertas.md) |
 | [Carga diária atrasada](#carga-diaria-atrasada) | **não testado até a fase 6** |
-| [Conector parado](#conector-parado) | reinício automático, em `connect/tests/test_captura.py` |
+| [Conector parado](#conector-parado) | alerta e volta, em [28/12](evidencias/fase-5/caos.md); reinício automático, em teste |
 | [Slot de replicação](#slot-de-replicacao) | remoção e retrato novo, nos testes da fase 2 |
-| [Job do Flink](#job-do-flink) | queda e retomada, nas fases 3 e 5 |
-| [Replay](#replay) | teste automático de igualdade (`flink/tests/test_replay_igualdade.py`) |
+| [Job do Flink](#job-do-flink) | queda e retomada, na fase 3 e em [28/12](evidencias/fase-5/caos.md) |
+| [Replay](#replay) | por offset, data e repetido, em [28/12](evidencias/fase-5/replay.md) |
 
 ## Lag alto
 
@@ -85,7 +85,8 @@ Remover uma coluna (`DROP COLUMN`) não para a captura: o registro aceita. Quem 
 traz a migração junto com os contratos exportados.
 
 **Confirmação**: `make cdc-status` com o conector e a tarefa em `RUNNING`, `make contratos-conferir` sem
-divergência e `make reconciliar` sem diferença.
+divergência e `make reconciliar` sem diferença. Com o simulador parado, é normal o `contratos-conferir`
+acusar `cdc.monitoramento.sonda_latencia` como "ausente no registro": a sonda só grava com ele ligado.
 
 **Escalada**: slot perto de 1 GiB, ou se a migração de volta não puder ser aplicada.
 

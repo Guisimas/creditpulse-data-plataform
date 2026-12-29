@@ -1,0 +1,35 @@
+{
+  "momento": "2026-12-28T20:35:32+00:00",
+  "duracao_min": 120.0,
+  "amostras": 595,
+  "pico_por_conteiner_mib": {
+    "creditpulse-alert-relay-1": 57.1,
+    "creditpulse-api-1": 58.8,
+    "creditpulse-connect-1": 837.0,
+    "creditpulse-grafana-1": 111.3,
+    "creditpulse-jobmanager-1": 876.3,
+    "creditpulse-monitor-saude-1": 106.0,
+    "creditpulse-monitor-slot-1": 48.1,
+    "creditpulse-prometheus-1": 253.1,
+    "creditpulse-redpanda-1": 743.2,
+    "creditpulse-simulator-run-57f01e21bd2e": 122.7,
+    "creditpulse-taskmanager-1": 2071.6
+  },
+  "limite_por_conteiner_mib": {
+    "creditpulse-alert-relay-1": 128.0,
+    "creditpulse-api-1": 256.0,
+    "creditpulse-connect-1": 1536.0,
+    "creditpulse-grafana-1": 256.0,
+    "creditpulse-jobmanager-1": 1152.0,
+    "creditpulse-monitor-saude-1": 256.0,
+    "creditpulse-monitor-slot-1": 128.0,
+    "creditpulse-prometheus-1": 512.0,
+    "creditpulse-redpanda-1": 1536.0,
+    "creditpulse-simulator-run-57f01e21bd2e": 512.0,
+    "creditpulse-taskmanager-1": 2688.0
+  },
+  "pico_soma_mib": 5221.1,
+  "soma_limites_mib": 8960.0,
+  "teto_mib": 8192,
+  "ok": false
+}

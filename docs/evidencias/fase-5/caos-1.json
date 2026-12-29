@@ -1,0 +1,1310 @@
+{
+  "caso": 1,
+  "inicio": "2026-12-28T22:06:58.957795+00:00",
+  "falha_em": "2026-12-28T22:09:29.359940+00:00",
+  "fim_falha_em": "2026-12-28T22:14:31.667228+00:00",
+  "recuperado_em": "2026-12-28T22:18:34.014927+00:00",
+  "pre_condicoes": {
+    "pipeline_normal": true,
+    "monitor_saude_no_ar": true,
+    "nenhum_simulador_ligado": true,
+    "nenhum_envio_em_aberto": true,
+    "nenhum_replay_pela_metade": true
+  },
+  "checkpoint_retomado": null,
+  "reinicios_automaticos": [],
+  "segundos_ate_normalizar": 242.3,
+  "intervencao_manual": false,
+  "reconciliacao": {
+    "sessao": "caos",
+    "momento": "2026-12-28T22:24:11+00:00",
+    "por_modalidade": {
+      "cartao": {
+        "qtd_oltp": 7012,
+        "qtd_serving": 7012,
+        "saldo_oltp": "11029121.04",
+        "saldo_serving": "11029121.04",
+        "diferenca_qtd": 0,
+        "diferenca_saldo": "0.00"
+      },
+      "consignado": {
+        "qtd_oltp": 9319,
+        "qtd_serving": 9319,
+        "saldo_oltp": "105046885.77",
+        "saldo_serving": "105046885.77",
+        "diferenca_qtd": 0,
+        "diferenca_saldo": "0.00"
+      },
+      "pessoal": {
+        "qtd_oltp": 12694,
+        "qtd_serving": 12694,
+        "saldo_oltp": "92022628.66",
+        "saldo_serving": "92022628.66",
+        "diferenca_qtd": 0,
+        "diferenca_saldo": "0.00"
+      }
+    },
+    "por_status": {
+      "ativo": {
+        "oltp": 29025,
+        "serving": 29025,
+        "diferenca": 0
+      },
+      "baixado_prejuizo": {
+        "oltp": 1859,
+        "serving": 1859,
+        "diferenca": 0
+      },
+      "liquidado": {
+        "oltp": 8658,
+        "serving": 8658,
+        "diferenca": 0
+      }
+    },
+    "duplicidades": {
+      "posicao_contrato": 0,
+      "transicao_faixa": 0,
+      "alerta": 0
+    },
+    "arquivo": {
+      "cliente": {
+        "linhas": 26942,
+        "mensagens": 26942,
+        "diferenca": 0
+      },
+      "proposta": {
+        "linhas": 61725,
+        "mensagens": 61725,
+        "diferenca": 0
+      },
+      "contrato": {
+        "linhas": 60040,
+        "mensagens": 60040,
+        "diferenca": 0
+      },
+      "parcela": {
+        "linhas": 795922,
+        "mensagens": 795922,
+        "diferenca": 0
+      },
+      "pagamento": {
+        "linhas": 316104,
+        "mensagens": 316104,
+        "diferenca": 0
+      },
+      "calendario_operacional": {
+        "linhas": 557,
+        "mensagens": 557,
+        "diferenca": 0
+      }
+    },
+    "captura": {
+      "modo": "estado",
+      "lsn_estavel": "0/DB1031F8",
+      "tabelas": [
+        {
+          "tabela": "cliente",
+          "linhas_banco": 26942,
+          "linhas_topico": 26942,
+          "somas": {
+            "renda_mensal": {
+              "banco": "133386859.34",
+              "topico": "133386859.34"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "proposta",
+          "linhas_banco": 60123,
+          "linhas_topico": 60123,
+          "somas": {
+            "valor_solicitado": {
+              "banco": "546915600.00",
+              "topico": "546915600.00"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "contrato",
+          "linhas_banco": 39542,
+          "linhas_topico": 39542,
+          "somas": {
+            "valor_principal": {
+              "banco": "359118700.00",
+              "topico": "359118700.00"
+            },
+            "saldo_devedor": {
+              "banco": "219093055.80",
+              "topico": "219093055.80"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "parcela",
+          "linhas_banco": 773105,
+          "linhas_topico": 773105,
+          "somas": {
+            "valor_parcela": {
+              "banco": "524259524.52",
+              "topico": "524259524.52"
+            },
+            "valor_pago": {
+              "banco": "225975123.22",
+              "topico": "225975123.22"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "pagamento",
+          "linhas_banco": 316104,
+          "linhas_topico": 316104,
+          "somas": {
+            "valor": {
+              "banco": "225975123.22",
+              "topico": "225975123.22"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "calendario_operacional",
+          "linhas_banco": 557,
+          "linhas_topico": 557,
+          "somas": {},
+          "repetidos": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    "diferencas": []
+  },
+  "comparacao": null,
+  "mensagens_repetidas": 0,
+  "fora_do_topico_antes": {
+    "transicao_faixa": 29862,
+    "alerta": 1018
+  },
+  "captura": {
+    "parada_s": 300,
+    "fonte_gravou": true,
+    "posicao": {
+      "connect": {
+        "offsets": [
+          {
+            "partition": {
+              "server": "cdc"
+            },
+            "offset": {
+              "lsn_proc": 3479965128,
+              "messageType": "INSERT",
+              "lsn_commit": 3479957904,
+              "lsn": 3479965128,
+              "txId": 95636,
+              "ts_usec": 1798495768879388
+            }
+          }
+        ]
+      },
+      "slot": "0/CF6BF190"
+    },
+    "posicao_preservada": true,
+    "eventos_de_retrato_novos": 0
+  },
+  "identificadores": {
+    "transicao_faixa": {
+      "emitidos": 3777,
+      "gravados": 3777,
+      "fora_do_topico": 29862
+    },
+    "alerta": {
+      "emitidos": 104,
+      "gravados": 104,
+      "fora_do_topico": 1018
+    }
+  },
+  "entrega": {
+    "medido_em": "2026-12-28T22:25:13+00:00",
+    "meta_s": 30.0,
+    "criterio": "envio: alerta gravado no serving até a mensagem no canal",
+    "por_tipo": {
+      "CONCENTRACAO": {
+        "qtd": 1,
+        "envio": {
+          "p50_s": 1.675,
+          "p95_s": 1.675,
+          "max_s": 1.675
+        },
+        "ponta_a_ponta": {
+          "qtd": 1,
+          "p50_s": -7794.229,
+          "p95_s": -7794.229,
+          "max_s": -7794.229
+        }
+      },
+      "FAIXA_ATRASO": {
+        "qtd": 192,
+        "envio": {
+          "p50_s": 7.021,
+          "p95_s": 8.837,
+          "max_s": 10.847
+        },
+        "ponta_a_ponta": {
+          "qtd": 192,
+          "p50_s": 39.829,
+          "p95_s": 338.319,
+          "max_s": 526.886
+        }
+      },
+      "VELOCITY_CHECK": {
+        "qtd": 47,
+        "envio": {
+          "p50_s": 0.865,
+          "p95_s": 4.633,
+          "max_s": 4.95
+        },
+        "ponta_a_ponta": {
+          "qtd": 3,
+          "p50_s": 24.966,
+          "p95_s": 29.555,
+          "max_s": 29.555
+        }
+      }
+    },
+    "acima_da_meta": [],
+    "ponta_a_ponta_acima_de_30_s": [
+      {
+        "resumo_id": "b4184411-164e-5fb0-a75e-3d28cc9a5a4b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 526.886
+      },
+      {
+        "resumo_id": "e844051a-d02b-52b8-ba79-74fb86558a53",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 465.631
+      },
+      {
+        "resumo_id": "db7da642-cd54-5c9d-81e5-79100e89f3a8",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 465.446
+      },
+      {
+        "resumo_id": "9407cc83-1a1b-50d3-ab6e-261bb024a4e3",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 406.47
+      },
+      {
+        "resumo_id": "826741bd-c2b8-5bd0-9e4a-d513012f175c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 406.427
+      },
+      {
+        "resumo_id": "b0c218bf-b814-5007-a524-8b4ee8709e76",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 405.159
+      },
+      {
+        "resumo_id": "f41ad3d3-c16c-56e1-af12-568916965328",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 345.323
+      },
+      {
+        "resumo_id": "46d8d727-f4b1-53ed-84e0-4c168d232a92",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 341.524
+      },
+      {
+        "resumo_id": "e21ebb1a-73a2-57c0-af10-93c038cc30ad",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 339.452
+      },
+      {
+        "resumo_id": "ee408ef2-bc25-59a1-91ba-86861cf2e30b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 338.319
+      },
+      {
+        "resumo_id": "e365ac2a-40cd-571d-a19a-50ca9e377ba6",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 335.493
+      },
+      {
+        "resumo_id": "04d608af-bd41-57ea-98bf-69bb4fb3c522",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 334.987
+      },
+      {
+        "resumo_id": "c343c96d-d36e-55f9-9d18-e71f1d2c6b9b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 285.414
+      },
+      {
+        "resumo_id": "eef39bcc-72a1-5837-8e21-854fbe6e6daa",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 285.343
+      },
+      {
+        "resumo_id": "d88a6e78-1d10-5403-bbfe-1c8da5fcff07",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 280.922
+      },
+      {
+        "resumo_id": "84f7e8b9-16de-5c51-9aff-15a1d9cc9c32",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 279.294
+      },
+      {
+        "resumo_id": "522c37e1-d856-56f0-89f8-8955148ee23b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 279.167
+      },
+      {
+        "resumo_id": "09ad55c2-4e29-5a69-a9e8-adc9a1408fca",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 275.001
+      },
+      {
+        "resumo_id": "dbf3bf4e-0264-55d3-b713-40c7eb266dbf",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 274.875
+      },
+      {
+        "resumo_id": "5dc12567-4b7f-5df5-af33-fe4c279e1783",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 274.784
+      },
+      {
+        "resumo_id": "c66f134d-a701-5e58-8f1a-4cafb5cfc7eb",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 229.521
+      },
+      {
+        "resumo_id": "8c2bd323-c325-5ac7-80a1-ca76ca632491",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 221.637
+      },
+      {
+        "resumo_id": "c234fe66-55b2-5cb4-b10e-df65a76d97a6",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 220.439
+      },
+      {
+        "resumo_id": "f37c6c2c-b457-5d47-8579-1bcf9cf619c9",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 216.41
+      },
+      {
+        "resumo_id": "2cac074e-abdb-5827-a692-8a87718a5524",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 215.6
+      },
+      {
+        "resumo_id": "43abd4e3-904c-5f36-af5e-936722a9aa08",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 159.61
+      },
+      {
+        "resumo_id": "fcafa023-e40c-5615-a979-257cc43b5167",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 159.349
+      },
+      {
+        "resumo_id": "79f60c50-220b-5628-97df-9cfc285981d1",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 156.053
+      },
+      {
+        "resumo_id": "421843f5-cd34-5427-9124-f2dab5bfc612",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 155.014
+      },
+      {
+        "resumo_id": "d1e7b2b0-ddda-56b1-952f-7e481a67ba76",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 100.258
+      },
+      {
+        "resumo_id": "85a4da5b-8204-5ec2-b1b1-4817f9894d53",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 99.608
+      },
+      {
+        "resumo_id": "045a8d15-918b-5d36-b095-17afcde9b5ac",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 98.974
+      },
+      {
+        "resumo_id": "974a551d-e135-566d-aefd-f3070bfd24c9",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 43.748
+      },
+      {
+        "resumo_id": "6f771e60-12a2-593f-b9ca-b654b74e8e7b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 43.328
+      },
+      {
+        "resumo_id": "333579e7-4ba6-5bf0-b0d1-5e4f141a3988",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 42.744
+      },
+      {
+        "resumo_id": "1b062a59-eb01-52e1-9a61-5893a3a01f9b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 42.61
+      },
+      {
+        "resumo_id": "c61cccdb-8972-53ee-ad6e-004d9f55030c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 42.412
+      },
+      {
+        "resumo_id": "625ccbba-9783-5a5a-9cec-89fed53b08eb",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 41.78
+      },
+      {
+        "resumo_id": "c1c68a63-c0a5-5622-bdfd-14e1b4cb48d0",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 41.772
+      },
+      {
+        "resumo_id": "a64c4515-faca-5f35-922d-d108c49d3864",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 41.75
+      },
+      {
+        "resumo_id": "059b16b4-b4cd-5386-b289-a352b4335871",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 41.184
+      },
+      {
+        "resumo_id": "eecb0b76-c546-5a1c-932d-7f1b70be99bd",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 41.172
+      },
+      {
+        "resumo_id": "bbc8949d-5dbb-5116-a17c-50b3b9767b1f",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 41.136
+      },
+      {
+        "resumo_id": "b4a19268-fbf2-506b-b5f6-c4b25a6f921b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 41.017
+      },
+      {
+        "resumo_id": "b1601e6a-3bd4-53ec-847d-b38e272b8eda",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.796
+      },
+      {
+        "resumo_id": "ab263b99-b7f5-535b-a003-5f826bbd109c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.64
+      },
+      {
+        "resumo_id": "43c0a943-d57b-57fb-b332-8fa94665d9cf",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.554
+      },
+      {
+        "resumo_id": "3d223ad7-55b0-5f30-a96d-f40ca3285a8a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.546
+      },
+      {
+        "resumo_id": "085a8b3a-2163-5ed6-9bc2-199190665f08",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.534
+      },
+      {
+        "resumo_id": "0fcfbb75-5582-5327-8c38-1df999f73377",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.475
+      },
+      {
+        "resumo_id": "8769db89-9fc3-5290-a34c-ea269ce9eddd",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.433
+      },
+      {
+        "resumo_id": "13b234c2-c50d-5278-ad86-70803faf232b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.424
+      },
+      {
+        "resumo_id": "504e21e0-8957-5a27-a5b7-97276a475e82",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.386
+      },
+      {
+        "resumo_id": "0650f1c5-27d6-54a7-a392-896f552e5c54",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.371
+      },
+      {
+        "resumo_id": "b937ca2b-1086-51d6-bf25-c9627923e888",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.329
+      },
+      {
+        "resumo_id": "5034faed-7d3f-5053-b48f-e4ffdfd13eab",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.316
+      },
+      {
+        "resumo_id": "39db76ad-acf1-5fa5-a2b4-e4514eef8960",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.312
+      },
+      {
+        "resumo_id": "55458a16-2f16-5f5f-b78e-110f06feda7b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.305
+      },
+      {
+        "resumo_id": "d3764ffa-b233-5f67-b89c-34daf89bde09",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.289
+      },
+      {
+        "resumo_id": "8680db5c-15e3-55f7-b6eb-dd2808ba8b03",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.194
+      },
+      {
+        "resumo_id": "6e012e22-2949-5733-8f5f-2eeaed6a5d95",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.183
+      },
+      {
+        "resumo_id": "4b7eb434-3186-569e-9070-c431240b7849",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.17
+      },
+      {
+        "resumo_id": "e5f93824-3405-5eaf-aa96-63ad2bf0ea12",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.149
+      },
+      {
+        "resumo_id": "7f0c25c5-c793-5bc3-a63a-bcc2a9f09660",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.137
+      },
+      {
+        "resumo_id": "405217aa-a1cf-51a2-8d49-b1fef991c5ef",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.099
+      },
+      {
+        "resumo_id": "110bebfb-23f1-59d0-87e9-b87ce92fb724",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.092
+      },
+      {
+        "resumo_id": "4b631f0b-7bcd-573e-bded-323d42159288",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.082
+      },
+      {
+        "resumo_id": "83426342-86c2-5391-9821-cddd379e0b16",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.065
+      },
+      {
+        "resumo_id": "ba477708-6012-58ba-b25c-8f232c09281f",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.065
+      },
+      {
+        "resumo_id": "f8ff690a-61a4-5e23-8eb1-628810d9fe70",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.055
+      },
+      {
+        "resumo_id": "1b612d2c-c0ff-5c8d-a8b4-7ca681a4b11e",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.043
+      },
+      {
+        "resumo_id": "f5c3394a-c101-5505-a45c-f6b6116c1acb",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 40.019
+      },
+      {
+        "resumo_id": "544cdbcf-e121-59d1-8d8c-7d6654faf0ff",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.987
+      },
+      {
+        "resumo_id": "f6935df9-93cc-52ed-a3d6-f75409c4bdd1",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.973
+      },
+      {
+        "resumo_id": "cd41358f-ec88-5436-920f-3018fafd7740",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.97
+      },
+      {
+        "resumo_id": "34b99793-0b72-5183-9867-be11a7b10470",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.97
+      },
+      {
+        "resumo_id": "a782644c-aad2-5ccf-bf1d-5a1a2d2bf06a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.967
+      },
+      {
+        "resumo_id": "21bd4595-33ff-51db-a7c9-20b20204c78f",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.961
+      },
+      {
+        "resumo_id": "fdbb3bf7-c822-5409-9b14-3ae2ed125492",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.958
+      },
+      {
+        "resumo_id": "124eb4fc-9a3d-539b-9ff1-98076bbb6163",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.955
+      },
+      {
+        "resumo_id": "34b796e7-b99f-5f60-b443-f25f71bfca90",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.95
+      },
+      {
+        "resumo_id": "60e3c84a-d615-5fee-9221-97101cdf881b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.947
+      },
+      {
+        "resumo_id": "d4b5b358-a5d8-59da-a3ff-8e76d8dd8b65",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.939
+      },
+      {
+        "resumo_id": "52e61334-8cdf-5d73-9871-62a889b89a31",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.936
+      },
+      {
+        "resumo_id": "9064ab07-bf57-50e1-b2a5-45999ce4cae2",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.936
+      },
+      {
+        "resumo_id": "9ced5344-c150-588a-b037-5f8fd30e654a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.927
+      },
+      {
+        "resumo_id": "ef054593-841b-50ed-9d1c-9096c54a03c7",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.923
+      },
+      {
+        "resumo_id": "19e05fcf-424c-5e8e-8efa-0e14ddf824af",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.908
+      },
+      {
+        "resumo_id": "ebf2277d-c654-5687-9a04-473c186f251b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.899
+      },
+      {
+        "resumo_id": "bd6a6ae5-c7e7-5a42-bad2-340d2a0ed562",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.893
+      },
+      {
+        "resumo_id": "2b730eb1-fef1-5c32-9a0a-ed872ee0ec70",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.889
+      },
+      {
+        "resumo_id": "9434db4b-4be9-5452-8f84-dd72fa926f9a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.869
+      },
+      {
+        "resumo_id": "2c630c59-d82a-575f-92e4-1b4990aa4f89",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.864
+      },
+      {
+        "resumo_id": "0b8e17ca-af29-5de8-a901-48212eb25314",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.852
+      },
+      {
+        "resumo_id": "e74cebe5-1a37-5939-bbc8-71e790f0ac6a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.849
+      },
+      {
+        "resumo_id": "cbbe318c-0a5c-5bae-b4d8-108dedfbccfa",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.839
+      },
+      {
+        "resumo_id": "206e33d9-f271-58a9-a9e8-a437816dc2bc",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.829
+      },
+      {
+        "resumo_id": "62cb1e33-9db1-5c4a-a8b5-567c7f74e5cc",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.808
+      },
+      {
+        "resumo_id": "fb98f8a8-f55a-505a-87dc-4508b7cd6de5",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.769
+      },
+      {
+        "resumo_id": "957f01f3-77ce-53b0-8046-2a583d65fd98",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.54
+      },
+      {
+        "resumo_id": "78adba6f-40f9-5bda-be4e-0bdd3b8016cb",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.485
+      },
+      {
+        "resumo_id": "a82fee60-8fea-5123-9e45-09cd2e0869d8",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.477
+      },
+      {
+        "resumo_id": "fc00a8da-c8b4-5554-927f-4a6f84a5defe",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.464
+      },
+      {
+        "resumo_id": "e83fcde3-dfb8-57b6-8dac-ebf9ddf9859a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.459
+      },
+      {
+        "resumo_id": "cdfd52db-a937-5f7a-87b1-47b6ed7fde5c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.455
+      },
+      {
+        "resumo_id": "7ce44ed2-b7ec-5cfe-bf8e-85edafe18649",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.436
+      },
+      {
+        "resumo_id": "14d75fd4-a0f7-5f63-9400-956e129f0bad",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.407
+      },
+      {
+        "resumo_id": "00da1408-866f-52d9-8d8e-7e555749f18b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.345
+      },
+      {
+        "resumo_id": "c7d23a14-79ef-556a-a37b-7ce1b13e3267",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.32
+      },
+      {
+        "resumo_id": "ea956646-6720-5b3e-b47c-ab63a54ff52a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.28
+      },
+      {
+        "resumo_id": "b89a4347-c58e-5054-8347-2c04f1d40f91",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.255
+      },
+      {
+        "resumo_id": "9b200523-cfd2-53c3-b63a-3ec22d4b1967",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 39.116
+      },
+      {
+        "resumo_id": "f72803b8-dcea-508c-8738-700b229bf66a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.994
+      },
+      {
+        "resumo_id": "6b0e3d46-1a84-5b4c-aa8b-48e0146edb21",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.97
+      },
+      {
+        "resumo_id": "5fb6026d-d3d3-5448-9f43-b8d9f7433393",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.945
+      },
+      {
+        "resumo_id": "99d20081-ed8b-574a-9985-5f43a23edd48",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.923
+      },
+      {
+        "resumo_id": "e9962547-82eb-5289-8671-395c7ec3cf7c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.915
+      },
+      {
+        "resumo_id": "67542a10-4b50-5320-b96a-cb3852db10d7",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.869
+      },
+      {
+        "resumo_id": "b34739f0-6dd7-590b-97f7-72345e079e0a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.859
+      },
+      {
+        "resumo_id": "92428315-ab78-5263-937d-a558db806e15",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.836
+      },
+      {
+        "resumo_id": "c1ac7f16-8707-56ff-90ae-76b43886cada",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.705
+      },
+      {
+        "resumo_id": "aca11c47-9956-5df7-b8c5-9f6840653175",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.7
+      },
+      {
+        "resumo_id": "9ffb0ed8-b915-54a9-9a5d-7b7082d6b9c7",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.698
+      },
+      {
+        "resumo_id": "9defb18d-83cd-54bc-bb75-f3973ea275db",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.619
+      },
+      {
+        "resumo_id": "6dbd80b4-9058-5988-b588-001a113e004c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.564
+      },
+      {
+        "resumo_id": "4aea68cc-579d-504d-851b-8bacf1bb3f51",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.56
+      },
+      {
+        "resumo_id": "f41281d6-e2f6-533a-9c9f-ae34481bb6b0",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.546
+      },
+      {
+        "resumo_id": "68b70a64-f3b8-5d7b-8ba4-854ab1ea45b7",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.532
+      },
+      {
+        "resumo_id": "81c5be41-e0ba-5501-aa5d-4b25f36f1678",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.519
+      },
+      {
+        "resumo_id": "8d1204c8-7723-5e2d-82dc-fe66f4f620da",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.498
+      },
+      {
+        "resumo_id": "f1a9adf1-c19d-5c1b-bb05-c93e40757905",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.477
+      },
+      {
+        "resumo_id": "a29accec-1ffe-5c37-a5de-d6c43b6a87c4",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.467
+      },
+      {
+        "resumo_id": "495111f2-b527-5310-98c9-8af8f1f2e7bc",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.449
+      },
+      {
+        "resumo_id": "bb9f53fa-690f-5245-b848-b9fd99b02302",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.448
+      },
+      {
+        "resumo_id": "588ea234-2a90-5060-b7c6-f509cfbbbc1b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.44
+      },
+      {
+        "resumo_id": "bc710d3f-c877-59b1-ad5a-02124947b547",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.391
+      },
+      {
+        "resumo_id": "4476a082-c30c-5543-9a7c-3c418e820ea6",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.382
+      },
+      {
+        "resumo_id": "a53d9af8-5f8d-5790-8168-fa065cf03160",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.374
+      },
+      {
+        "resumo_id": "51285fc9-d093-5d33-9f63-7344593fb43f",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.373
+      },
+      {
+        "resumo_id": "feee00e9-4101-5c4b-95e9-54af905553a7",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.372
+      },
+      {
+        "resumo_id": "0aafb9ef-851b-53c4-b3d1-40644321b489",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.352
+      },
+      {
+        "resumo_id": "887a5154-1eff-58f1-a11c-a8d11d8d98e3",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.344
+      },
+      {
+        "resumo_id": "accd269b-0d3d-5eb2-806e-062cbc307619",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.325
+      },
+      {
+        "resumo_id": "518b39ee-4b7a-5159-81e6-9a90b6fcae93",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.314
+      },
+      {
+        "resumo_id": "22c25397-9a5d-530c-906f-03bce5116044",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.303
+      },
+      {
+        "resumo_id": "e4bb3740-fd51-5d64-bb5e-a2623884dd62",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.266
+      },
+      {
+        "resumo_id": "1fdf99ec-ee42-5db3-8fd4-69e32ea5500f",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 38.236
+      },
+      {
+        "resumo_id": "595feca0-7f8e-5617-907f-9ad342b0478f",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 36.599
+      },
+      {
+        "resumo_id": "aa9289e9-e4be-5537-9395-b050f9e964c0",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 36.525
+      },
+      {
+        "resumo_id": "dd9cbfa4-66e7-5ecf-b3ed-d9a6ffed6852",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 35.329
+      },
+      {
+        "resumo_id": "8220a11d-8eec-5fe8-845c-9c4296f5c49e",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 35.181
+      },
+      {
+        "resumo_id": "0f5160f0-487e-5b8e-ad7a-74c6d8f75b5d",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 35.124
+      },
+      {
+        "resumo_id": "204bfaed-fd70-5d74-87be-684fab01e7b6",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 35.036
+      },
+      {
+        "resumo_id": "6322753d-40ad-5185-98c5-46fed30b3d3d",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.961
+      },
+      {
+        "resumo_id": "b10481ae-3d3c-5543-9c15-c4ec73ed9c76",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.948
+      },
+      {
+        "resumo_id": "7d94cce7-3056-5ce4-a19a-5889df27a826",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.944
+      },
+      {
+        "resumo_id": "bc72a8b0-c683-5be3-8396-e41a429a7601",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.934
+      },
+      {
+        "resumo_id": "ae7a00dc-70ab-5936-a213-5f00f386074c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.908
+      },
+      {
+        "resumo_id": "14ea31e9-f41e-52a4-942c-7857b4202d4d",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.904
+      },
+      {
+        "resumo_id": "94b1ba77-5ccf-5f12-9b84-89e4bab83747",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.864
+      },
+      {
+        "resumo_id": "c77e0c03-1214-5390-8076-b4206581cb0a",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.849
+      },
+      {
+        "resumo_id": "f5eae88c-7cc5-5403-82ff-9927db156439",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.844
+      },
+      {
+        "resumo_id": "6d4a277b-8aa6-5073-a3af-bdceda2fdad6",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.836
+      },
+      {
+        "resumo_id": "bd4043da-d377-5b9a-9d49-1998242fbe09",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.814
+      },
+      {
+        "resumo_id": "251a3110-e9cc-514d-a507-c192f869fb24",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.79
+      },
+      {
+        "resumo_id": "0131d1f3-e383-56c4-9bfc-7cdd425ec9b7",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.766
+      },
+      {
+        "resumo_id": "9c04056c-8ef0-5988-86b9-f19bae27f104",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.764
+      },
+      {
+        "resumo_id": "fb17e033-0fb9-5119-98f7-72bb1b306dcd",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.759
+      },
+      {
+        "resumo_id": "dc91939c-4731-54bb-801d-cde3a8a53d61",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.727
+      },
+      {
+        "resumo_id": "6bfe19be-dd24-5c7c-942f-30d81fd3d05c",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.7
+      },
+      {
+        "resumo_id": "a06e77f9-13c0-5f7f-9610-5f55bfeea40d",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.647
+      },
+      {
+        "resumo_id": "95ee73fb-2a4b-5046-a63f-b3f228659d72",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.611
+      },
+      {
+        "resumo_id": "5b7e7a81-511c-5525-acf5-e6d2e2f73cff",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.597
+      },
+      {
+        "resumo_id": "ebd4eaf2-56ef-5ce9-a0ef-b3d9ddcb91c7",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.331
+      },
+      {
+        "resumo_id": "59a7a9fc-78ab-5a3d-855a-035cbf6eb848",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.277
+      },
+      {
+        "resumo_id": "4af66fae-b050-5d10-bc4f-2345bf6e9ef0",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 34.032
+      },
+      {
+        "resumo_id": "e6c50184-f7bc-54d9-8d42-f9bcc84b8911",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.964
+      },
+      {
+        "resumo_id": "6b198442-567e-50b2-8c17-7f154cc94c52",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.876
+      },
+      {
+        "resumo_id": "aa2b355e-2df8-5a4e-bad1-33b62a0216f6",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.739
+      },
+      {
+        "resumo_id": "c27fb175-785e-5686-84d3-38542033e683",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.519
+      },
+      {
+        "resumo_id": "ae886b7f-919f-5e45-aab4-eccd54a303d4",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.423
+      },
+      {
+        "resumo_id": "1c30e62b-0933-50f8-b37b-4684e436193f",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.412
+      },
+      {
+        "resumo_id": "67c6f14c-9b64-5405-a145-53039e4aac3b",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.338
+      },
+      {
+        "resumo_id": "2befb9ac-d83d-5b06-a76d-5e0b0dca777e",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.274
+      },
+      {
+        "resumo_id": "12d6bcff-6cb0-50e0-8133-e650eed46e67",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.147
+      },
+      {
+        "resumo_id": "721c3b8c-44aa-5c29-a71d-bb94a5c2fd7d",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 33.125
+      },
+      {
+        "resumo_id": "01f378e0-6ef2-5975-82bc-d6de02b832a2",
+        "tipo": "FAIXA_ATRASO",
+        "segundos": 30.757
+      }
+    ],
+    "sem_origem": [
+      "3faff717-4648-5751-99d6-5512f4f07060",
+      "035edbe9-0245-512f-90d0-5b54e168cb53",
+      "2c2c852c-20bb-5e83-ab97-ab29ecbb7ce3",
+      "898bff67-a494-5348-b08e-0079f6c41cfc",
+      "ff68e32d-9d1f-55a9-b5b5-d79a9fba6399",
+      "94936530-5b4d-56b9-af12-b4ae0e1feaaf",
+      "7532e6cf-492c-5816-b0ee-ca9dfc4a5f62",
+      "f3879978-6ebf-597e-b89e-9cf0149a6fb4",
+      "68edefb9-0638-579e-be3e-ce120ed39011",
+      "f544c6bd-6e2e-5a73-856c-e30424a242e4",
+      "79fad19b-0b41-51c0-b174-3d3f8872ff75",
+      "25166d2e-5913-5caa-908d-d43cddb9eade",
+      "5b5cceb3-1625-56eb-9167-f42f03218db6",
+      "4c72cda0-cbc1-5924-b93b-2eb445bbb842",
+      "8017caf1-faa3-508c-990e-98ba7d74be3b",
+      "5d0f591b-1eda-527b-b1d4-18b28029c92d",
+      "07bc5e13-88ea-5def-8744-d9aa78dfa9c7",
+      "a609cd00-22e6-5449-b1ad-e1754dc34924",
+      "bc1e1c3d-2dc3-5e55-ba66-c0c0f1652fc7",
+      "51045714-81d6-55cf-9aa0-5c646e31de9f",
+      "968c86a0-864b-5084-a15a-a2949726d33b",
+      "b01af1ca-9e75-556d-98b3-3691c715f44c",
+      "44514fe0-6506-5ef4-839c-7b837ed05e29",
+      "30a4d14c-e3c0-513e-b115-6c133563fa89",
+      "4be72c2d-e1b9-572f-bf7e-605924f60560",
+      "894c7af8-6de2-55d6-82d0-fc37d2a0803d",
+      "6d7d16b7-2046-56a5-8aa9-87af501ea7f3",
+      "b1a29a0c-798b-5472-be49-5bfc6125db1c",
+      "23b41450-ffcd-58b2-9b09-416b7398781e",
+      "bdcce3cc-0844-549b-80e8-24158f88a5a9",
+      "738b5a2c-e3c9-5521-bfd4-c4902f7d7a0d",
+      "5785c52d-656a-535c-a48e-c8134e29dfc7",
+      "4c9867c0-57fc-5da9-ba2d-200f3adb3285",
+      "a93680e9-8afc-563c-b12f-e2bdbcd610f9",
+      "96fb385e-6858-5167-ab66-76dac619de0f",
+      "757c4b4b-45f1-5a63-8680-4315323d851e",
+      "0389ee1f-9ada-5d6a-87b2-534265e06f3b",
+      "0fbcceb0-6991-559d-a4df-5ab0f0c94962",
+      "51157028-8701-58ba-9612-3de4edcbfb08",
+      "d895510e-402a-5ba2-a837-02ce34c2a401",
+      "e5c35514-c0f7-571f-9ed6-1b5b5ba08826",
+      "5049bd35-83e9-5b84-917e-46f4e3aecc1b",
+      "e495bdf3-68dd-56aa-a79d-68e85ba659b5",
+      "bc4ed612-a797-5f10-bc7a-04c2a70fb82b"
+    ],
+    "mensagens_duplicadas": [],
+    "invariante_resumos": {
+      "ok": true,
+      "divergencias": []
+    },
+    "status_envio": {
+      "enviado": 1122
+    },
+    "motivos_falha": {},
+    "resumos": {
+      "total": 192,
+      "enviados": 192,
+      "complementos": 16
+    },
+    "ok": true
+  },
+  "ok": true,
+  "reprovado_por": [],
+  "jobs_antes": {
+    "arquivamento": "12b503144034de191a929de5068bab38",
+    "concentracao": "8eafa03457aba2cd1b059fa9e82e2148",
+    "espelho": "7d611fbe038454435bf40856c036691d",
+    "carteira": "da40bd903668f85c542151c8703183f5",
+    "velocity": "83280eed1bad9b93d1b0e409890fc3d4",
+    "posicao": "5fd0878db96791531a29b76e50f13fa1",
+    "validador": "2676f65f3274a546035f68a0d5c2b618"
+  },
+  "reinicios_antes": {
+    "job:arquivamento": 0,
+    "job:validador": 0,
+    "job:concentracao": 0,
+    "job:espelho": 0,
+    "job:velocity": 0,
+    "job:carteira": 0,
+    "job:posicao": 0,
+    "conector": 0,
+    "contêiner:taskmanager": 0,
+    "contêiner:jobmanager": 0,
+    "contêiner:connect": 0,
+    "contêiner:redpanda": 0,
+    "contêiner:api": 0,
+    "contêiner:alert-relay": 0
+  }
+}

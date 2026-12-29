@@ -1,0 +1,255 @@
+{
+  "caso": 1,
+  "inicio": "2026-12-28T21:39:33.201487+00:00",
+  "falha_em": "2026-12-28T21:41:54.822369+00:00",
+  "fim_falha_em": "2026-12-28T21:46:57.147177+00:00",
+  "recuperado_em": "2026-12-28T21:48:50.724440+00:00",
+  "pre_condicoes": {
+    "pipeline_normal": true,
+    "monitor_saude_no_ar": true,
+    "nenhum_simulador_ligado": true,
+    "nenhum_envio_em_aberto": true,
+    "nenhum_replay_pela_metade": true
+  },
+  "checkpoint_retomado": null,
+  "reinicios_automaticos": [],
+  "segundos_ate_normalizar": 113.6,
+  "intervencao_manual": false,
+  "reconciliacao": {
+    "sessao": "caos",
+    "momento": "2026-12-28T21:54:10+00:00",
+    "por_modalidade": {
+      "cartao": {
+        "qtd_oltp": 7095,
+        "qtd_serving": 7095,
+        "saldo_oltp": "11242191.68",
+        "saldo_serving": "11242191.68",
+        "diferenca_qtd": 0,
+        "diferenca_saldo": "0.00"
+      },
+      "consignado": {
+        "qtd_oltp": 9213,
+        "qtd_serving": 9213,
+        "saldo_oltp": "104561840.26",
+        "saldo_serving": "104561840.26",
+        "diferenca_qtd": 0,
+        "diferenca_saldo": "0.00"
+      },
+      "pessoal": {
+        "qtd_oltp": 12641,
+        "qtd_serving": 12641,
+        "saldo_oltp": "92132035.17",
+        "saldo_serving": "92132035.17",
+        "diferenca_qtd": 0,
+        "diferenca_saldo": "0.00"
+      }
+    },
+    "por_status": {
+      "ativo": {
+        "oltp": 28949,
+        "serving": 28949,
+        "diferenca": 0
+      },
+      "baixado_prejuizo": {
+        "oltp": 1805,
+        "serving": 1805,
+        "diferenca": 0
+      },
+      "liquidado": {
+        "oltp": 8229,
+        "serving": 8229,
+        "diferenca": 0
+      }
+    },
+    "duplicidades": {
+      "posicao_contrato": 0,
+      "transicao_faixa": 0,
+      "alerta": 0
+    },
+    "arquivo": {
+      "cliente": {
+        "linhas": 26547,
+        "mensagens": 26547,
+        "diferenca": 0
+      },
+      "proposta": {
+        "linhas": 59985,
+        "mensagens": 59985,
+        "diferenca": 0
+      },
+      "contrato": {
+        "linhas": 48742,
+        "mensagens": 48742,
+        "diferenca": 0
+      },
+      "parcela": {
+        "linhas": 773254,
+        "mensagens": 773254,
+        "diferenca": 0
+      },
+      "pagamento": {
+        "linhas": 305848,
+        "mensagens": 305848,
+        "diferenca": 0
+      },
+      "calendario_operacional": {
+        "linhas": 545,
+        "mensagens": 545,
+        "diferenca": 0
+      }
+    },
+    "captura": {
+      "modo": "estado",
+      "lsn_estavel": "0/CB9FF808",
+      "tabelas": [
+        {
+          "tabela": "cliente",
+          "linhas_banco": 26547,
+          "linhas_topico": 26547,
+          "somas": {
+            "renda_mensal": {
+              "banco": "131445521.83",
+              "topico": "131445521.83"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "proposta",
+          "linhas_banco": 59253,
+          "linhas_topico": 59253,
+          "somas": {
+            "valor_solicitado": {
+              "banco": "539075750.00",
+              "topico": "539075750.00"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "contrato",
+          "linhas_banco": 38983,
+          "linhas_topico": 38983,
+          "somas": {
+            "valor_principal": {
+              "banco": "353937050.00",
+              "topico": "353937050.00"
+            },
+            "saldo_devedor": {
+              "banco": "218613942.67",
+              "topico": "218613942.67"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "parcela",
+          "linhas_banco": 762317,
+          "linhas_topico": 762317,
+          "somas": {
+            "valor_parcela": {
+              "banco": "516770543.20",
+              "topico": "516770543.20"
+            },
+            "valor_pago": {
+              "banco": "218803440.60",
+              "topico": "218803440.60"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "pagamento",
+          "linhas_banco": 305848,
+          "linhas_topico": 305848,
+          "somas": {
+            "valor": {
+              "banco": "218803440.60",
+              "topico": "218803440.60"
+            }
+          },
+          "repetidos": 0,
+          "ok": true
+        },
+        {
+          "tabela": "calendario_operacional",
+          "linhas_banco": 545,
+          "linhas_topico": 545,
+          "somas": {},
+          "repetidos": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    "diferencas": []
+  },
+  "comparacao": null,
+  "mensagens_repetidas": null,
+  "fora_do_topico_antes": {
+    "transicao_faixa": 29862,
+    "alerta": 1018
+  },
+  "captura": {
+    "parada_s": 300,
+    "fonte_gravou": true,
+    "posicao": {
+      "connect": {
+        "offsets": [
+          {
+            "partition": {
+              "server": "cdc"
+            },
+            "offset": {
+              "lsn_proc": 3289555712,
+              "messageType": "INSERT",
+              "lsn_commit": 3289522064,
+              "lsn": 3289555712,
+              "txId": 91923,
+              "ts_usec": 1798494114287225
+            }
+          }
+        ]
+      },
+      "slot": "0/C4121F90"
+    },
+    "posicao_preservada": true
+  },
+  "erro": "TimeoutError: leitura não chegou ao fim em 600 s: {('credito.contrato.faixa_atraso.v1', 0), ('credito.contrato.faixa_atraso.v1', 1), ('credito.contrato.faixa_atraso.v1', 2)}",
+  "ok": false,
+  "reprovado_por": [
+    "TimeoutError: leitura não chegou ao fim em 600 s: {('credito.contrato.faixa_atraso.v1', 0), ('credito.contrato.faixa_atraso.v1', 1), ('credito.contrato.faixa_atraso.v1', 2)}",
+    "identificadores emitidos e gravados diferem",
+    "mensagens repetidas no canal",
+    "a captura refez o retrato"
+  ],
+  "jobs_antes": {
+    "arquivamento": "12b503144034de191a929de5068bab38",
+    "validador": "2676f65f3274a546035f68a0d5c2b618",
+    "espelho": "7d611fbe038454435bf40856c036691d",
+    "concentracao": "8eafa03457aba2cd1b059fa9e82e2148",
+    "posicao": "5fd0878db96791531a29b76e50f13fa1",
+    "velocity": "83280eed1bad9b93d1b0e409890fc3d4",
+    "carteira": "da40bd903668f85c542151c8703183f5"
+  },
+  "reinicios_antes": {
+    "job:velocity": 0,
+    "job:validador": 0,
+    "job:carteira": 0,
+    "job:arquivamento": 0,
+    "job:concentracao": 0,
+    "job:posicao": 0,
+    "job:espelho": 0,
+    "conector": 0,
+    "contêiner:taskmanager": 0,
+    "contêiner:jobmanager": 0,
+    "contêiner:connect": 0,
+    "contêiner:redpanda": 0,
+    "contêiner:api": 0,
+    "contêiner:alert-relay": 0
+  }
+}

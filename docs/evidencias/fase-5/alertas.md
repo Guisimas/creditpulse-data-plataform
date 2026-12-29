@@ -7,7 +7,7 @@ do Grafana, lida a cada 5 s. Limites em `observability/grafana/alerting/regras.y
 |---|---|---|---|---|---|
 | Lag alto | job `velocity` parado com savepoint | 20:51:36 | 21:03:20 | 21:03:44 | 21:04:50 |
 | DLQ alta | 528 pagamentos inválidos (2,08% dos eventos) em 6 min | 21:07:45 | 21:08:45 | 21:13:45 | 21:18:16 |
-| Conector parado | captura parada no caso 1 do caos | ver abaixo | | | |
+| Conector parado | captura parada no caso 1 do [caos](caos.md) | 22:09:29 | 22:11:07 | 22:14:31 | 22:15:03 |
 
 - **Lag.** O `velocity` recebe poucas mensagens: levou ~6 min para juntar 1.000 e mais 5 min acima do limite
   para disparar. No disparo havia 2.110 mensagens. O alerta "Job do Flink fora do ar" chegou antes, às

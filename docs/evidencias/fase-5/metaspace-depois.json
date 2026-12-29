@@ -1,0 +1,201 @@
+{
+  "vezes": 5,
+  "folga": 0.05,
+  "cargas": [
+    {
+      "carga": 1,
+      "medido_em": "2026-12-28T18:01:10+00:00",
+      "pid": 32006,
+      "inicio_processo": "2026-12-28T17:34:54.192274491Z",
+      "taskmanager": "172.18.0.7:38177-66a736",
+      "metaspace_bytes": 207026888,
+      "metaspace_max_bytes": 268435456,
+      "classes": 32190,
+      "coleta_forcada": true,
+      "carregadores": [
+        7
+      ],
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ]
+    },
+    {
+      "carga": 2,
+      "medido_em": "2026-12-28T18:08:58+00:00",
+      "pid": 32006,
+      "inicio_processo": "2026-12-28T17:34:54.192274491Z",
+      "taskmanager": "172.18.0.7:38177-66a736",
+      "metaspace_bytes": 190673888,
+      "metaspace_max_bytes": 268435456,
+      "classes": 30564,
+      "coleta_forcada": true,
+      "carregadores": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ],
+      "recarga_s": 62.0
+    },
+    {
+      "carga": 3,
+      "medido_em": "2026-12-28T18:13:42+00:00",
+      "pid": 32006,
+      "inicio_processo": "2026-12-28T17:34:54.192274491Z",
+      "taskmanager": "172.18.0.7:38177-66a736",
+      "metaspace_bytes": 173502744,
+      "metaspace_max_bytes": 268435456,
+      "classes": 28137,
+      "coleta_forcada": true,
+      "carregadores": [
+        7
+      ],
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ],
+      "recarga_s": 56.7
+    },
+    {
+      "carga": 4,
+      "medido_em": "2026-12-28T18:21:31+00:00",
+      "pid": 32006,
+      "inicio_processo": "2026-12-28T17:34:54.192274491Z",
+      "taskmanager": "172.18.0.7:38177-66a736",
+      "metaspace_bytes": 190347152,
+      "metaspace_max_bytes": 268435456,
+      "classes": 30491,
+      "coleta_forcada": true,
+      "carregadores": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ],
+      "recarga_s": 56.6
+    },
+    {
+      "carga": 5,
+      "medido_em": "2026-12-28T18:26:16+00:00",
+      "pid": 32006,
+      "inicio_processo": "2026-12-28T17:34:54.192274491Z",
+      "taskmanager": "172.18.0.7:38177-66a736",
+      "metaspace_bytes": 174481720,
+      "metaspace_max_bytes": 268435456,
+      "classes": 28186,
+      "coleta_forcada": true,
+      "carregadores": [
+        7
+      ],
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ],
+      "recarga_s": 56.9
+    },
+    {
+      "carga": 6,
+      "medido_em": "2026-12-28T18:34:09+00:00",
+      "pid": 32006,
+      "inicio_processo": "2026-12-28T17:34:54.192274491Z",
+      "taskmanager": "172.18.0.7:38177-66a736",
+      "metaspace_bytes": 190960944,
+      "metaspace_max_bytes": 268435456,
+      "classes": 30477,
+      "coleta_forcada": true,
+      "carregadores": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "jobs_rodando": [
+        "arquivamento",
+        "carteira",
+        "concentracao",
+        "espelho",
+        "posicao",
+        "validador",
+        "velocity"
+      ],
+      "recarga_s": 60.4
+    }
+  ],
+  "recargas": 5,
+  "variacao_sobre_a_segunda": {
+    "metaspace_bytes": 0.0015,
+    "classes": -0.0028
+  },
+  "motivos": [],
+  "ok": true
+}
