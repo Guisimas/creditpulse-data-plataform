@@ -435,7 +435,7 @@ e a varredura de segredos. Sem Docker, use `uv run pytest -m "not integracao"`. 
 | `docs/evidencias/fase-2/` | Evidências dos critérios da fase 2 |
 | `docs/evidencias/fase-3/` | Evidências dos critérios da fase 3 |
 | `docs/evidencias/fase-4/` | Evidências dos critérios da fase 4 |
-| `docs/evidencias/fase-5/` | Evidências dos critérios da fase 5 (em andamento) |
+| `docs/evidencias/fase-5/` | Evidências dos critérios da fase 5 |
 | `spikes/` | Fase 0 (validação de viabilidade) |
 
 ## Fase 0 — validação de viabilidade
