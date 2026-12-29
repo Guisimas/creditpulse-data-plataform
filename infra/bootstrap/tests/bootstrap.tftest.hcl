@@ -10,6 +10,15 @@ mock_provider "azurerm" {
   }
 }
 
+mock_provider "azuread" {
+  mock_resource "azuread_application" {
+    defaults = {
+      id        = "/applications/00000000-0000-0000-0000-000000000004"
+      client_id = "00000000-0000-0000-0000-000000000005"
+    }
+  }
+}
+
 variables {
   subscription_id = "00000000-0000-0000-0000-000000000003"
 }
@@ -51,4 +60,44 @@ run "storage_do_state_protegido" {
     condition     = azurerm_storage_container.tfstate.name == "tfstate" && azurerm_storage_container.tfstate.container_access_type == "private"
     error_message = "O container do state precisa se chamar tfstate e ser privado."
   }
+}
+
+run "identidade_do_ci_so_le_o_state_do_ambiente" {
+  command = plan
+
+  assert {
+    condition = toset([for c in azuread_application_federated_identity_credential.ci : c.subject]) == toset([
+      "repo:Guisimas@69769098/creditpulse-data-plataform@1493166220:pull_request",
+      "repo:Guisimas@69769098/creditpulse-data-plataform@1493166220:ref:refs/heads/main",
+    ])
+    error_message = "Só os PRs e a main deste repositório podem usar a identidade."
+  }
+
+  assert {
+    condition     = alltrue([for c in azuread_application_federated_identity_credential.ci : c.issuer == "https://token.actions.githubusercontent.com"])
+    error_message = "O token precisa vir do GitHub."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.ci.role_definition_name == "Storage Blob Data Reader" && azurerm_role_assignment.ci.condition_version == "2.0"
+    error_message = "A identidade do CI só lê, e com condição."
+  }
+
+  assert {
+    condition = (
+      strcontains(azurerm_role_assignment.ci.condition, "blobs:path] StringEquals 'fundacao.tfstate'") &&
+      strcontains(azurerm_role_assignment.ci.condition, "blobs:isCurrentVersion] BoolEquals true")
+    )
+    error_message = "A leitura vale só para o state do ambiente, na versão atual."
+  }
+}
+
+run "repositorio_com_curinga_e_recusado" {
+  command = plan
+
+  variables {
+    repositorio_ci = "Guisimas@69769098/*"
+  }
+
+  expect_failures = [var.repositorio_ci]
 }

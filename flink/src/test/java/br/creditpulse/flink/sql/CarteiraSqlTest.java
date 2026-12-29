@@ -127,6 +127,24 @@ class CarteiraSqlTest {
     }
 
     @Test
+    void propostasDas24hNaoDependemDaOrdemDeChegada() throws Exception {
+        String[] horarios = {"2026-03-01T09:29:59", "2026-03-01T09:30:00", "2026-03-01T22:00:00",
+            "2026-03-02T09:30:00"}; // a primeira passa das 24 h; a segunda está no limite e conta
+        posicao(RowKind.INSERT, 1, 99, "pessoal", "SP", "100.00", 0, "em_dia", "0.50", "ativo", "0.00");
+        int[][] ordens = {{0, 1, 2, 3}, {3, 2, 1, 0}, {2, 0, 3, 1}, {1, 3, 0, 2}};
+        for (int o = 0; o < ordens.length; o++) {
+            cliente(20 + o, "1000.00");
+            for (int i : ordens[o]) {
+                proposta(100 * (o + 1) + i, 20 + o, horarios[i]);
+            }
+        }
+        Map<List<Object>, Row> f = montar().estado("cliente_features_calc", "cliente_id");
+        for (int o = 0; o < ordens.length; o++) {
+            assertEquals(3, f.get(List.of(20L + o)).getField("qtd_propostas_24h"), "ordem " + o);
+        }
+    }
+
+    @Test
     void featuresDoCliente() throws Exception {
         cliente(10, "2000.00");
         cliente(11, "0.00");
@@ -138,6 +156,7 @@ class CarteiraSqlTest {
         proposta(1, 10, "2026-03-01T10:00:00");
         proposta(2, 10, "2026-03-02T09:00:00");
         proposta(3, 10, "2026-03-02T09:30:00");
+        proposta(3, 10, "2026-03-02T09:30:00"); // repetida depois de uma falha: conta uma vez
         proposta(4, 11, "2026-02-01T09:30:00");
         Map<List<Object>, Row> f = montar().estado("cliente_features_calc", "cliente_id");
         Row c10 = f.get(List.of(10L));

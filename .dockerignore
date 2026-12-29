@@ -12,6 +12,8 @@
 !contracts/
 !api/
 !alert_relay/
+!observability/monitor/
+!observability/__init__.py
 db/tests/
 simulator/tests/
 connect/tests/
@@ -20,4 +22,5 @@ flink/target/
 contracts/tests/
 api/tests/
 alert_relay/tests/
+observability/monitor/tests/
 **/__pycache__/

@@ -65,6 +65,16 @@ resource "azurerm_service_plan" "this" {
   tags                = var.tags
 }
 
+locals {
+  # O runtime acessa o storage pela identidade gerenciada, não por chave. O `AzureWebJobsStorage`
+  # vazio é de propósito: sem ele, a aplicação recebe uma cadeia de conexão com chave, que tem
+  # precedência sobre o `__accountName` e falha (o storage recusa chave), e o host não sobe.
+  app_settings = merge(var.configuracao, {
+    AzureWebJobsStorage              = ""
+    AzureWebJobsStorage__accountName = azurerm_storage_account.this.name
+  })
+}
+
 resource "azurerm_function_app_flex_consumption" "this" {
   name                = var.nome
   resource_group_name = var.resource_group_name
@@ -80,13 +90,7 @@ resource "azurerm_function_app_flex_consumption" "this" {
   maximum_instance_count = 40
   instance_memory_in_mb  = 512
 
-  # O runtime acessa o storage pela identidade gerenciada, não por chave. O `AzureWebJobsStorage`
-  # vazio é de propósito: sem ele, a aplicação recebe uma cadeia de conexão com chave, que tem
-  # precedência sobre o `__accountName` e falha (o storage recusa chave), e o host não sobe.
-  app_settings = merge(var.configuracao, {
-    AzureWebJobsStorage              = ""
-    AzureWebJobsStorage__accountName = azurerm_storage_account.this.name
-  })
+  app_settings = local.app_settings
 
   identity {
     type = "SystemAssigned"
@@ -124,9 +128,11 @@ output "nome" {
 
 output "storage_por_identidade" {
   description = "O runtime usa só a identidade gerenciada: cadeia de conexão vazia e o nome da conta."
-  value = (
-    azurerm_function_app_flex_consumption.this.app_settings["AzureWebJobsStorage"] == "" &&
-    contains(keys(azurerm_function_app_flex_consumption.this.app_settings), "AzureWebJobsStorage__accountName")
+  # Conferido no que o módulo define: a configuração vazia não volta na leitura do Azure, e procurá-la
+  # no recurso quebrava o segundo `apply`.
+  value = nonsensitive(
+    local.app_settings["AzureWebJobsStorage"] == "" &&
+    contains(keys(local.app_settings), "AzureWebJobsStorage__accountName")
   )
 }
 

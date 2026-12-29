@@ -20,14 +20,17 @@ COPY flink/src ./src
 COPY flink/sql ./sql
 COPY flink/config ./config
 RUN mvn -B -DskipTests package \
-    && mvn -B -q dependency:copy -Dartifact=org.apache.logging.log4j:log4j-layout-template-json:2.24.3 \
-        -DoutputDirectory=/src/extra
+    && mvn -B -q dependency:copy-dependencies -DoutputDirectory=/src/extra \
+        -DincludeArtifactIds=log4j-layout-template-json,postgresql \
+    && [ "$(ls /src/extra | wc -l)" = 2 ]
 
-# Estágio 2: a imagem oficial do Flink com o jar, o plugin do ABFS e o log JSON.
+# Estágio 2: a imagem oficial do Flink com o jar, o driver do Postgres, o plugin do ABFS e o log JSON.
 FROM flink:1.20.2-scala_2.12-java17
 
 COPY --from=build /src/flink/target/creditpulse-flink.jar /opt/flink/usrlib/creditpulse-flink.jar
-COPY --from=build /src/extra/log4j-layout-template-json-2.24.3.jar /opt/flink/lib/
+# O driver do Postgres fica no carregador do Flink, e não no jar: registrado uma vez só, não segura as
+# classes dos jobs encerrados.
+COPY --from=build /src/extra/ /opt/flink/lib/
 RUN mkdir -p /opt/flink/plugins/azure-fs-hadoop \
     && cp /opt/flink/opt/flink-azure-fs-hadoop-1.20.2.jar /opt/flink/plugins/azure-fs-hadoop/ \
     && mkdir -p /opt/flink/checkpoints /opt/flink/creditpulse \

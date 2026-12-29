@@ -10,67 +10,13 @@
 -- contíguas do mesmo segmento formam um episódio e geram um único alerta, com `alerta_id` sobre
 -- `CONCENTRACAO|segmento:<UF>/<modalidade>|<fim da primeira janela>` (mesma técnica do `velocity`).
 --
--- A UF vem do cliente e a modalidade da tabela `produtos` (gerada pelo executor de produtos.csv),
--- por joins regulares que só recebem inserções. Como um join regular perde o tempo de evento, o
--- comando `TEMPO DE EVENTO` do executor declara de novo `data_contratacao` como tempo de evento,
--- com watermark de 1 dia simulado, antes das janelas.
+-- A fonte é a tabela `originacao` (uf, modalidade, valor_principal, op, ts), registrada pelo executor:
+-- cada contrato inserido, uma vez, já com a UF do cliente e a modalidade e na ordem da contratação
+-- (Originacao.java). Num acúmulo, lidos como duas tabelas Kafka e unidos por um join, os contratos
+-- chegavam fora de ordem e as janelas os descartavam (ADR 014). `TEMPO DE EVENTO` declara `ts` como
+-- tempo de evento, com watermark de 1 dia simulado.
 
-CREATE TABLE contrato (
-  contrato_id BIGINT,
-  cliente_id BIGINT,
-  produto_id INT,
-  valor_principal DECIMAL(12, 2),
-  data_contratacao DATE,
-  op STRING,
-  pt AS PROCTIME()
-) WITH (
-  'connector' = 'kafka',
-  'topic' = 'valido.core.contrato',
-  'properties.bootstrap.servers' = '${KAFKA_BOOTSTRAP}',
-  'properties.group.id' = 'flink-concentracao',
-  'scan.startup.mode' = 'group-offsets',
-  'properties.auto.offset.reset' = 'earliest',
-  'format' = 'avro-confluent',
-  'avro-confluent.url' = '${REGISTRO_SCHEMAS}'
-);
-
-CREATE TABLE cliente (
-  cliente_id BIGINT,
-  uf STRING,
-  op STRING,
-  pt AS PROCTIME()
-) WITH (
-  'connector' = 'kafka',
-  'topic' = 'valido.core.cliente',
-  'properties.bootstrap.servers' = '${KAFKA_BOOTSTRAP}',
-  'properties.group.id' = 'flink-concentracao',
-  'scan.startup.mode' = 'group-offsets',
-  'properties.auto.offset.reset' = 'earliest',
-  'format' = 'avro-confluent',
-  'avro-confluent.url' = '${REGISTRO_SCHEMAS}'
-);
-
--- A originação é a inserção do contrato (c ao vivo, r no retrato); a primeira versão basta.
-CREATE TEMPORARY VIEW contrato_originado AS
-SELECT contrato_id, cliente_id, produto_id, valor_principal, data_contratacao, op FROM (
-  SELECT *, ROW_NUMBER() OVER (PARTITION BY contrato_id ORDER BY pt ASC) AS rn
-  FROM contrato WHERE op IN ('c', 'r')
-) WHERE rn = 1;
-
-CREATE TEMPORARY VIEW cliente_uf AS
-SELECT cliente_id, uf FROM (
-  SELECT cliente_id, uf, ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY pt ASC) AS rn
-  FROM cliente WHERE op <> 'd'
-) WHERE rn = 1;
-
-CREATE TEMPORARY VIEW contrato_uf AS
-SELECT cl.uf, p.modalidade, c.valor_principal, c.op,
-  CAST(c.data_contratacao AS TIMESTAMP(3)) AS ts
-FROM contrato_originado c
-JOIN cliente_uf cl ON c.cliente_id = cl.cliente_id
-JOIN produtos p ON c.produto_id = p.produto_id;
-
-TEMPO DE EVENTO contrato_segmento SOBRE contrato_uf (ts, INTERVAL '1' DAY);
+TEMPO DE EVENTO contrato_segmento SOBRE originacao (ts, INTERVAL '1' DAY);
 
 CREATE TEMPORARY VIEW segmento_janela AS
 SELECT uf, modalidade, window_start, window_end, window_time,

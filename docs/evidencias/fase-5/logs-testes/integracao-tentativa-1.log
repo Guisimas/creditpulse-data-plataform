@@ -1,0 +1,57 @@
+collected 1110 items / 668 deselected / 442 selected
+db/tests/test_cdc.py ...........                                         [  2%]
+db/tests/test_constraints.py ........................................... [ 12%]
+db/tests/test_consultas.py ...                                           [ 46%]
+db/tests/test_migrar.py ...........                                      [ 48%]
+db/tests/test_papeis.py ..                                               [ 49%]
+db/tests/test_serving.py ................................                [ 56%]
+db/tests/test_serving_consumo.py ....................................... [ 65%]
+simulator/tests/test_ao_vivo.py .....                                    [ 69%]
+simulator/tests/test_determinismo.py .                                   [ 69%]
+simulator/tests/test_dominio.py .                                        [ 70%]
+simulator/tests/test_padroes.py ..........                               [ 72%]
+simulator/tests/test_pagamento_marcado.py ....                           [ 73%]
+simulator/tests/test_rajada_marcada.py .......                           [ 74%]
+simulator/tests/test_retomada_ao_vivo.py ..                              [ 75%]
+simulator/tests/test_retomada_historico.py ....                          [ 76%]
+connect/tests/test_captura.py .................                          [ 80%]
+connect/tests/test_leitura_transacional.py .                             [ 80%]
+contracts/tests/test_checar.py ....                                      [ 81%]
+flink/tests/test_alertas.py .                                            [ 81%]
+flink/tests/test_comparar.py .                                           [ 81%]
+flink/tests/test_evento_repetido.py .                                    [ 81%]
+flink/tests/test_pagamento_isolado.py .                                  [ 82%]
+flink/tests/test_replay_igualdade.py F                                   [ 82%]
+flink/tests/test_streaming.py F.F..                                      [ 83%]
+flink/tests/test_streaming_arquivo.py ..                                 [ 83%]
+flink/tests/test_streaming_dlq.py ...                                    [ 84%]
+flink/tests/test_streaming_velocity.py .                                 [ 84%]
+flink/tests/test_tcp_ocioso.py .                                         [ 85%]
+flink/tests/test_vazamento_recarga.py F                                  [ 85%]
+api/tests/test_respostas.py .......................                      [ 90%]
+alert_relay/tests/test_integracao_alertas.py ..                          [ 90%]
+alert_relay/tests/test_reenviar.py ........                              [ 92%]
+functions/tests/test_envio.py .......................                    [ 97%]
+observability/monitor/tests/test_banco.py ....                           [ 98%]
+observability/monitor/tests/test_pilha.py .....                          [100%]
+E       AssertionError: assert {'FAIXA_ATRAS...LOCITY_CHECK'} == {'CONCENTRACA...LOCITY_CHECK'}
+E         
+E         Extra items in the right set:
+E         'CONCENTRACAO'
+E         Use -v to get more diff
+flink/tests/test_replay_igualdade.py:117: AssertionError
+E       assert 280 == 0
+flink/tests/test_streaming.py:58: AssertionError
+E       AssertionError: assert [('em_dia', '...(2026, 1, 9))] == [('1_30', '31...(2026, 2, 8))]
+E         
+E         At index 0 diff: ('em_dia', '1_30', datetime.date(2026, 1, 9)) != ('1_30', '31_60', datetime.date(2026, 2, 8))
+E         Use -v to get more diff
+flink/tests/test_streaming.py:109: AssertionError
+E       AssertionError: (['metaspace_bytes: +40.8% da segunda para a última carga', 'classes: +40.1% da segunda para a última carga'], [(19944...41, True, [14, 8, 8, 8, 8, 8, ...]), (180456008, 28651, True, [8, 8, 8, 8, 8, 8, ...]), (253020448, 39863, True, [7])])
+E       assert False
+flink/tests/test_vazamento_recarga.py:32: AssertionError
+FAILED flink/tests/test_replay_igualdade.py::test_replay_deixa_o_serving_igual
+FAILED flink/tests/test_streaming.py::test_retrato_reconcilia_com_diferenca_zero
+FAILED flink/tests/test_streaming.py::test_contrato_que_cruza_31_dias_gera_transicao_no_topico_e_no_serving
+FAILED flink/tests/test_vazamento_recarga.py::test_cinco_recargas_nao_acumulam_classes
+========== 4 failed, 438 passed, 668 deselected in 6045.31s (1:40:45) ==========

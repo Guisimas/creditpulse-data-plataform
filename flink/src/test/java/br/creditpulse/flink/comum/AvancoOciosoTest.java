@@ -72,6 +72,13 @@ class AvancoOciosoTest {
     }
 
     @Test
+    void duasEsperasSeguidasDeixamFolgaNoLimiteDoPagamentoIsolado() {
+        // Validador e posição esperam uma vez cada; o checkpoint que libera a transição leva até 30 s.
+        long espera = 2 * Ambiente.OCIOSIDADE.toMillis() + Ambiente.CHECKPOINT.toMillis();
+        assertEquals(50_000, espera, "o limite do pagamento isolado é de 60 s");
+    }
+
+    @Test
     void depoisDeUmBacklogAntigoAlcancaORelogioSemCarregarOAtraso() {
         agora = 5_000_000;
         AvancoOcioso<String> g = new AvancoOcioso<>(2_000, 30_000, () -> agora);

@@ -1,0 +1,26 @@
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.569 s -- in br.creditpulse.flink.validador.RegrasDqTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.223 s -- in br.creditpulse.flink.validador.DiaSimuladoTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.129 s -- in br.creditpulse.flink.validador.DecodificacaoTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.341 s -- in br.creditpulse.flink.posicao.PosicaoCenariosTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in br.creditpulse.flink.posicao.TiquesTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.335 s -- in br.creditpulse.flink.posicao.FaixaAtrasoCenariosTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.146 s -- in br.creditpulse.flink.posicao.SinkServingTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in br.creditpulse.flink.comum.AvancoOciosoTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.102 s -- in br.creditpulse.flink.comum.ProdutosTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in br.creditpulse.flink.comum.LeituraOrdenadaTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in br.creditpulse.flink.comum.IdsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in br.creditpulse.flink.comum.SinkJdbcTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in br.creditpulse.flink.comum.MascaraCpfTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in br.creditpulse.flink.comum.AlcanceDaLeituraTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in br.creditpulse.flink.sql.ScriptSqlTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.024 s -- in br.creditpulse.flink.sql.FontesKafkaSqlTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 66.99 s -- in br.creditpulse.flink.sql.VelocitySqlTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.114 s -- in br.creditpulse.flink.sql.DominioDlqSqlTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.906 s -- in br.creditpulse.flink.sql.EspelhoSqlTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.901 s -- in br.creditpulse.flink.sql.ArquivamentoSqlTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.65 s -- in br.creditpulse.flink.sql.ConcentracaoSqlTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.953 s -- in br.creditpulse.flink.sql.PlanoDosJobsSqlTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.435 s -- in br.creditpulse.flink.sql.CarteiraSqlTest
+[INFO] Tests run: 157, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:46 min

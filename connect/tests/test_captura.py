@@ -9,6 +9,7 @@ Docker (marcador `lento`).
 from __future__ import annotations
 
 import itertools
+import threading
 import time
 import uuid
 from decimal import Decimal
@@ -32,8 +33,11 @@ from connect.tests.conftest import (
     simular_ao_vivo,
 )
 from connect.topicos import carregar
+from observability.monitor.coletas import Conector, LatenciaDaCaptura
 
 pytestmark = pytest.mark.lento
+
+QUEDA_S = 90
 
 
 def _mensagens(pilha, topico: str) -> list[tuple[object, dict | None]]:
@@ -190,6 +194,32 @@ def test_sonda_de_latencia_ponta_a_ponta(captura):
     assert resultado["amostras"] >= 15
     assert resultado["perdidas"] == 0
     assert resultado["p95_ms"] is not None
+
+
+def test_latencia_do_painel_concorda_com_a_medicao_direta(captura):
+    """O `monitor-saude` e `make latencia` medem ao mesmo tempo, cada um com as suas sondas e o seu
+    leitor. Os dois p95 ficam a até 100 ms um do outro, ou a 10%, o que for maior."""
+    from connect.latencia import medir
+
+    direta: dict = {}
+    medicao = threading.Thread(daemon=True, target=lambda: direta.update(medir(
+        captura.dsn_simulador, duracao_s=60, intervalo_s=0.5, bootstrap=captura.bootstrap,
+        registro=captura.registro)))
+    monitor = LatenciaDaCaptura(captura.dsn_simulador, captura.bootstrap, captura.registro)
+    try:
+        monitor()  # sobe o leitor antes da janela
+        medicao.start()
+        while medicao.is_alive():
+            amostras = monitor()
+            time.sleep(0.5)
+    finally:
+        if monitor._leitor is not None:
+            monitor._leitor.parar.set()
+    assert direta["amostras"] >= 60 and direta["perdidas"] == 0
+    [painel_ms] = [a.valor * 1000 for a in amostras if a.rotulos == ("0.95",)]
+    print(f"RESULTADO captura_p95 direta={direta['p95_ms']:.0f} ms painel={painel_ms:.0f} ms "
+          f"amostras={direta['amostras']}")
+    assert abs(painel_ms - direta["p95_ms"]) <= max(100, 0.1 * direta["p95_ms"])
 
 
 def _criar_topicos_prefixo(pilha, prefixo: str) -> list[str]:
@@ -375,6 +405,40 @@ def test_v008_com_conector_ligado_gera_versao_nova(captura):
     assert estado["conector"] == "RUNNING" and estado["motivo"] is None
     assert all(t == "RUNNING" for t in estado["tarefas"])
     _sem_diferenca(_reconciliar(captura))
+
+
+# ====================================================================== queda longa do banco
+
+
+def _retratos(pilha) -> int:
+    return sum(1 for _, _, v in ler_topicos(["cdc.core.contrato"], pilha.bootstrap, pilha.registro)
+               if v and v["op"] == "r")
+
+
+def test_captura_volta_sozinha_de_uma_queda_longa_do_banco(captura):
+    """O Postgres some por mais de um minuto com a captura ativa, como no reinício do serviço da
+    nuvem. É o bastante para o Debezium desistir: a tarefa fica em falha, e quem a religa é o
+    `monitor-saude`. Vem antes do último teste do arquivo, que deixa o conector falho."""
+    api = captura.api()
+    antes = _retratos(captura)
+    simulador = simular_ao_vivo(captura, duracao_s=20)
+    time.sleep(8)
+    captura.reiniciar("postgres", brusco=True, pausa_s=QUEDA_S)
+    # O monitor, como em produção: uma leitura a cada poucos segundos.
+    conector = Conector(api)
+
+    def voltou() -> bool:
+        conector()
+        estado = api.estado()
+        return bool(estado["tarefas"]) and set(estado["tarefas"]) == {"RUNNING"}
+
+    esperar_ate(voltou, timeout_s=300, passo_s=5)
+    assert conector.reinicios >= 1, "a queda foi curta demais para provar o reinício"
+    simulador.join(180)
+    relatorio = reconciliar_estado(captura.dsn_debezium, captura.bootstrap, captura.registro,
+                                   espera_simulador_s=3)
+    assert relatorio["ok"], [t for t in relatorio["tabelas"] if not t["ok"]]
+    assert _retratos(captura) == antes, "a captura retoma do slot, sem retrato novo"
 
 
 # ====================================================================== caso de borda

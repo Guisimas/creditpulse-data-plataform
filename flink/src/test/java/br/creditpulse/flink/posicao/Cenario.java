@@ -13,11 +13,13 @@ import org.apache.flink.api.common.typeinfo.Types;
 import org.apache.flink.streaming.api.watermark.Watermark;
 import org.apache.flink.streaming.runtime.streamrecord.StreamRecord;
 import org.apache.flink.streaming.util.KeyedBroadcastOperatorTestHarness;
+import org.apache.flink.streaming.util.KeyedOneInputStreamOperatorTestHarness;
 import org.apache.flink.streaming.util.ProcessFunctionTestHarnesses;
 
 /**
  * Monta cenários para o {@link EstadoContrato}: um contrato (cliente 42, UF SP, produto 2 =
- * pessoal), parcelas e fechamentos com relógio só de tempo de evento (nunca o relógio real).
+ * pessoal), parcelas e fechamentos com relógio só de tempo de evento (nunca o relógio real). Os
+ * tiques vêm do próprio {@link Tiques}, como no job.
  */
 final class Cenario {
 
@@ -26,6 +28,8 @@ final class Cenario {
             "61_90", new BigDecimal("0.3000"), "mais_90", new BigDecimal("1.0000"));
 
     final KeyedBroadcastOperatorTestHarness<Long, Evento, Referencia, Posicao> h;
+    private final KeyedOneInputStreamOperatorTestHarness<Integer, Evento, Evento> tiques;
+    private int tiquesEntregues = 0;
     private long tempo = 1_000L;
     private long offset = 0L;
     private final Map<String, BigDecimal> percentuais = new HashMap<>(PERCENTUAIS);
@@ -36,6 +40,7 @@ final class Cenario {
                 e -> e.longo("contrato_id"), Types.LONG, EstadoContrato.FECHAMENTOS,
                 EstadoContrato.PERCENTUAIS);
         h.open();
+        tiques = ProcessFunctionTestHarnesses.forKeyedProcessFunction(new Tiques(), e -> 0, Types.INT);
     }
 
     static long dia(String iso) {
@@ -73,6 +78,9 @@ final class Cenario {
 
     void enviar(Evento e) throws Exception {
         h.processElement(new StreamRecord<>(e, e.commitEm));
+        if ("contrato".equals(e.tabela)) {
+            tiques.processElement(new StreamRecord<>(e.copia(), e.commitEm));
+        }
     }
 
     /** Fechamento ao vivo do dia {@code iso} no instante {@code commit}, com o tique do contrato. */
@@ -82,7 +90,7 @@ final class Cenario {
         h.processBroadcastElement(r, commit);
         if (comTique) {
             Evento cal = evento("calendario_operacional", "c", commit, Map.of("data_referencia", iso));
-            enviar(Tiques.tique(1L, cal));
+            tiques.processElement(new StreamRecord<>(cal, commit));
         }
     }
 
@@ -95,6 +103,12 @@ final class Cenario {
     }
 
     void marca(long t) throws Exception {
+        tiques.processWatermark(new Watermark(t));
+        List<Evento> gerados = new ArrayList<>(tiques.extractOutputValues());
+        for (Evento tique : gerados.subList(tiquesEntregues, gerados.size())) {
+            h.processElement(new StreamRecord<>(tique, tique.commitEm));
+        }
+        tiquesEntregues = gerados.size();
         h.processWatermark(new Watermark(t));
         h.processBroadcastWatermark(new Watermark(t));
     }

@@ -58,3 +58,10 @@ variable "assinatura_alertas" {
   type        = bool
   default     = false
 }
+
+# Fase 5
+variable "operador_object_id" {
+  description = "Identidade que recebe os papéis de operação; vazio = quem roda o Terraform. O plano do CI informa a do state, senão a dele apareceria como troca de papéis."
+  type        = string
+  default     = ""
+}

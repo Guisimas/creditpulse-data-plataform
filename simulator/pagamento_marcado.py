@@ -50,8 +50,8 @@ def dia_corrente(conn: psycopg.Connection) -> date:
     return ultimo + timedelta(days=1) if ultimo else datetime.now(UTC).date()
 
 
-def pagar(conn: psycopg.Connection, contrato_id: int) -> dict[str, Any]:
-    """Paga a próxima parcela não vencida; devolve o que foi pago (sem commit)."""
+def pagar(conn: psycopg.Connection, contrato_id: int, vencida: bool = False) -> dict[str, Any]:
+    """Paga a próxima parcela não vencida, ou a vencida mais antiga; sem commit."""
     contrato = conn.execute(
         "SELECT co.status, co.saldo_devedor, co.valor_principal, co.taxa_juros_mensal, "
         "co.prazo_meses, co.data_contratacao, pr.modalidade, cl.uf "
@@ -66,12 +66,15 @@ def pagar(conn: psycopg.Connection, contrato_id: int) -> dict[str, Any]:
     if status != "ativo":
         raise PreCondicao(f"contrato {contrato_id} não está ativo ({status})")
     dia = dia_corrente(conn)
+    filtro = "status = 'vencida' AND data_vencimento < %s" if vencida \
+        else "status = 'aberta' AND data_vencimento > %s"
     parcela = conn.execute(
         "SELECT parcela_id, numero, valor_parcela, data_vencimento FROM core.parcela "
-        "WHERE contrato_id = %s AND status = 'aberta' AND data_vencimento > %s "
-        "ORDER BY numero LIMIT 1",
+        f"WHERE contrato_id = %s AND {filtro} ORDER BY numero LIMIT 1",
         [contrato_id, dia],
     ).fetchone()
+    if parcela is None and vencida:
+        raise PreCondicao(f"contrato {contrato_id} sem parcela vencida")
     if parcela is None:
         raise PreCondicao(f"contrato {contrato_id} sem parcela aberta a vencer depois de {dia}")
     parcela_id, numero, valor, vencimento = parcela
@@ -80,7 +83,8 @@ def pagar(conn: psycopg.Connection, contrato_id: int) -> dict[str, Any]:
         parcela_id=parcela_id, contrato_id=contrato_id, numero=numero, valor=valor,
         meio=meio_de_pagamento(random.Random(contrato_id), modalidade),
         idempotency_key=chave_marcada(contrato_id, numero),
-        pago_em=instante(dia, 12 * 3600), status_parcela="paga", data_pagamento=dia,
+        pago_em=instante(dia, 12 * 3600),
+        status_parcela="paga_atraso" if vencida else "paga", data_pagamento=dia,
         amortizacao=amortizacao,
     )
     aplicar_pagamentos(conn, [plano])
@@ -109,10 +113,10 @@ def saldo_segmento(dsn_powerbi: str | None, modalidade: str, uf: str) -> Decimal
     return linha[0] if linha else None
 
 
-def executar(dsn_simulador: str, contrato_id: int, dsn_powerbi: str | None = None
-             ) -> dict[str, Any]:
+def executar(dsn_simulador: str, contrato_id: int, dsn_powerbi: str | None = None,
+             vencida: bool = False) -> dict[str, Any]:
     with psycopg.connect(dsn_simulador) as conn:
-        pago = pagar(conn, contrato_id)
+        pago = pagar(conn, contrato_id, vencida)
         antes = saldo_segmento(dsn_powerbi, pago["modalidade"], pago["uf"])
         conn.commit()
     commit_em = datetime.now(UTC)

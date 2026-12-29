@@ -13,13 +13,17 @@ import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 
 /**
  * Configuração comum dos jobs: checkpoint de 30 s
- * EXACTLY_ONCE, RocksDB incremental, reinício fixed-delay 10 × 10 s, paralelismo 1 e watermark com
- * ociosidade de 30 s em toda fonte.
+ * EXACTLY_ONCE, RocksDB incremental, reinício com espera crescente e sem limite de tentativas, paralelismo 1 e watermark com
+ * ociosidade de 10 s nas fontes dos jobs Java.
  */
 public final class Ambiente {
 
     public static final Duration CHECKPOINT = Duration.ofSeconds(30);
-    public static final Duration OCIOSIDADE = Duration.ofSeconds(30);
+    /**
+     * Um evento isolado espera a ociosidade no validador e outra vez na posição, antes de ser gravado:
+     * com 30 s em cada um, só essa espera passava dos 60 s aceitos (ADR 014, decisão 10).
+     */
+    public static final Duration OCIOSIDADE = Duration.ofSeconds(10);
 
     private Ambiente() {}
 
@@ -39,13 +43,25 @@ public final class Ambiente {
         // Temporizadores na heap: no RocksDB cada um custa leituras e escritas a mais. Com um
         // temporizador ativo por chave (ADR 012, decisão 12), são poucos mesmo no retrato.
         c.setString("state.backend.rocksdb.timer-service.factory", "HEAP");
+        // Memtable de 8 MB, no lugar de 64 MB. O RocksDB reserva memória em blocos de 1/8 da memtable, e
+        // um bloco de 8 MB por estado não cabe na cota do slot (~23 MB): com três estados em uso, cada
+        // gravação forçava uma descarga em disco. A `concentracao` levava ~10 s por janela diária, com o
+        // checkpoint parado por mais de 10 minutos (ADR 014).
+        c.setString("state.backend.rocksdb.writebuffer.size", "8mb");
         // Checkpoint alinhado. O não alinhado com temporizadores interrompíveis (FLIP-443,
         // experimental no 1.20) travou o validador no retrato em volume cheio: um checkpoint ficou
         // pendente sem nenhuma confirmação, o disparo dos temporizadores parou à espera de buffer de
         // rede e o fluxo inteiro parou (ADR 012, decisão 12).
-        c.set(RestartStrategyOptions.RESTART_STRATEGY, "fixed-delay");
-        c.set(RestartStrategyOptions.RESTART_STRATEGY_FIXED_DELAY_ATTEMPTS, 10);
-        c.set(RestartStrategyOptions.RESTART_STRATEGY_FIXED_DELAY_DELAY, Duration.ofSeconds(10));
+        // Sem limite de tentativas: com 10 × 10 s, um banco fora por 2 minutos derrubava o job de vez.
+        // Um defeito permanente continua visível, porque o job fora do ar dispara alerta (ADR 014).
+        c.set(RestartStrategyOptions.RESTART_STRATEGY, "exponential-delay");
+        c.set(RestartStrategyOptions.RESTART_STRATEGY_EXPONENTIAL_DELAY_INITIAL_BACKOFF,
+                Duration.ofSeconds(1));
+        c.set(RestartStrategyOptions.RESTART_STRATEGY_EXPONENTIAL_DELAY_MAX_BACKOFF,
+                Duration.ofSeconds(60));
+        c.set(RestartStrategyOptions.RESTART_STRATEGY_EXPONENTIAL_DELAY_BACKOFF_MULTIPLIER, 2.0);
+        c.set(RestartStrategyOptions.RESTART_STRATEGY_EXPONENTIAL_DELAY_RESET_BACKOFF_THRESHOLD,
+                Duration.ofMinutes(5));
         return c;
     }
 
@@ -83,7 +99,7 @@ public final class Ambiente {
     }
 
     /**
-     * Watermark com atraso fixo sobre o tempo de evento que, depois de 30 s sem eventos, avança com o
+     * Watermark com atraso fixo sobre o tempo de evento que, depois de {@link #OCIOSIDADE} sem eventos, avança com o
      * tempo de processamento ({@link AvancoOcioso}), para nunca reter os últimos eventos.
      */
     public static <T> WatermarkStrategy<T> watermark(

@@ -199,3 +199,66 @@ def test_reprocessar_exige_filtro(ambiente):
     kafka, registro, _, _ = ambiente
     with pytest.raises(f.PreCondicao):
         f.reprocessar(kafka, registro)
+
+
+# ------------------------------------------------------------------ injeção em volume
+
+
+class Fonte:
+    """Relógio e fonte simulados: cada segundo dormido grava eventos em rajadas."""
+
+    def __init__(self, kafka, por_minuto):
+        self.kafka, self.por_minuto, self.agora, self.gravados = kafka, por_minuto, 0.0, 0
+        kafka.fim = lambda prefixo: self.gravados + sum(
+            len(fila) for t, fila in kafka.topicos.items() if t.startswith(prefixo))
+        kafka.confirmar = lambda: None
+
+    def relogio(self):
+        return self.agora
+
+    def dormir(self, segundos):
+        antes = int(self.agora // 60)
+        self.agora += segundos
+        # Tudo no fim de cada minuto, como o fechamento do dia simulado.
+        self.gravados += self.por_minuto * (int(self.agora // 60) - antes)
+
+
+def _em_volume(ambiente, por_minuto, taxa_pct=2.0, duracao_s=360):
+    kafka, registro, _, catalogo = ambiente
+    fonte = Fonte(kafka, por_minuto)
+    resultado = f.injetar_em_volume(kafka, registro, catalogo, taxa_pct, duracao_s,
+                                    relogio=fonte.relogio, dormir=fonte.dormir, agora=lambda: AGORA)
+    return kafka, fonte, resultado
+
+
+def test_volume_segue_a_taxa_medida_e_respeita_a_duracao(ambiente):
+    kafka, fonte, resultado = _em_volume(ambiente, por_minuto=6000)
+    injetados = sum(len(fila) for fila in kafka.topicos.values())
+    assert injetados == resultado["injetados"]
+    assert fonte.agora == 60 + 360, "a medida e a duração pedida"
+    assert resultado["eventos_por_segundo"] == 100
+    assert resultado["da_fonte"] == 36_000
+    assert 2.0 <= resultado["taxa_obtida_pct"] < 2.2
+    assert injetados / (injetados + resultado["da_fonte"]) > 0.005, "acima do limite do alerta"
+    marca = f"{EXEC}:{f.CASO_EM_VOLUME}"
+    assert all(m.cabecalhos[f.CABECALHO_INJECAO] == marca
+               for fila in kafka.topicos.values() for m in fila)
+
+
+def test_pouco_trafego_ainda_passa_do_limite(ambiente):
+    _, _, resultado = _em_volume(ambiente, por_minuto=30)
+    assert resultado["taxa_obtida_pct"] >= 2.0
+
+
+def test_volume_recusa_fonte_parada_e_taxa_invalida(ambiente):
+    with pytest.raises(f.PreCondicao, match="simulador"):
+        _em_volume(ambiente, por_minuto=0)
+    assert not ambiente[0].topicos, "nada foi injetado"
+    for taxa in (0, 100, -1):
+        with pytest.raises(f.PreCondicao):
+            _em_volume(ambiente, por_minuto=10, taxa_pct=taxa)
+
+
+def test_o_caso_em_volume_existe_e_nao_precisa_do_banco():
+    (caso,) = [c for c in f.carregar_catalogo().casos if c.id == f.CASO_EM_VOLUME]
+    assert caso.ajuste is None and caso.regra == "DQ-02"

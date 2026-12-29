@@ -4,18 +4,93 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  python:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
       - run: uv run ruff check .
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.11"
+      - run: terraform fmt -check -recursive infra
+      - run: terraform fmt -check -recursive spikes/terraform
+
+  # O marcador `integracao` (conftest.py da raiz) divide a suíte do Python entre os dois jobs
+  # abaixo; infra/tests/test_ci.py confere que cada teste cai em exatamente um.
+  unitarios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
       # O OpenAPI gerado pela API precisa ser igual ao versionado em contracts/api/.
       - run: uv run python -m api.contrato --conferir
-      # Testes de banco e do simulador sobem um Postgres descartável (Testcontainers).
-      - run: uv run pytest
+      - run: uv run pytest -m "not integracao"
+
+  # Sobe Postgres, Redpanda, Kafka Connect e Flink descartáveis (Testcontainers). Três partes em
+  # paralelo, cada uma com a sua pilha; test_ci.py confere que nenhum arquivo ficou sem parte.
+  integracao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - parte: captura-e-consumo
+            testes: >-
+              db simulator infra connect contracts api alert_relay functions observability spikes
+              flink/tests/test_alertas.py flink/tests/test_comparar.py
+              flink/tests/test_pagamento_isolado.py
+          - parte: jobs
+            testes: >-
+              flink/tests/test_streaming.py flink/tests/test_streaming_arquivo.py
+              flink/tests/test_streaming_dlq.py flink/tests/test_streaming_velocity.py
+          - parte: operacao
+            testes: >-
+              flink/tests/test_replay_igualdade.py flink/tests/test_evento_repetido.py
+              flink/tests/test_tcp_ocioso.py
+          # Sozinho: cada uma das seis cargas precisa ficar mais de 5 minutos no ar.
+          - parte: recarga
+            testes: flink/tests/test_vazamento_recarga.py
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      # O plugin fica em cache: sem isso, uma queda do site da Confluent reprova o CI.
+      - uses: actions/cache@v4
+        with:
+          path: docker/connect/avro.zip
+          key: conversor-avro-${{ hashFiles('docker/connect/Dockerfile') }}
+      - name: Baixa o conversor Avro, se não estiver no cache
+        run: |
+          cd docker/connect
+          [ -f avro.zip ] && exit 0
+          v=$(sed -n 's/^ARG AVRO_CONVERTER_VERSION=//p' Dockerfile | tr -d '\r')
+          curl -fsSL --retry 20 --retry-all-errors --retry-delay 15 -o avro.tmp \
+            "https://hub-downloads.confluent.io/api/plugins/confluentinc/kafka-connect-avro-converter/versions/$v/confluentinc-kafka-connect-avro-converter-$v.zip"
+          mv avro.tmp avro.zip
+      - run: uv run pytest -m integracao ${{ matrix.testes }}
+
+  # Testes dos jobs do Flink, sem contêiner.
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: flink/pom.xml
+      - run: mvn -B verify
+        working-directory: flink
 
   terraform:
     runs-on: ubuntu-latest
@@ -31,11 +106,45 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "~1.11"
-      - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -input=false
       - run: terraform validate
-      # Provider simulado: nenhum acesso à nuvem. OIDC e `terraform plan` entram na fase 5.
+      # Provider simulado: nenhum acesso à nuvem.
       - run: terraform test
+
+  # O que a mudança faria no ambiente, contra o state de verdade, só para leitura (ADR 014, decisão 7).
+  # Único job que pode pedir o token da nuvem. Não roda em PR de fork. O log mostra só ação e endereço.
+  plano:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      TFSTATE_CONTA: ${{ secrets.TFSTATE_CONTA }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - run: uv sync --locked
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: "~1.11"
+          terraform_wrapper: false
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - run: uv run python -m infra.plano_ci
+      - run: uv run python -m infra.plano_ci --conferir-acesso
 
   segredos:
     runs-on: ubuntu-latest

@@ -66,6 +66,25 @@ def test_paga_a_proxima_parcela_e_devolve_commit_e_saldo(carteira):
     assert pagamentos == 1
 
 
+def test_paga_a_parcela_vencida_mais_antiga(carteira):
+    admin, simulador = carteira
+    with psycopg.connect(admin) as conn:
+        contrato, numero, qtd = conn.execute(
+            "SELECT p.contrato_id, min(p.numero), count(*) FROM core.parcela p "
+            "JOIN core.contrato c ON c.contrato_id = p.contrato_id "
+            "WHERE p.status = 'vencida' AND c.status = 'ativo' "
+            "GROUP BY p.contrato_id HAVING count(*) > 1 ORDER BY 1 LIMIT 1").fetchone()
+    resultado = pagamento_marcado.executar(simulador, contrato, vencida=True)
+    assert resultado["parcela"] == numero
+    with psycopg.connect(admin) as conn:
+        status = dict(conn.execute("SELECT status, count(*) FROM core.parcela "
+                                   "WHERE contrato_id = %s GROUP BY status",
+                                   [contrato]).fetchall())
+        (paga,) = conn.execute("SELECT status FROM core.parcela WHERE contrato_id = %s "
+                               "AND numero = %s", [contrato, numero]).fetchone()
+    assert paga == "paga_atraso" and status["vencida"] == qtd - 1
+
+
 def test_saldo_esperado_do_segmento(carteira, monkeypatch):
     _, simulador = carteira
     contrato = _contrato(carteira[0])

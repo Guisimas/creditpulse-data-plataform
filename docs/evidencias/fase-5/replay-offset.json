@@ -1,0 +1,82 @@
+{
+  "retrato_a": "2026-12-28T23:47:44.337+00:00",
+  "retrato_b": "2026-12-28T23:51:16.184+00:00",
+  "fora_da_comparacao": {
+    "posicao_contrato": [
+      "atualizado_em"
+    ],
+    "posicao_carteira": [
+      "atualizado_em"
+    ],
+    "cliente_features": [
+      "atualizado_em"
+    ],
+    "transicao_faixa": [
+      "gravado_em",
+      "processado_em"
+    ],
+    "alerta": [
+      "enviado_em",
+      "gravado_em",
+      "mensagem_id",
+      "motivo",
+      "reservado_em",
+      "resumo_id",
+      "status_envio",
+      "tentativas"
+    ]
+  },
+  "tabelas": {
+    "posicao_contrato": {
+      "linhas_a": 40746,
+      "linhas_b": 40746,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0,
+      "colunas_diferentes": {},
+      "exemplos": [],
+      "ok": true
+    },
+    "posicao_carteira": {
+      "linhas_a": 81,
+      "linhas_b": 81,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0,
+      "colunas_diferentes": {},
+      "exemplos": [],
+      "ok": true
+    },
+    "cliente_features": {
+      "linhas_a": 27786,
+      "linhas_b": 27786,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0,
+      "colunas_diferentes": {},
+      "exemplos": [],
+      "ok": true
+    },
+    "transicao_faixa": {
+      "linhas_a": 37961,
+      "linhas_b": 37961,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0,
+      "colunas_diferentes": {},
+      "exemplos": [],
+      "ok": true
+    },
+    "alerta": {
+      "linhas_a": 1248,
+      "linhas_b": 1248,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0,
+      "colunas_diferentes": {},
+      "exemplos": [],
+      "ok": true
+    }
+  },
+  "ok": true
+}

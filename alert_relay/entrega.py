@@ -301,6 +301,17 @@ def caminho_livre(caminho: Path, agora: datetime | None = None) -> Path:
     return caminho.with_name(f"{caminho.stem}-{marca}{caminho.suffix}")
 
 
+def medir(dsn: str) -> dict[str, Any]:
+    bootstrap = os.environ.get("KAFKA_BOOTSTRAP", "127.0.0.1:19092")
+    registro = os.environ.get("CONTRATOS_REGISTRO", "http://127.0.0.1:18081")
+    alertas, resumos = ler_serving(dsn)
+    origens = Origens(ler_topico(bootstrap, registro, "valido.core.proposta"),
+                      ler_topico(bootstrap, registro, "valido.core.contrato"),
+                      ler_topico(bootstrap, registro, "valido.core.cliente"), ler_produtos())
+    return {"medido_em": datetime.now(UTC).isoformat(timespec="seconds"),
+            **calcular(alertas, resumos, origens)}
+
+
 def main(argv: list[str] | None = None) -> int:
     from db.conexao import PreCondicao, dsn_admin_serving
 
@@ -312,14 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     except PreCondicao as erro:
         log.erro("pre_condicao", str(erro))
         return 2
-    bootstrap = os.environ.get("KAFKA_BOOTSTRAP", "127.0.0.1:19092")
-    registro = os.environ.get("CONTRATOS_REGISTRO", "http://127.0.0.1:18081")
-    alertas, resumos = ler_serving(dsn)
-    origens = Origens(ler_topico(bootstrap, registro, "valido.core.proposta"),
-                      ler_topico(bootstrap, registro, "valido.core.contrato"),
-                      ler_topico(bootstrap, registro, "valido.core.cliente"), ler_produtos())
-    resultado = {"medido_em": datetime.now(UTC).isoformat(timespec="seconds"),
-                 **calcular(alertas, resumos, origens)}
+    resultado = medir(dsn)
     texto = json.dumps(resultado, ensure_ascii=False, indent=2, default=str)
     print(texto)
     destino = caminho_livre(args.saida)

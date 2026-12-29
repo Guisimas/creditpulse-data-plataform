@@ -1,0 +1,142 @@
+2026-12-28T17:05:50Z == carga histórica, captura, jobs, consumo e observabilidade
+2026-12-28T17:05:50Z inicio seed
+2026-12-28T17:09:11Z fim seed rc=0
+2026-12-28T17:09:11Z inicio flink-build
+2026-12-28T17:10:46Z fim flink-build rc=0
+2026-12-28T17:10:46Z inicio up
+2026-12-28T17:11:48Z fim up rc=0
+2026-12-28T17:12:00Z inicio cdc-up
+2026-12-28T17:12:31Z fim cdc-up rc=0
+2026-12-28T17:12:31Z inicio streaming-up
+2026-12-28T17:13:54Z fim streaming-up rc=0
+2026-12-28T17:13:54Z inicio streaming-status
+2026-12-28T17:13:55Z fim streaming-status rc=0
+2026-12-28T17:13:55Z inicio consumo-build
+2026-12-28T17:13:59Z fim consumo-build rc=0
+2026-12-28T17:13:59Z inicio consumo-up
+2026-12-28T17:14:00Z fim consumo-up rc=0
+2026-12-28T17:14:03Z inicio observabilidade-up
+2026-12-28T17:14:32Z fim observabilidade-up rc=0
+2026-12-28T17:14:35Z == etapa concluída (subir); confira os rc no progresso
+2026-12-28T17:33:02Z == recriação da pilha com memtable de 8 MB
+2026-12-28T17:33:02Z inicio down2
+2026-12-28T17:33:15Z fim down2 rc=0
+2026-12-28T17:33:15Z inicio flink-build2
+2026-12-28T17:33:45Z fim flink-build2 rc=0
+2026-12-28T17:33:45Z inicio up2
+2026-12-28T17:34:00Z fim up2 rc=0
+2026-12-28T17:34:12Z inicio cdc-up2
+2026-12-28T17:34:42Z fim cdc-up2 rc=0
+2026-12-28T17:34:42Z inicio streaming-up2
+2026-12-28T17:36:07Z fim streaming-up2 rc=0
+2026-12-28T17:36:07Z inicio consumo-up2
+2026-12-28T17:36:09Z fim consumo-up2 rc=0
+2026-12-28T17:36:12Z inicio observabilidade-up2
+2026-12-28T17:36:13Z fim observabilidade-up2 rc=0
+2026-12-28T17:36:13Z == etapa concluída (recriar)
+2026-12-28T17:39:00Z == pendências: pagamento isolado e recargas
+2026-12-28T18:00:00Z inicio pagamento-isolado-depois
+2026-12-28T18:00:42Z fim pagamento-isolado-depois rc=0
+2026-12-28T18:00:42Z inicio metaspace-depois
+2026-12-28T18:34:20Z fim metaspace-depois rc=0
+2026-12-28T18:34:20Z == etapa concluída (pendencias); confira os rc no progresso
+2026-12-28T18:34:30Z == 2 h ao vivo
+2026-12-28T18:34:30Z inicio live
+2026-12-28T18:35:30Z inicio memoria
+2026-12-28T18:35:30Z inicio api-carga
+2026-12-28T18:35:30Z inicio latencia-e2e
+2026-12-28T20:35:32Z fim memoria rc=2
+2026-12-28T20:35:36Z fim latencia-e2e rc=0
+2026-12-28T20:35:50Z fim api-carga rc=0
+2026-12-28T20:39:33Z fim live rc=0
+2026-12-28T20:40:46Z inicio reconciliar-serving
+2026-12-28T20:43:35Z fim reconciliar-serving rc=2
+2026-12-28T20:43:35Z == etapa concluída (aovivo); confira os rc no progresso
+2026-12-28T20:46:33Z == alertas de lag e de DLQ, com a fonte ativa
+2026-12-28T20:46:33Z inicio live
+2026-12-28T20:51:33Z inicio parar-velocity
+2026-12-28T20:51:36Z fim parar-velocity rc=0
+2026-12-28T21:03:36Z inicio voltar-velocity
+2026-12-28T21:03:44Z fim voltar-velocity rc=0
+2026-12-28T21:06:44Z inicio injetar-falhas
+2026-12-28T21:13:45Z fim injetar-falhas rc=0
+2026-12-28T21:26:39Z fim live rc=0
+2026-12-28T21:28:20Z == sessão nova: tópicos e estado do zero, com os dados do banco
+2026-12-28T21:28:20Z inicio down
+2026-12-28T21:28:33Z fim down rc=0
+2026-12-28T21:28:33Z inicio up
+2026-12-28T21:28:46Z fim up rc=0
+2026-12-28T21:28:58Z inicio cdc-up
+2026-12-28T21:29:34Z fim cdc-up rc=0
+2026-12-28T21:29:34Z inicio streaming-up
+2026-12-28T21:31:01Z fim streaming-up rc=0
+2026-12-28T21:31:01Z inicio consumo-up
+2026-12-28T21:31:03Z fim consumo-up rc=0
+2026-12-28T21:31:06Z inicio observabilidade-up
+2026-12-28T21:31:08Z fim observabilidade-up rc=0
+2026-12-28T21:34:56Z == etapa concluída (sessao); confira os rc no progresso
+2026-12-28T21:34:56Z inicio caos-1
+2026-12-28T21:34:57Z fim caos-1 rc=2
+2026-12-28T21:34:57Z inicio caos-2
+2026-12-28T21:34:57Z fim caos-2 rc=2
+2026-12-28T21:34:57Z == etapa concluída (caos); confira os rc no progresso
+2026-12-28T21:39:32Z inicio caos-1
+2026-12-28T22:05:11Z fim caos-1 rc=2
+2026-12-28T22:05:11Z inicio caos-2
+2026-12-28T22:06:58Z inicio caos-1
+2026-12-28T22:25:24Z fim caos-1 rc=0
+2026-12-28T22:25:24Z inicio caos-2
+2026-12-28T22:39:19Z fim caos-2 rc=2
+2026-12-28T22:39:19Z == etapa concluída (caos); confira os rc no progresso
+2026-12-28T22:40:48Z inicio caos-2
+2026-12-28T22:47:44Z inicio caos-2
+2026-12-28T22:50:08Z fim caos-2 rc=2
+2026-12-28T22:50:08Z == etapa concluída (caos); confira os rc no progresso
+2026-12-28T22:52:59Z inicio caos-2
+2026-12-28T22:53:28Z fim caos-2 rc=2
+2026-12-28T22:53:28Z == etapa concluída (caos); confira os rc no progresso
+2026-12-28T22:56:39Z inicio caos-2
+2026-12-28T23:16:46Z fim caos-2 rc=0
+2026-12-28T23:16:46Z == etapa concluída (caos); confira os rc no progresso
+2026-12-28T23:16:53Z caso 3: quando ~/val/caos-3.log mostrar aguardando_reinicio, rodar na máquina do operador: make chaos-reiniciar-postgres
+2026-12-28T23:16:53Z inicio caos-3
+2026-12-28T23:32:09Z fim caos-3 rc=0
+2026-12-28T23:32:09Z == etapa concluída (caos); confira os rc no progresso
+2026-12-28T23:39:18Z inicio retrato-antes
+2026-12-28T23:39:19Z fim retrato-antes rc=0
+2026-12-28T23:39:19Z inicio replay-offset
+2026-12-28T23:39:19Z fim replay-offset rc=2
+2026-12-28T23:39:19Z == etapa interrompida em replay-offset
+2026-12-28T23:47:43Z inicio retrato-antes
+2026-12-28T23:47:44Z fim retrato-antes rc=0
+2026-12-28T23:47:44Z inicio replay-offset
+2026-12-28T23:51:15Z fim replay-offset rc=0
+2026-12-28T23:51:15Z inicio retrato-offset
+2026-12-28T23:51:16Z fim retrato-offset rc=0
+2026-12-28T23:51:16Z inicio comparar-offset
+2026-12-28T23:51:17Z fim comparar-offset rc=0
+2026-12-28T23:51:17Z inicio replay-data
+2026-12-28T23:54:27Z fim replay-data rc=0
+2026-12-28T23:54:27Z inicio retrato-data
+2026-12-28T23:54:28Z fim retrato-data rc=0
+2026-12-28T23:54:28Z inicio comparar-data
+2026-12-28T23:54:29Z fim comparar-data rc=0
+2026-12-28T23:54:29Z inicio replay-repetido
+2026-12-28T23:57:54Z fim replay-repetido rc=0
+2026-12-28T23:57:54Z inicio retrato-repetido
+2026-12-28T23:57:56Z fim retrato-repetido rc=0
+2026-12-28T23:57:56Z inicio comparar-repetido
+2026-12-28T23:57:57Z fim comparar-repetido rc=0
+2026-12-28T23:57:57Z == etapa concluída (replay); confira os rc no progresso
+2026-12-29T00:12:47Z == suíte completa
+2026-12-29T00:12:47Z inicio down-final
+2026-12-29T00:12:47Z fim down-final rc=0
+2026-12-29T00:12:47Z inicio ruff
+2026-12-29T00:12:47Z fim ruff rc=0
+2026-12-29T00:12:47Z inicio unitarios
+2026-12-29T00:12:47Z inicio mvn
+2026-12-29T00:13:36Z fim unitarios rc=0
+2026-12-29T00:15:37Z fim mvn rc=0
+2026-12-29T00:15:37Z inicio integracao
+2026-12-29T01:56:23Z fim integracao rc=1
+2026-12-29T01:56:23Z == etapa concluída (testes); confira os rc no progresso

@@ -50,23 +50,24 @@ CREATE TABLE cliente (
   'avro-confluent.url' = '${REGISTRO_SCHEMAS}'
 );
 
--- Só inserções ao vivo: o retrato (op = r) não alerta.
+-- Só inserções ao vivo: o retrato (op = r) não alerta. O `proposta_id` vai junto porque, depois de
+-- uma falha, o mesmo evento pode chegar duas vezes: a janela conta propostas, não mensagens.
 CREATE TEMPORARY VIEW propostas_ao_vivo AS
 SELECT 'cpf:' || CAST(cliente_id AS STRING) AS entidade, 'cpf' AS entidade_tipo,
-  CAST(cliente_id AS STRING) AS chave, criado_em
+  CAST(cliente_id AS STRING) AS chave, proposta_id, criado_em
 FROM proposta WHERE op = 'c'
 UNION ALL
 SELECT 'dispositivo:' || dispositivo_id AS entidade, 'dispositivo' AS entidade_tipo,
-  dispositivo_id AS chave, criado_em
+  dispositivo_id AS chave, proposta_id, criado_em
 FROM proposta WHERE op = 'c' AND dispositivo_id IS NOT NULL;
 
 CREATE TEMPORARY VIEW janelas_disparadas AS
 SELECT entidade, entidade_tipo, chave, window_start AS janela_inicio, window_end AS janela_fim,
-  window_time AS janela_tempo, COUNT(*) AS qtd
+  window_time AS janela_tempo, COUNT(DISTINCT proposta_id) AS qtd
 FROM TABLE(HOP(TABLE propostas_ao_vivo, DESCRIPTOR(criado_em),
   INTERVAL '${velocity.passo_minutos}' MINUTE, INTERVAL '${velocity.janela_minutos}' MINUTE))
 GROUP BY entidade, entidade_tipo, chave, window_start, window_end, window_time
-HAVING COUNT(*) >= ${velocity.limite};
+HAVING COUNT(DISTINCT proposta_id) >= ${velocity.limite};
 
 -- Um episódio: janelas disparadas contíguas da mesma entidade.
 CREATE TEMPORARY VIEW episodios AS

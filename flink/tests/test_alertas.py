@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, date, datetime, timedelta
+
+import psycopg
+import pytest
 
 from flink import alertas as al
 from simulator.configuracao import carregar, fim_do_historico
@@ -128,3 +132,56 @@ def test_alertas_do_retrato_separados_pela_janela():
                        datetime.combine(FIM + timedelta(days=2), datetime.min.time()))
     ao_vivo, retrato = al.separar_retrato([antes, depois], FIM)
     assert [a.alerta_id for a in ao_vivo] == ["b"] and retrato == 1
+
+
+def _arquivo_marcada(caminho, r):
+    caminho.write_text(json.dumps({
+        "tipo": r.tipo, "propostas": r.propostas, "entidade_id": r.entidade,
+        "inicio": r.inicio.isoformat(), "fim": r.fim.isoformat(),
+        "commit_em": "2026-12-27T00:00:00.000+00:00"}), encoding="utf-8")
+    return caminho
+
+
+def test_rajada_marcada_casa_e_nao_conta_como_falsa(tmp_path):
+    provocada = _rajada("dispositivo", "aparelho-9")
+    alerta = _alerta_para(provocada)
+    sem = al.relatorio([], [alerta], DIAS[:1], None, 0)
+    assert sem["alertas_falsos"] == [alerta.alerta_id]
+    marcadas = al.ler_marcadas([_arquivo_marcada(tmp_path / "r.json", provocada)])
+    com = al.relatorio(marcadas, [alerta], DIAS[:1], None, 0)
+    assert com["alertas_falsos"] == [] and com["ids_divergentes"] == [] and com["ok"] is True
+    assert com["rajadas"][0]["marcada"] is True
+    # Provocada e sem alerta também reprova.
+    perdida = al.relatorio(al.ler_marcadas([tmp_path / "r.json"]), [], DIAS[:1], None, 0)
+    assert perdida["rajadas_sem_alerta"] == ["marcada#0"] and perdida["ok"] is False
+
+
+def test_rajada_marcada_ilegivel(tmp_path):
+    (tmp_path / "r.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="ilegível"):
+        al.ler_marcadas([tmp_path / "r.json"])
+
+
+def test_entidade_da_marcada_nao_e_confundida_com_a_da_agenda(banco_migrado):
+    inicio = datetime(2026, 2, 1, 10, 0, tzinfo=UTC)
+    with psycopg.connect(banco_migrado, autocommit=True) as conn:
+        ids = [conn.execute(
+            "INSERT INTO core.cliente (cpf, nome, data_nascimento, uf, municipio, renda_mensal, "
+            "score_bureau) VALUES (%s, 'Teste', '1990-01-01', 'SP', 'São Paulo', 5000, 700) "
+            "RETURNING cliente_id", (cpf,)).fetchone()[0]
+            for cpf in ("12345678909", "98765432100")]
+        for cliente, quantas in zip(ids, (6, 7), strict=True):
+            for i in range(quantas):
+                conn.execute(
+                    "INSERT INTO core.proposta (cliente_id, produto_id, dispositivo_id, canal, "
+                    "valor_solicitado, prazo_meses, status, criado_em) VALUES (%s, "
+                    "(SELECT min(produto_id) FROM core.produto), gen_random_uuid(), 'app', 1000, "
+                    "12, 'em_analise', %s)", (cliente, inicio + timedelta(minutes=i)))
+    agendada = _rajada(entidade=None)
+    agendada.cpf_mascarado = None
+    marcada = _rajada(entidade=str(ids[1]))
+    marcada.marcada, marcada.cpf_mascarado = True, None
+    al.entidades_das_rajadas(banco_migrado, [agendada, marcada])
+    assert agendada.entidade == str(ids[0])
+    assert agendada.cpf_mascarado == "***.456.789-**"
+    assert marcada.cpf_mascarado == "***.654.321-**"

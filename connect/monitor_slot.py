@@ -8,7 +8,7 @@ papel `debezium`, registra `slot_medido` em log JSON e expõe na porta `MONITOR_
 - `GET /health`: `ok` (200) enquanto a última medição deu certo; 503 caso contrário.
 
 Emite `slot_perto_do_limite` (aviso) a partir de 768 MiB e `slot_acima_do_limite` (erro) acima de
-1 GiB. Não remove o slot: a remoção abriria uma lacuna; o procedimento manual está no README.
+1 GiB. Não remove o slot: a remoção abriria uma lacuna; o procedimento está em docs/runbook.md.
 """
 
 from __future__ import annotations
@@ -51,12 +51,12 @@ class Monitor:
                  limite_erro_bytes=slot_mod.LIMITE_ERRO)
         nivel = slot_mod.classificar(estado.retido_bytes)
         if nivel == "aviso":
-            log.aviso("slot_perto_do_limite", "o slot está retendo WAL: veja o procedimento no "
-                      "README", retido_bytes=estado.retido_bytes,
+            log.aviso("slot_perto_do_limite", "o slot está retendo WAL: siga "
+                      "docs/runbook.md#slot-de-replicacao", retido_bytes=estado.retido_bytes,
                       limite_bytes=slot_mod.LIMITE_AVISO)
         elif nivel == "erro":
-            log.erro("slot_acima_do_limite", "o slot passou de 1 GiB: siga o procedimento do "
-                     "README agora", retido_bytes=estado.retido_bytes,
+            log.erro("slot_acima_do_limite", "o slot passou de 1 GiB: siga agora "
+                     "docs/runbook.md#slot-de-replicacao", retido_bytes=estado.retido_bytes,
                      limite_bytes=slot_mod.LIMITE_ERRO)
         return nivel
 

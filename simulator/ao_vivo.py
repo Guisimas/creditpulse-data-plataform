@@ -80,7 +80,7 @@ def planejar_dia(
     return sorted(operacoes, key=lambda o: (o.deslocamento_s, o.proposta is None))
 
 
-def _aplicar_proposta(
+def aplicar_proposta(
     conn: psycopg.Connection, p: PlanoProposta, produto_id: Mapping[str, int]
 ) -> int:
     linhas = 0
@@ -157,7 +157,7 @@ def _aplicar(
     if (registro[0] if registro else 0) != indice:
         return None
     if operacao.proposta is not None:
-        resultado = ("originacao", _aplicar_proposta(conn, operacao.proposta, produto_id))
+        resultado = ("originacao", aplicar_proposta(conn, operacao.proposta, produto_id))
     else:
         linhas = aplicar_pagamentos(conn, operacao.pagamentos)
         resultado = ("pagamento", sum(linhas.values()))

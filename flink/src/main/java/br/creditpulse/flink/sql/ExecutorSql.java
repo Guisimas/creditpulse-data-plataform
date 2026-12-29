@@ -65,10 +65,20 @@ public final class ExecutorSql {
         StreamExecutionEnvironment env = Ambiente.criarSql(job);
         StreamTableEnvironment tEnv = StreamTableEnvironment.create(env);
         String sql = ScriptSql.substituir(lerScript(job), variaveis(regras, System.getenv()));
+        ClienteRegistro registro = ClienteRegistro.url(Ambiente.registro());
+        fontes(tEnv, env, job, registro, regras);
         StreamStatementSet conjunto = preparar(tEnv, ScriptSql.comandos(sql), job);
-        anexarAlertas(tEnv, ClienteRegistro.url(Ambiente.registro()), job);
+        anexarAlertas(tEnv, registro, job);
         conjunto.attachAsDataStream();
         env.execute(job);
+    }
+
+    /** Fontes que o script usa sem declarar, porque precisam de mais que uma tabela Kafka. */
+    static void fontes(StreamTableEnvironment tEnv, StreamExecutionEnvironment env, String job,
+            ClienteRegistro registro, Regras regras) {
+        if ("concentracao".equals(job)) {
+            Originacao.registrar(tEnv, env, job, registro, regras);
+        }
     }
 
     static String argumento(String[] args, String nome) {

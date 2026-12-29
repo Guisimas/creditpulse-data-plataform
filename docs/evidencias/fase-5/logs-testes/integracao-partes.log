@@ -1,0 +1,39 @@
+== recarga
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/cp/CreditPulse
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 1 item
+
+flink/tests/test_vazamento_recarga.py .                                  [100%]
+
+======================== 1 passed in 2099.28s (0:34:59) ========================
+== jobs
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/cp/CreditPulse
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 11 items
+
+flink/tests/test_streaming.py .....                                      [ 45%]
+flink/tests/test_streaming_arquivo.py ..                                 [ 63%]
+flink/tests/test_streaming_dlq.py ...                                    [ 90%]
+flink/tests/test_streaming_velocity.py .                                 [100%]
+
+======================= 11 passed in 1619.39s (0:26:59) ========================
+== operacao
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/cp/CreditPulse
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 3 items
+
+flink/tests/test_replay_igualdade.py .                                   [ 33%]
+flink/tests/test_evento_repetido.py .                                    [ 66%]
+flink/tests/test_tcp_ocioso.py .                                         [100%]
+
+======================== 3 passed in 2014.44s (0:33:34) ========================
+== partes com falha: nenhuma

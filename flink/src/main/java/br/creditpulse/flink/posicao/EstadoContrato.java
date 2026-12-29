@@ -32,8 +32,8 @@ import org.apache.flink.util.OutputTag;
  * <ul>
  *   <li>os eventos esperam no buffer até o watermark passar o {@code commit_em} e são aplicados em
  *       ordem ({@code commit_em}, {@code lsn}, tópico, offset);
- *   <li>uma repetição (entrega "pelo menos uma vez" do validador) é descartada pelo offset já
- *       aplicado por tópico e partição;
+ *   <li>uma repetição é descartada: a do validador, pelo offset já aplicado por tópico e partição; a
+ *       da captura, que ao retomar grava de novo com outro offset, pelo {@code lsn} da linha;
  *   <li>a posição só é recalculada depois de cada grupo de mesmo {@code commit_em} (uma transação);
  *   <li>a transição de faixa sai quando a faixa do grupo difere da última; o primeiro cálculo e o
  *       retrato só gravam a linha de base.
@@ -56,6 +56,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             new MapStateDescriptor<>("percentuais", Types.LONG,
                     TypeInformation.of(new TypeHint<HashMap<String, String>>() {}));
     private static final long RETRATO = -1L;
+    /** Coluna do estado do contrato com o {@code lsn} da versão guardada. */
+    private static final String LSN = "_lsn";
 
     private final FonteProvisao fonteProvisao;
     private final String faixaAlerta;
@@ -76,6 +78,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
      * chega evento do banco, nunca pelo tique (ADR 012, decisão 13).
      */
     private transient ValueState<Long> ultimoGrupo;
+    /** O maior {@code lsn} aplicado nesse grupo. */
+    private transient ValueState<Long> lsnDoGrupo;
 
     public EstadoContrato(FonteProvisao fonteProvisao, String faixaAlerta) {
         this.fonteProvisao = fonteProvisao;
@@ -99,6 +103,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         proximo = getRuntimeContext().getState(new ValueStateDescriptor<>("proximo", Types.LONG));
         ultimoGrupo = getRuntimeContext().getState(
                 new ValueStateDescriptor<>("ultimo-grupo", Types.LONG));
+        lsnDoGrupo = getRuntimeContext().getState(
+                new ValueStateDescriptor<>("lsn-do-grupo", Types.LONG));
     }
 
     @Override
@@ -106,8 +112,9 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         if (Tiques.TABELA.equals(e.tabela)) {
             // O tique é só um temporizador no commit_em do fechamento (ADR 012, decisão 13): sem
             // buffer e sem escrita de estado. Os temporizadores ficam na heap e um repetido no
-            // mesmo instante é o mesmo temporizador. Ele dispara depois dos eventos anteriores ao
-            // fechamento, porque o watermark só passa do instante depois deles.
+            // mesmo instante é o mesmo temporizador. Os disparos seguem a ordem dos instantes, então
+            // ele recalcula depois dos eventos anteriores ao fechamento e antes dos seguintes. O que
+            // chega atrasado também vale: com o fluxo parado, o watermark já passou do fechamento.
             ctx.timerService().registerEventTimeTimer(e.commitEm);
             return;
         }
@@ -137,45 +144,43 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
 
     @Override
     public void onTimer(long instante, OnTimerContext ctx, Collector<Posicao> saida) throws Exception {
-        long watermark = ctx.timerService().currentWatermark();
+        // Só o que vai até o instante do disparo, mesmo que o watermark já esteja adiante: num acúmulo
+        // ele salta vários dias de uma vez, e cada fechamento precisa ver a posição do seu dia
+        // (ADR 014). O Flink dispara os seguintes em ordem, no mesmo avanço.
         List<Evento> prontos = new ArrayList<>();
         List<Evento> restantes = new ArrayList<>();
         for (Evento e : buffer.get()) {
-            (e.commitEm <= watermark ? prontos : restantes).add(e);
+            (e.commitEm <= instante ? prontos : restantes).add(e);
         }
-        agendarProximo(restantes, watermark, ctx);
+        agendarProximo(restantes, instante, ctx);
         if (!prontos.isEmpty()) {
             buffer.update(restantes);
             aplicarProntos(prontos, ctx, saida);
         }
         // Tique: recalcula no instante do fechamento. Sem mudança de faixa nem de campo do
         // carteira, nada é gravado.
-        if (tiqueVale(instante, watermark, ctx)) {
-            recalcular(instante, false, null, ctx, saida);
+        if (tiqueVale(instante, ctx)) {
+            recalcular(instante, false, null, 0L, ctx, saida);
         }
     }
 
     /**
-     * O disparo vale como tique se o instante é o {@code commit_em} de um fechamento, se nenhum
-     * fechamento mais novo já passou pelo watermark (um tique repetido e atrasado não volta a
-     * posição de dia) e se nenhum grupo de eventos igual ou mais novo já foi aplicado. Um disparo
-     * de evento repetido nunca coincide com um fechamento e não recalcula, como antes.
+     * O disparo vale como tique se o instante é o {@code commit_em} de um fechamento e se nenhum
+     * grupo de eventos igual ou mais novo já foi aplicado. Um disparo de evento repetido nunca
+     * coincide com um fechamento e não recalcula. O tique repetido não chega
+     * aqui: {@link Tiques} gera os de cada fechamento uma vez.
      */
-    private boolean tiqueVale(long instante, long watermark, OnTimerContext ctx) throws Exception {
+    private boolean tiqueVale(long instante, OnTimerContext ctx) throws Exception {
         Long ultimo = ultimoGrupo.value();
         if (ultimo != null && instante <= ultimo) {
             return false;
         }
-        boolean ehFechamento = false;
         for (Map.Entry<Long, Long> f : ctx.getBroadcastState(FECHAMENTOS).immutableEntries()) {
-            long commit = f.getValue();
-            if (commit == instante) {
-                ehFechamento = true;
-            } else if (commit > instante && commit <= watermark) {
-                return false;
+            if (f.getValue() == instante) {
+                return true;
             }
         }
-        return ehFechamento;
+        return false;
     }
 
     private void aplicarProntos(List<Evento> prontos, OnTimerContext ctx, Collector<Posicao> saida)
@@ -208,17 +213,29 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
                 offsets.put(m.getKey(), m.getValue());
             }
             if (aplicou) {
-                recalcular(grupo, soRetrato, ultimo, ctx, saida);
+                // As linhas de uma transação podem chegar em dois pedaços, e um evento, depois de outro
+                // mais novo. O atrasado entra no estado, mas a posição continua sendo a do grupo mais
+                // novo, com o maior lsn dele: o mesmo que uma releitura em ordem daria (ADR 014).
                 Long anterior = ultimoGrupo.value();
-                if (anterior == null || grupo > anterior) {
-                    ultimoGrupo.update(grupo);
+                long efetivo = anterior == null ? grupo : Math.max(grupo, anterior);
+                Long guardado = lsnDoGrupo.value();
+                long lsn = ultimo.lsn;
+                if (guardado != null && anterior != null && anterior >= grupo) {
+                    lsn = anterior == grupo ? Math.max(lsn, guardado) : guardado;
                 }
+                if (anterior == null || efetivo > anterior) {
+                    ultimoGrupo.update(efetivo);
+                }
+                if (guardado == null || guardado != lsn) {
+                    lsnDoGrupo.update(lsn);
+                }
+                recalcular(efetivo, soRetrato, ultimo, lsn, ctx, saida);
             }
         }
     }
 
     /** Um único temporizador ativo por contrato: o do menor commit_em que ainda espera. */
-    private void agendarProximo(List<Evento> restantes, long watermark, OnTimerContext ctx)
+    private void agendarProximo(List<Evento> restantes, long instante, OnTimerContext ctx)
             throws Exception {
         long menor = restantes.stream().mapToLong(e -> e.commitEm).min().orElse(Long.MAX_VALUE);
         if (menor == Long.MAX_VALUE) {
@@ -228,10 +245,23 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             return;
         }
         Long agendado = proximo.value();
-        if (agendado == null || agendado <= watermark || menor < agendado) {
+        if (agendado == null || agendado <= instante || menor < agendado) {
             ctx.timerService().registerEventTimeTimer(menor);
             proximo.update(menor);
         }
+    }
+
+    /** Se o estado já tem esta versão da linha, ou uma mais nova. */
+    private boolean versaoVelha(Evento e) throws Exception {
+        if ("contrato".equals(e.tabela)) {
+            HashMap<String, String> atual = contrato.value();
+            return atual != null && e.lsn <= Long.parseLong(atual.get(LSN));
+        }
+        if ("parcela".equals(e.tabela)) {
+            Parcela atual = parcelas.get(e.longo("parcela_id"));
+            return atual != null && e.lsn <= atual.lsn;
+        }
+        return false;
     }
 
     /** Aplica um evento ao estado; devolve {@code false} para uma repetição. */
@@ -249,6 +279,9 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             return false;
         }
         maiores.merge(origem, e.origemOffset, Math::max);
+        if (versaoVelha(e)) {
+            return false;
+        }
         switch (e.tabela) {
             case "contrato" -> {
                 if (!"d".equals(e.op)) {
@@ -257,6 +290,7 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
                     if (novo.get(EnriquecerCliente.UF) == null && atual != null) {
                         novo.put(EnriquecerCliente.UF, atual.get(EnriquecerCliente.UF));
                     }
+                    novo.put(LSN, String.valueOf(e.lsn));
                     contrato.update(novo);
                 }
             }
@@ -265,9 +299,11 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
                 if ("d".equals(e.op)) {
                     parcelas.remove(id);
                 } else {
-                    parcelas.put(id, new Parcela(LocalDate.parse(e.col("data_vencimento")).toEpochDay(),
+                    Parcela p = new Parcela(LocalDate.parse(e.col("data_vencimento")).toEpochDay(),
                             e.col("status"), new BigDecimal(e.col("valor_parcela")),
-                            new BigDecimal(e.col("valor_pago"))));
+                            new BigDecimal(e.col("valor_pago")));
+                    p.lsn = e.lsn;
+                    parcelas.put(id, p);
                 }
             }
             default -> {
@@ -277,8 +313,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         return true;
     }
 
-    private void recalcular(long grupo, boolean soRetrato, Evento ultimo, OnTimerContext ctx,
-            Collector<Posicao> saida) throws Exception {
+    private void recalcular(long grupo, boolean soRetrato, Evento ultimo, long lsn,
+            OnTimerContext ctx, Collector<Posicao> saida) throws Exception {
         HashMap<String, String> c = contrato.value();
         if (c == null || c.get(EnriquecerCliente.UF) == null) {
             return; // parcelas antes do contrato: esperam o contrato chegar
@@ -312,7 +348,7 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         p.faixaAtraso = Calculo.faixa(p.diasAtraso);
         p.provisaoEstimada = Calculo.provisao(p.saldoDevedor, p.faixaAtraso, percentuais(ctx, grupo));
         p.qtdParcelasAbertasValor = Calculo.abertasValor(lista);
-        p.lsn = ultimo != null ? ultimo.lsn : 0L;
+        p.lsn = lsn;
         p.commitEm = grupo;
         saida.collect(p);
         String assinatura = assinaturaInterna(p);

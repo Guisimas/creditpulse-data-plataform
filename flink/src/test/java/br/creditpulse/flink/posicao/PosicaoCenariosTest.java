@@ -179,6 +179,99 @@ class PosicaoCenariosTest {
         assertEquals(Cenario.dia("2026-03-03"), c.ultima().dataReferencia);
     }
 
+    /**
+     * Com o fluxo parado, o watermark segue o relógio e os fechamentos chegam já atrasados. Atrasado
+     * não é repetido: cada dia vale, e a faixa muda no dia certo.
+     */
+    @Test
+    void fechamentosAtrasadosEmSequenciaValemCadaUmNoSeuDia() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-01");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2025-12-01", "vencida")); // 90 dias em 01/03
+        c.marca(60_000L);
+        assertEquals(90, c.ultima().diasAtraso);
+        for (String dia : List.of("2026-03-02", "2026-03-03", "2026-03-04")) {
+            c.fechar(dia, c.proximo(), true);
+        }
+        c.marca(60_200L);
+        var transicoes = c.dominio("credito.contrato.faixa_atraso.v1");
+        assertEquals(1, transicoes.size());
+        assertEquals((int) Cenario.dia("2026-03-02"), transicoes.get(0).campos.get("data_referencia"));
+        assertEquals(Cenario.dia("2026-03-04"), c.ultima().dataReferencia);
+        assertEquals(93, c.ultima().diasAtraso);
+    }
+
+    /** As linhas de uma transação podem chegar em dois pedaços, dos lados do watermark. */
+    @Test
+    void transacaoEmDoisPedacosFicaComOMaiorLsn() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2026-03-01", "vencida"));
+        c.marca(600L);
+        long t = c.proximo();
+        var parcela = c.parcela("u", t, 10, "2026-03-01", "paga_atraso");
+        var contrato = c.contrato("u", t, "900.00", "ativo"); // gravado depois da parcela
+        c.enviar(contrato);
+        c.marca(t);
+        c.enviar(parcela);
+        c.marca(t + 200L);
+        assertEquals(0, c.ultima().diasAtraso);
+        assertEquals(contrato.lsn, c.ultima().lsn);
+    }
+
+    /** Um evento de uma transação anterior, que chega atrasado, entra no estado sem voltar o dia. */
+    @Test
+    void eventoAtrasadoDeTransacaoAnteriorNaoVoltaAPosicao() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2026-03-01", "vencida"));
+        c.marca(600L);
+        long t1 = c.proximo();
+        var parcela = c.parcela("u", t1, 10, "2026-03-01", "paga_atraso");
+        long t2 = c.proximo();
+        c.fechar("2026-03-11", t2, true);
+        var contrato = c.contrato("u", t2, "900.00", "ativo");
+        c.enviar(contrato);
+        c.marca(t2);
+        c.enviar(parcela);
+        c.marca(t2 + 200L);
+        assertEquals(0, c.ultima().diasAtraso);
+        assertEquals(Cenario.dia("2026-03-11"), c.ultima().dataReferencia);
+        assertEquals(contrato.lsn, c.ultima().lsn);
+    }
+
+    /** Ao retomar, a captura grava de novo o que já tinha gravado, com offsets novos. */
+    @Test
+    void repeticaoDaCapturaComOutroOffsetNaoMudaNada() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2026-03-01", "vencida"));
+        c.marca(600L);
+        var antiga = c.contrato("u", c.proximo(), "900.00", "ativo");
+        var paga = c.parcela("u", c.proximo(), 10, "2026-03-01", "paga_atraso");
+        var nova = c.contrato("u", c.proximo(), "800.00", "ativo");
+        for (var e : java.util.List.of(antiga, paga, nova)) {
+            c.enviar(e.copia());
+        }
+        c.marca(c.proximo());
+        int n = c.posicoes().size();
+        int transicoes = c.dominio("credito.contrato.faixa_atraso.v1").size();
+        long offset = 1_000;
+        for (var e : java.util.List.of(antiga, paga, nova)) {
+            var repetido = e.copia();
+            repetido.origemOffset = offset++;
+            c.enviar(repetido);
+        }
+        c.marca(c.proximo());
+        assertEquals(n, c.posicoes().size());
+        assertEquals(new BigDecimal("800.00"), c.ultima().saldoDevedor);
+        assertEquals(transicoes, c.dominio("credito.contrato.faixa_atraso.v1").size());
+    }
+
     @Test
     void repeticaoDoMesmoEventoNaoMudaNada() throws Exception {
         Cenario c = new Cenario();

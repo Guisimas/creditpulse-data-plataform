@@ -14,7 +14,7 @@
 
   <groupId>br.creditpulse</groupId>
   <artifactId>creditpulse-flink</artifactId>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
   <packaging>jar</packaging>
 
   <properties>
@@ -68,10 +68,13 @@
       <artifactId>flink-connector-jdbc</artifactId>
       <version>${jdbc.connector.version}</version>
     </dependency>
+    <!-- Fora do jar: a imagem o põe em /opt/flink/lib. Dentro do jar, cada job registrava o seu no
+         DriverManager da JVM, que segurava as classes do job depois do fim, até faltar Metaspace. -->
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
       <version>${postgresql.version}</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.apache.flink</groupId>

@@ -48,7 +48,7 @@ def rajadas_do_dia(cfg: Mapping[str, Any], dia: date) -> tuple[Rajada, ...]:
 
 
 def periodo_concentracao(cfg: Mapping[str, Any], dia: date) -> Mapping[str, Any] | None:
-    """A concentração ativa no dia: a do histórico ou a do período ao vivo (FR-017a)."""
+    """A concentração ativa no dia: a do histórico ou a do período ao vivo."""
     c = cfg["concentracao"]
     if c["inicio"] <= dia <= c["fim"]:
         return c

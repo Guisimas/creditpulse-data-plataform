@@ -1,0 +1,17 @@
+{
+  "consulta": "Cost Management API (ActualCost), por resource group e serviço, em BRL",
+  "momento": "2026-12-29T03:37:33+00:00",
+  "por_dia_brl": {
+    "20261228": {
+      "ambiente: Key Vault": 0.0043,
+      "ambiente: Storage": 0.5964,
+      "state do Terraform: Storage": 0.0004,
+      "VM de validação: Bandwidth": 0.0,
+      "VM de validação: Storage": 2.4184,
+      "VM de validação: Virtual Machines": 4.76,
+      "VM de validação: Virtual Network": 0.1301
+    }
+  },
+  "total_brl": 7.91,
+  "observacao": "Parcial: o Azure leva até um dia para apurar as últimas horas. Inclui a sessão de diagnóstico de 28/12. Ambiente e VM removidos em 29/12, por volta das 3h40 UTC."
+}

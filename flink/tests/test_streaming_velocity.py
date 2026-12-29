@@ -142,5 +142,5 @@ def test_toda_rajada_ao_vivo_gera_alerta(s):
     falsos = al.casar_rajadas(agenda + limite, deste)["falsos"]
     assert falsos == []
     reprovadas = executar_sql(s.dsn_serving_admin, "SELECT count(*) FROM serving.alerta "
-                              "WHERE entidade_id ~ '[0-9]{11}'")
+                              "WHERE entidade_tipo = 'cpf' AND entidade_id ~ '[0-9]{11}'")
     assert reprovadas == [(0,)]

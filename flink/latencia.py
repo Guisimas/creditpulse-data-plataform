@@ -19,8 +19,10 @@ import argparse
 import json
 import sys
 import time
+from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -124,38 +126,76 @@ def relatorio(m: Medicao, inicio: datetime, fim: datetime, intervalo_s: float,
 # ------------------------------------------------------------------ amostragem
 
 
+class Amostrador:
+    """Uma leitura dos dois bancos por `passo`; usado por este comando e pelo `monitor-saude`."""
+
+    def __init__(self, oltp: Any, inicio: datetime) -> None:
+        self.medicao = Medicao()
+        self.inicio = inicio
+        self.ultimo_oltp = oltp.execute("SELECT now()").fetchone()[0]
+
+    def passo(self, oltp: Any, serving: Any) -> None:
+        m = self.medicao
+        novas = oltp.execute(
+            "SELECT contrato_id, saldo_devedor, status, atualizado_em FROM core.contrato "
+            "WHERE atualizado_em > %s ORDER BY atualizado_em", (self.ultimo_oltp,)).fetchall()
+        if novas:
+            self.ultimo_oltp = novas[-1][3]
+            registrar_mudancas(m, novas)
+        if m.pendentes:
+            parear_mudancas(m, serving.execute(
+                "SELECT contrato_id, saldo_devedor, status, atualizado_em "
+                "FROM serving.posicao_contrato WHERE contrato_id = ANY(%s)",
+                (list(m.pendentes),)).fetchall())
+        for dia, fechado_em in oltp.execute(
+                "SELECT data_referencia, fechado_em FROM core.calendario_operacional "
+                "WHERE fechado_em >= %s", (self.inicio,)):
+            m.fechamentos.setdefault(dia, fechado_em)
+        for dia in sorted(m.fechamentos)[-2:]:
+            registrar_fechamento_amostras(m, dia, serving.execute(
+                "SELECT contrato_id, atualizado_em FROM serving.posicao_contrato "
+                "WHERE data_referencia = %s AND status = 'ativo'", (dia,)).fetchall())
+
+
+class JanelaMovel:
+    """As amostras dos últimos `segundos`, para uma medição que nunca termina."""
+
+    def __init__(self, segundos: float, relogio: Callable[[], float] = time.monotonic) -> None:
+        self.segundos = segundos
+        self._relogio = relogio
+        self._amostras: deque[tuple[float, float]] = deque()
+
+    def recolher(self, m: Medicao, agora: datetime) -> None:
+        """Passa as amostras novas para a janela e solta o que a medição não usa mais."""
+        instante = self._relogio()
+        self._amostras.extend((instante, v) for v in m.contrato_ms + m.fechamento_ms)
+        m.contrato_ms.clear()
+        m.fechamento_ms.clear()
+        m.pendentes = {c: p for c, p in m.pendentes.items()
+                       if agora - p.origem <= timedelta(seconds=PRAZO_S)}
+        recentes = set(sorted(m.fechamentos)[-2:])
+        m.vistos = {par for par in m.vistos if par[0] in recentes}
+
+    def valores(self) -> list[float]:
+        limite = self._relogio() - self.segundos
+        while self._amostras and self._amostras[0][0] < limite:
+            self._amostras.popleft()
+        return [v for _, v in self._amostras]
+
+
 def amostrar(dsn_oltp: str, dsn_serving: str, duracao_s: float, intervalo_s: float) -> dict:
     import psycopg
 
-    m = Medicao()
     inicio = datetime.now(UTC)
     with psycopg.connect(dsn_oltp, autocommit=True) as oltp, \
             psycopg.connect(dsn_serving, autocommit=True) as serving:
-        ultimo_oltp = oltp.execute("SELECT now()").fetchone()[0]
+        amostrador = Amostrador(oltp, inicio)
         limite = time.monotonic() + duracao_s
         while time.monotonic() < limite:
-            novas = oltp.execute(
-                "SELECT contrato_id, saldo_devedor, status, atualizado_em FROM core.contrato "
-                "WHERE atualizado_em > %s ORDER BY atualizado_em", (ultimo_oltp,)).fetchall()
-            if novas:
-                ultimo_oltp = novas[-1][3]
-                registrar_mudancas(m, novas)
-            if m.pendentes:
-                parear_mudancas(m, serving.execute(
-                    "SELECT contrato_id, saldo_devedor, status, atualizado_em "
-                    "FROM serving.posicao_contrato WHERE contrato_id = ANY(%s)",
-                    (list(m.pendentes),)).fetchall())
-            for dia, fechado_em in oltp.execute(
-                    "SELECT data_referencia, fechado_em FROM core.calendario_operacional "
-                    "WHERE fechado_em >= %s", (inicio,)):
-                m.fechamentos.setdefault(dia, fechado_em)
-            for dia in sorted(m.fechamentos)[-2:]:
-                registrar_fechamento_amostras(m, dia, serving.execute(
-                    "SELECT contrato_id, atualizado_em FROM serving.posicao_contrato "
-                    "WHERE data_referencia = %s AND status = 'ativo'", (dia,)).fetchall())
+            amostrador.passo(oltp, serving)
             time.sleep(intervalo_s)
     fim = datetime.now(UTC)
-    return relatorio(m, inicio, fim, intervalo_s, fim)
+    return relatorio(amostrador.medicao, inicio, fim, intervalo_s, fim)
 
 
 def main(argv: list[str] | None = None) -> int:

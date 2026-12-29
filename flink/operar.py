@@ -213,6 +213,22 @@ class Flink:
         bruto = self._pedir("GET", f"{caminho}?get={consulta}&agg={agregacao}") or []
         return {m["id"]: float(m[agregacao]) for m in bruto if m.get(agregacao) is not None}
 
+    def taskmanagers(self) -> list[str]:
+        """Ids dos TaskManagers registrados; o id muda quando o processo é outro."""
+        resposta = self._pedir("GET", "/taskmanagers") or {}
+        return [t["id"] for t in resposta.get("taskmanagers", [])]
+
+    def metricas_taskmanager(self, tm: str, nomes: Iterable[str]) -> dict[str, float]:
+        consulta = urllib.parse.quote(",".join(nomes), safe=",")
+        caminho = f"/taskmanagers/{urllib.parse.quote(tm, safe='')}/metrics?get={consulta}"
+        return {m["id"]: float(m["value"]) for m in self._pedir("GET", caminho) or []}
+
+    def watermarks(self, jid: str, vid: str) -> list[int | None]:
+        """Watermark de cada subtarefa, em ms; None se ela ainda não tem um."""
+        bruto = self._pedir("GET", f"/jobs/{jid}/vertices/{vid}/watermarks") or []
+        valores = {int(m["id"].split(".", 1)[0]): int(m["value"]) for m in bruto}
+        return [v if v > -(2**63) else None for _, v in sorted(valores.items())]
+
     def causa_raiz(self, jid: str) -> str:
         excecoes = self._pedir("GET", f"/jobs/{jid}/exceptions") or {}
         historico = excecoes.get("exceptionHistory", {}).get("entries", [])
@@ -254,6 +270,13 @@ class Flink:
 
     def parar_com_savepoint(self, jid: str, timeout_s: float = 180) -> str:
         gatilho = self._pedir("POST", f"/jobs/{jid}/stop", {"drain": False})["request-id"]
+        return self.esperar_savepoint(jid, gatilho, timeout_s)
+
+    def pedir_savepoint(self, jid: str) -> str:
+        """Pede um savepoint com o job no ar; o caminho vem de `esperar_savepoint`."""
+        return self._pedir("POST", f"/jobs/{jid}/savepoints", {"cancel-job": False})["request-id"]
+
+    def esperar_savepoint(self, jid: str, gatilho: str, timeout_s: float = 180) -> str:
         limite = time.monotonic() + timeout_s
         while time.monotonic() < limite:
             estado = self._pedir("GET", f"/jobs/{jid}/savepoints/{gatilho}") or {}
@@ -462,8 +485,13 @@ def _ha_registro(consumidor: Any, topico: str, particao: int, offset: int,
         consumidor.unassign()
 
 
-def atraso_por_grupo(grupos: Iterable[str]) -> dict[str, int | None]:
-    """Mensagens ainda não lidas por grupo de consumo `flink-<job>`."""
+def atraso_por_grupo(grupos: Iterable[str],
+                     fim: Callable[[str, int, int], int] = lambda _topico, _particao, alto: alto,
+                     ) -> dict[str, int | None]:
+    """Mensagens ainda não lidas por grupo de consumo `flink-<job>`.
+
+    `fim(topico, particao, alto)` diz até que offset contar; por padrão, até o fim da partição.
+    """
     from confluent_kafka import Consumer, ConsumerGroupTopicPartitions, TopicPartition
 
     from connect.topicos import admin_padrao
@@ -493,7 +521,7 @@ def atraso_por_grupo(grupos: Iterable[str]) -> dict[str, int | None]:
                 _, alto = consumidor.get_watermark_offsets(TopicPartition(tp.topic, tp.partition),
                                                            timeout=10)
                 total += atraso_da_particao(
-                    tp.offset, alto,
+                    tp.offset, fim(tp.topic, tp.partition, alto),
                     lambda tp=tp: _ha_registro(leitor, tp.topic, tp.partition, tp.offset))
             saida[grupo] = total
     finally:

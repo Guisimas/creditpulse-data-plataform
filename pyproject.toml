@@ -40,8 +40,12 @@ package = false
 testpaths = [
     "spikes/tests", "db/tests", "simulator/tests", "infra/tests", "connect/tests", "contracts/tests",
     "flink/tests", "api/tests", "alert_relay/tests", "functions/tests",
+    "observability/monitor/tests", "tests/caos/tests",
 ]
-markers = ["lento: testes de integração com cargas maiores"]
+markers = [
+    "lento: testes de integração com cargas maiores",
+    "integracao: sobe contêiner (aplicado pelo conftest.py da raiz)",
+]
 
 [tool.ruff]
 line-length = 100

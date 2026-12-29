@@ -5,6 +5,8 @@ import br.creditpulse.flink.comum.Bruto;
 import br.creditpulse.flink.comum.DecodificarValido;
 import br.creditpulse.flink.comum.Evento;
 import br.creditpulse.flink.comum.EventoDominio;
+import br.creditpulse.flink.comum.LeituraOrdenada;
+import br.creditpulse.flink.comum.LimitesDosTopicos;
 import br.creditpulse.flink.comum.MensagemKafka;
 import br.creditpulse.flink.comum.Regras;
 import br.creditpulse.flink.comum.SaidaDominio;
@@ -20,6 +22,7 @@ import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.api.common.functions.OpenContext;
 import org.apache.flink.api.common.functions.RichMapFunction;
 import org.apache.flink.connector.base.DeliveryGuarantee;
+import org.apache.flink.api.common.typeinfo.TypeInformation;
 import org.apache.flink.streaming.api.datastream.BroadcastStream;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
@@ -48,10 +51,14 @@ public final class JobPosicao {
         Regras regras = Regras.carregar();
         StreamExecutionEnvironment env = Ambiente.criar(NOME);
         ClienteRegistro registro = ClienteRegistro.url(Ambiente.registro());
-        DataStream<Evento> eventos = env.fromSource(
-                        SinksKafka.fonteBytes(NOME, TOPICOS.stream().map(Tabelas::topicoValido).toList()),
-                        WatermarkStrategy.noWatermarks(), "valido.core.*")
-                .flatMap(new DecodificarValido(registro)).name("decodificar valido").uid("decodificar");
+        List<String> topicos = TOPICOS.stream().map(Tabelas::topicoValido).toList();
+        long atraso = Duration.ofSeconds(regras.inteiro("watermark.atraso_s")).toMillis();
+        DataStream<Evento> eventos = env.fromSource(SinksKafka.fonteBytes(NOME, topicos),
+                        WatermarkStrategy.noWatermarks(), "valido.core.*").uid("fonte")
+                .transform("leitura ordenada", TypeInformation.of(Evento.class),
+                        new LeituraOrdenada(new DecodificarValido(registro), atraso,
+                                LimitesDosTopicos.kafka(NOME, topicos)))
+                .uid("leitura");
         Saida s = montar(eventos, regras, FonteProvisao.jdbc());
 
         int p = PARALELISMO_ESTADO;
@@ -76,11 +83,8 @@ public final class JobPosicao {
     /** As saídas da topologia, separadas dos sinks para os testes. */
     public record Saida(SingleOutputStreamOperator<Posicao> posicoes, DataStream<EventoDominio> dominio) {}
 
-    public static Saida montar(DataStream<Evento> eventos, Regras regras, FonteProvisao provisao) {
-        Duration atraso = Duration.ofSeconds(regras.inteiro("watermark.atraso_s"));
-        DataStream<Evento> comTempo = eventos
-                .assignTimestampsAndWatermarks(Ambiente.watermark(atraso, (e, t) -> e.commitEm))
-                .name("watermark commit_em").uid("watermark");
+    /** {@code comTempo} já traz o {@code commit_em} como tempo de evento e o watermark. */
+    public static Saida montar(DataStream<Evento> comTempo, Regras regras, FonteProvisao provisao) {
         DataStream<Evento> contratos = comTempo.filter(e -> "contrato".equals(e.tabela)).name("contratos");
         DataStream<Evento> clientes = comTempo.filter(e -> "cliente".equals(e.tabela)).name("clientes");
         DataStream<Evento> parcelas = comTempo.filter(e -> "parcela".equals(e.tabela)).name("parcelas");
