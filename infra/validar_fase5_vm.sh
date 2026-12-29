@@ -215,7 +215,8 @@ testes)
     rodar mvn docker run --rm -v "$PWD:/src" -w /src/flink maven:3.9-eclipse-temurin-17 \
         mvn -B verify &
     wait
-    rodar integracao uv run pytest -m integracao
+    # shellcheck disable=SC2086  # PARTES: vazio roda todas
+    rodar integracao uv run python -m infra.testar_integracao ${PARTES:-}
     ;;
 *)
     sed -n '2,25p' "${BASH_SOURCE[0]}"

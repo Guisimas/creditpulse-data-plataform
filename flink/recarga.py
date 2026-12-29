@@ -17,8 +17,9 @@ Uma recarga antes disso empilha gerações que ainda vão vencer, e o número pa
 cada carga fica no ar por `IDADE_MINIMA_S` antes da seguinte: cinco recargas levam uns 30 minutos.
 
 Um job encerrado pode levar alguns segundos para soltar as últimas threads, e com elas as classes. A
-medição repete a coleta até sobrar um carregador de classes por job, por no máximo 90 s. Um
-vazamento não passa com o tempo: ele continua contado em `carregadores` e no Metaspace.
+medição repete a coleta por 90 s em toda carga, mesmo quando já sobra um carregador de classes por
+job: parar antes comparava uma carga recém-feita com outra já assentada, e a diferença parecia
+acúmulo. Um vazamento não passa com o tempo: ele continua contado em `carregadores` e no Metaspace.
 
 Reprova se o processo mudar, se algum job não voltar ou se a última carga passar de 5% acima da
 segunda, em Metaspace ou em classes. O critério pede pelo menos cinco recargas: com menos, o
@@ -120,9 +121,9 @@ def contar_carregadores() -> int:
     return jcmd("VM.classloader_stats").count("ChildFirstClassLoader")
 
 
-def coletar(jobs: int, dormir: Callable[[float], None] = time.sleep,
+def coletar(dormir: Callable[[float], None] = time.sleep,
             relogio: Callable[[], float] = time.monotonic) -> dict[str, Any]:
-    """Coleta completa, repetida até os jobs encerrados soltarem as classes ou o prazo acabar."""
+    """Coleta completa, repetida pelo mesmo tempo em toda carga."""
     inicio = relogio()
     vistos: list[int] = []
     while forcar_coleta():
@@ -131,7 +132,7 @@ def coletar(jobs: int, dormir: Callable[[float], None] = time.sleep,
         except (subprocess.SubprocessError, OSError, operar.PreCondicao) as erro:
             log.aviso("carregadores_nao_contados", type(erro).__name__)
             break
-        if vistos[-1] <= jobs or relogio() - inicio >= ESPERA_CARREGADORES_S:
+        if relogio() - inicio >= ESPERA_CARREGADORES_S:
             return {"coleta_forcada": True, "carregadores": vistos}
         dormir(5)
     return {"coleta_forcada": bool(vistos), "carregadores": vistos}
@@ -155,7 +156,7 @@ def ler_memoria(flink: Any, dormir: Callable[[float], None] = time.sleep) -> dic
 
 def medir(flink: Any, carga: int, estabilizar_s: float) -> dict[str, Any]:
     time.sleep(estabilizar_s)
-    coleta = coletar(len(operar.ATIVOS))
+    coleta = coletar()
     rodando = operar.ativos(flink)
     registro = {
         "carga": carga, "medido_em": datetime.now(UTC).isoformat(timespec="seconds"),

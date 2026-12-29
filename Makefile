@@ -311,7 +311,8 @@ lint:
 	@for raiz in $(TF_RAIZES); do terraform -chdir=$$raiz fmt -check -recursive || exit 1; done
 
 test: lint
-	uv run pytest
+	uv run pytest -m "not integracao"
+	$(PY) infra.testar_integracao
 	@for raiz in $(TF_RAIZES); do \
 		terraform -chdir=$$raiz init -backend=false -input=false > /dev/null && \
 		terraform -chdir=$$raiz test || exit 1; \

@@ -159,13 +159,15 @@ def _coletar(monkeypatch, contagens):
     monkeypatch.setattr(recarga, "forcar_coleta", lambda: True)
     monkeypatch.setattr(recarga, "contar_carregadores",
                         lambda: fila.pop(0) if len(fila) > 1 else fila[0])
-    r = recarga.coletar(7, lambda s: tempo.__setitem__(0, tempo[0] + s), lambda: tempo[0])
+    r = recarga.coletar(lambda s: tempo.__setitem__(0, tempo[0] + s), lambda: tempo[0])
     return r, tempo[0]
 
 
-def test_coleta_espera_os_jobs_encerrados_soltarem_as_classes(monkeypatch):
-    r, esperou = _coletar(monkeypatch, [9, 8, 7])
-    assert r == {"coleta_forcada": True, "carregadores": [9, 8, 7]} and esperou == 10
+def test_toda_carga_e_medida_depois_do_mesmo_tempo(monkeypatch):
+    for contagens in ([9, 8, 7], [7]):
+        r, esperou = _coletar(monkeypatch, contagens)
+        assert r["coleta_forcada"] and r["carregadores"][-1] == 7
+        assert esperou == recarga.ESPERA_CARREGADORES_S
 
 
 def test_vazamento_continua_contado_depois_do_prazo(monkeypatch):
