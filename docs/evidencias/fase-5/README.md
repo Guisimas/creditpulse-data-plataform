@@ -1,6 +1,6 @@
 # Evidências da fase 5: operação de produção
 
-Validada no Azure em 28 e 29/12/2026. Falta um item: o print do Discord com a máscara do CPF. Decisões em
+Validada no Azure em 28 e 29/12/2026. Todos os critérios da fase aprovados. Decisões em
 [`docs/adr/014-operacao.md`](../../adr/014-operacao.md).
 
 ## Critérios
@@ -9,7 +9,7 @@ Validada no Azure em 28 e 29/12/2026. Falta um item: o print do Discord com a m�
 |---|---|---|
 | Job `posicao`: depois de pelo menos 20 min sem tráfego e com o simulador parado, um pagamento isolado chega ao `serving` sem esperar o TCP desistir. Causa reproduzida e confirmada antes da correção, e latência medida de novo depois dela. Vale também para `carteira` e `espelho` | aprovado: 21,5 s na `posicao`, 21,0 s no `carteira` e 37,1 s no `espelho` (limite: 60 s) | [`pagamento-isolado.md`](pagamento-isolado.md) |
 | Flink: recarregar os sete jobs pelo menos cinco vezes no mesmo TaskManager não o derruba por falta de Metaspace. Vazamento de classes investigado antes de aumentar o limite | aprovado: cinco recargas no mesmo processo, uso de memória 0,15% maior | [`metaspace.md`](metaspace.md) |
-| Discord: o CPF mascarado aparece com todos os asteriscos, sem virar negrito, com teste da mensagem | aprovado nos testes e função publicada; **falta o print do canal** | `functions/tests/test_mensagem.py` |
+| Discord: o CPF mascarado aparece com todos os asteriscos, sem virar negrito, com teste da mensagem | aprovado: no canal, `***.647.570-**`, sem negrito (alerta de 28/12, CPF sintético) | [`discord-mascara.png`](discord-mascara.png), `functions/tests/test_mensagem.py` |
 | O painel "Saúde do pipeline" mostra todos os indicadores previstos | aprovado | [`painel.md`](painel.md) |
 | Os quatro alertas operacionais estão configurados, e três disparam quando provocados de propósito: lag, conector do Debezium parado e DLQ. O de carga diária atrasada é testado na fase 6 | aprovado: os três dispararam e normalizaram | [`alertas.md`](alertas.md) |
 | Teste de caos 1: Debezium parado por 5 minutos → sem perda nem duplicidade | aprovado: volta em 4 min 02 s | [`caos.md`](caos.md) |
