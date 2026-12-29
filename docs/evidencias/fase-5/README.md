@@ -27,6 +27,15 @@ Validada no Azure em 28 e 29/12/2026. Falta um item: o print do Discord com a m�
 | Reconciliação de captura, `serving` e arquivo | zero diferença |
 | CPU média do Postgres B1ms nas 2 h | 19,5% ([`metricas-postgres.json`](metricas-postgres.json)) |
 | Memória usada pelos contêineres, pico | 5.221 MiB |
+| Testes na VM | 668 sem contêiner, 442 de integração e 157 do Maven ([logs](logs-testes/)) |
+| Custo de 28 e 29/12 | R$ 7,91 até a última consulta, ainda parcial ([`custo.json`](custo.json)) |
+
+O ambiente e a VM foram removidos em 29/12. O passo a passo com horários está em [`progresso.log`](progresso.log).
+
+Na primeira rodada de integração, 4 dos 442 testes falharam, por causa da suíte e não do produto. Três
+precisam do banco recém-carregado e rodavam depois de testes que simulam dias novos; o quarto media a memória das
+cargas em momentos diferentes. `make test` passou a usar a mesma divisão do CI, a medição ficou uniforme e as
+três partes atingidas foram repetidas, sem falhas.
 
 Defeitos encontrados na validação e corrigidos:
 

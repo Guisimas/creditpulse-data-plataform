@@ -94,3 +94,7 @@ ChildFirstClassLoader (fechado, 0,87 MB retidos)
 É a thread de limpeza do driver do Postgres. Há uma por JVM, e ela herda o contexto do job que abriu a
 primeira conexão. Por isso segura no máximo um job encerrado, e não um por recarga: na 6ª carga continuava
 sendo um só. O teste automático reprova a partir do segundo.
+
+**Medição uniforme.** O teste automático reprovou uma vez na VM (+40%), com o uso alternando entre dois patamares
+que não cresciam: ~252 MB nas cargas medidas logo e ~180 MB nas que esperaram 90 s. A coleta agora dura 90 s em
+todas, e o limite de 5% não mudou. Repetido na VM e no CI, passou.
