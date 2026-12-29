@@ -26,6 +26,7 @@ tópicos (7 dias).
 | [Slot de replicação](#slot-de-replicacao) | remoção e retrato novo, nos testes da fase 2 |
 | [Job do Flink](#job-do-flink) | queda e retomada, na fase 3 e em [28/12](evidencias/fase-5/caos.md) |
 | [Replay](#replay) | por offset, data e repetido, em [28/12](evidencias/fase-5/replay.md) |
+| [Identidade do CI comprometida](#identidade-do-ci-comprometida) | **não**: em 29/12 só foram conferidas as consultas e o plano do passo 5, sem aplicar |
 
 ## Lag alto
 
@@ -245,10 +246,58 @@ comando de novo: ele recomeça sem perder a situação de envio dos alertas.
 
 **Escalada**: duas tentativas interrompidas.
 
+## Identidade do CI comprometida
+
+**Quando usar**: alguém sem autorização conseguiu enviar código a uma branch deste repositório, o workflow
+do CI foi alterado sem explicação, ou um valor do state apareceu num log. Nenhum alerta avisa disso.
+
+**Impacto**: a identidade `sp-creditpulse-ci` só lê o state do ambiente, mas ele guarda as senhas dos papéis
+do banco, a chave da API, a URL do webhook e as senhas dos service principals. Considere todas vazadas.
+
+**Ação**, na máquina do operador, com `az login` e `gh auth login`:
+
+1. Corte o acesso. O primeiro comando impede tokens novos; o segundo tira a leitura do state, também de um
+   token já emitido, o que pode levar alguns minutos para valer.
+
+   ```sh
+   APP=$(az ad app list --display-name sp-creditpulse-ci --query "[0].appId" -o tsv)
+   az ad sp update --id "$APP" --set accountEnabled=false
+   az role assignment delete --ids $(az role assignment list --assignee "$APP" --all --query "[].id" -o tsv)
+   ```
+
+   No Git Bash, rode antes `export MSYS_NO_PATHCONV=1`. O job `plano` passa a falhar com `falha_externa`: é o
+   esperado.
+2. Feche a entrada: remova o acesso indevido no GitHub, troque a senha e os tokens da conta e desfaça a
+   mudança no workflow.
+3. Troque o webhook **mesmo com o ambiente removido**: exclua-o no Discord, crie outro e ponha a URL em
+   `DISCORD_WEBHOOK_ALERTAS`, no `.env`. As outras senhas deixam de valer com o ambiente; esta não.
+4. Com o ambiente no ar, troque o resto recriando-o: `make down`, `make infra-down` e `make infra-up`. Isso
+   gera de novo todas as senhas do banco (inclusive `admin`, `simulador`, `debezium` e `flink`, que o `TROCAR`
+   não aceita), a chave da API e as senhas dos service principals. **Apaga os dados do ambiente**, que são
+   sintéticos. Depois, `make env`, `make migrate`, `make seed` e a publicação da Function
+   (`make funcao-publicar`), como numa subida nova. Se só os segredos do consumo vazaram, basta a
+   [troca de segredos](../README.md#5-troca-de-segredos).
+5. Só com a entrada fechada, recrie a identidade e atualize o identificador no GitHub:
+
+   ```sh
+   make bootstrap                       # só conecta ao state que já existe
+   export TF_VAR_subscription_id=...    # o SUBSCRIPTION_ID do .env
+   terraform -chdir=infra/bootstrap apply -replace=azuread_application.ci
+   az ad app list --display-name sp-creditpulse-ci --query "[0].appId" -o tsv | gh secret set AZURE_CLIENT_ID
+   ```
+
+   Confira o plano antes de aceitar: só recursos com `.ci` no nome, e nada do storage do state.
+
+**Confirmação**: o job `plano` volta a ficar verde, com as três tentativas proibidas em `recusado`.
+
+**Escalada**: imediata. Chame o responsável antes do passo 3, e já no 1 se ele falhar.
+
 ## Limites conhecidos
 
 - **Jobmanager sem alta disponibilidade**: se ele cair, os jobs somem e a sessão precisa recomeçar.
 - **Tópicos sem volume**: o Redpanda guarda os dados no contêiner. `make down` apaga tópicos, pontos de
   replay e checkpoints.
 - **Ninguém é avisado fora do Grafana**: os alertas operacionais não vão ao Discord nem a e-mail.
+- **A queda do próprio Grafana não gera aviso**: sem ele, nenhum alerta é avaliado. O sinal é o painel não
+  abrir; `make observabilidade-up` o religa. O pipeline não depende dele.
 - **Percentuais de provisão no replay**: são os atuais, também para os dias anteriores a uma mudança.

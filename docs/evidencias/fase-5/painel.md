@@ -6,7 +6,7 @@ janela: `painel-2h.png`.
 | Indicador | Meta | Medição direta | Painel |
 |---|---|---|---|
 | Latência ponta a ponta, p95 | < 15 s | **8,4 s** em 3.449.251 amostras (`latencia-e2e.json`) | 8,0 a 8,9 s |
-| Captura (Debezium), p95 | < 1 s | — | 161 a 189 ms |
+| Captura (Debezium), p95 | < 1 s | conferida à parte, abaixo | 161 a 189 ms |
 | Lag do Flink | < 1.000 por 5 min | 0 | 0 a 3 |
 | Eventos perdidos | 0 | **0** (`reconciliacao-serving.json`) | 0 |
 | Duplicidades | 0 | **0** | 0 |
@@ -19,6 +19,10 @@ janela: `painel-2h.png`.
   RocksDB ([`rocksdb.md`](rocksdb.md)).
 - **Reconciliação**, com a fonte parada: diferença zero em contratos, saldo por modalidade e status, e nas
   seis tabelas do arquivo (1.342.569 linhas no ADLS, uma por mensagem validada).
+- **Captura.** Nas 2 h não houve medição direta ao lado do painel. A comparação foi feita depois, em
+  29/12, numa pilha de teste local (Postgres, Redpanda e Kafka Connect em contêineres, sem a nuvem): 60 s com
+  o código do `monitor-saude` e o de `make latencia` medindo juntos, cada um com as suas sondas. Os dois deram
+  p95 de **172 ms** (tolerância: 100 ms). O teste ficou na suíte (`connect/tests/test_captura.py`).
 - **Alertas de crédito**: 779 enviados, nenhum pendente nem falho.
 
 ## Observações

@@ -9,6 +9,7 @@ Docker (marcador `lento`).
 from __future__ import annotations
 
 import itertools
+import threading
 import time
 import uuid
 from decimal import Decimal
@@ -32,7 +33,7 @@ from connect.tests.conftest import (
     simular_ao_vivo,
 )
 from connect.topicos import carregar
-from observability.monitor.coletas import Conector
+from observability.monitor.coletas import Conector, LatenciaDaCaptura
 
 pytestmark = pytest.mark.lento
 
@@ -193,6 +194,32 @@ def test_sonda_de_latencia_ponta_a_ponta(captura):
     assert resultado["amostras"] >= 15
     assert resultado["perdidas"] == 0
     assert resultado["p95_ms"] is not None
+
+
+def test_latencia_do_painel_concorda_com_a_medicao_direta(captura):
+    """O `monitor-saude` e `make latencia` medem ao mesmo tempo, cada um com as suas sondas e o seu
+    leitor. Os dois p95 ficam a até 100 ms um do outro, ou a 10%, o que for maior."""
+    from connect.latencia import medir
+
+    direta: dict = {}
+    medicao = threading.Thread(daemon=True, target=lambda: direta.update(medir(
+        captura.dsn_simulador, duracao_s=60, intervalo_s=0.5, bootstrap=captura.bootstrap,
+        registro=captura.registro)))
+    monitor = LatenciaDaCaptura(captura.dsn_simulador, captura.bootstrap, captura.registro)
+    try:
+        monitor()  # sobe o leitor antes da janela
+        medicao.start()
+        while medicao.is_alive():
+            amostras = monitor()
+            time.sleep(0.5)
+    finally:
+        if monitor._leitor is not None:
+            monitor._leitor.parar.set()
+    assert direta["amostras"] >= 60 and direta["perdidas"] == 0
+    [painel_ms] = [a.valor * 1000 for a in amostras if a.rotulos == ("0.95",)]
+    print(f"RESULTADO captura_p95 direta={direta['p95_ms']:.0f} ms painel={painel_ms:.0f} ms "
+          f"amostras={direta['amostras']}")
+    assert abs(painel_ms - direta["p95_ms"]) <= max(100, 0.1 * direta["p95_ms"])
 
 
 def _criar_topicos_prefixo(pilha, prefixo: str) -> list[str]:

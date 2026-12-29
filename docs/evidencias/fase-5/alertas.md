@@ -15,6 +15,24 @@ do Grafana, lida a cada 5 s. Limites em `observability/grafana/alerting/regras.y
 - **DLQ.** Disparou 1 min depois do início, com 0,54%. Cai abaixo do limite quando os eventos ruins saem da
   janela de 5 min: 4 min 31 s depois do último. Print: `alerta-dlq.png`.
 
+## Alertas complementares durante o caos
+
+Não contam para o critério. Horários de 28/12 (UTC), do mesmo histórico do Grafana; o registro foi montado em
+29/12. "Pendente" é a condição vista, mas por menos tempo que o exigido para disparar.
+
+| Momento | Checkpoint atrasado | Job do Flink fora do ar |
+|---|---|---|
+| Fim da sessão nova, antes do caos | disparou 21:34:33, normalizou 21:35:03 | — |
+| Caso 1 (falha às 22:09:29) | — | — |
+| Caso 2, tentativa das 22:25 (falha às 22:29:11) | pendente, 22:30:04 a 22:30:34 | — |
+| Caso 2, tentativa das 22:40 (falha às 22:44:54) | disparou 22:46:01, normalizou 22:46:31 | — |
+| `espelho` reiniciando sem parar, pelo [defeito da trava de CPF](caos.md) | disparou 22:50:02, normalizou 22:52:32 | disparou 22:50:37, normalizou 22:51:07 |
+| Caso 2 aprovado (falha às 23:00:35) | pendente, 23:01:33 a 23:02:03 | pendente, 23:08:39 a 23:09:09, já no replay de referência |
+| Caso 3 (falha às 23:19:38) | — | pendente, 23:20:10 a 23:20:40 |
+
+- Nos casos aprovados, os jobs voltaram antes do prazo dos dois alertas, e nenhum chegou a disparar.
+- "Slot crescendo" não disparou: em 5 minutos de captura parada, o slot fica longe de 768 MiB.
+
 ## Procedimentos seguidos
 
 - **Lag alto**: `make streaming-status` apontou o `velocity` fora de `RUNNING`; `make streaming-up

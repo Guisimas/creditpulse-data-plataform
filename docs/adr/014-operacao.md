@@ -1,7 +1,7 @@
 # ADR 014 — Operação de produção (fase 5)
 
-- **Status**: aceito, em implementação. Na nuvem só foi feito o diagnóstico das pendências; as
-  correções ainda não foram validadas lá (`docs/evidencias/fase-5/`).
+- **Status**: aceito e implementado. Validado na nuvem em 28 e 29/12/2026
+  ([evidências](../evidencias/fase-5/README.md)). O disparo da carga diária atrasada fica para a fase 6.
 - **Data**: 2026-12-27
 
 ## Contexto

@@ -341,10 +341,8 @@ make pagamento-marcado CONTRATO=1234   # paga uma parcela futura; o saldo do seg
 make over90-referencia SAIDA=...       # over90 por modalidade, para comparar com o cartão do relatório
 ```
 
-O `make pagamento-marcado` precisa do simulador ligado (`make live`) e do fluxo chegando ao
-`serving`: com ele parado, o job `posicao` não propaga um pagamento isolado (limitação conhecida,
-ADR 013). Depois de uma pausa longa, reinicie os jobs antes
-(`make streaming-down && make streaming-up`).
+O `make pagamento-marcado` funciona com o simulador ligado ou parado. Sem outros eventos, o pagamento
+chega ao `serving` em até 60 s (medido: 21 a 37 s, ADR 014, decisões 10 e 11).
 
 ### 4. Quando um alerta fica `falhou`
 
