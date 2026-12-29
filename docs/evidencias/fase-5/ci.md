@@ -47,3 +47,13 @@ nunca devolve o `AzureWebJobsStorage`, que o módulo deixa vazio de propósito, 
 resumo separa agora esse caso exato; qualquer outra diferença na Function continua em "alterar".
 
 Procurei nos logs o id da assinatura, o IP e o e-mail do operador: nenhum aparece.
+
+## Com o ambiente removido
+
+Execução 52442519175 (`2248bed`), em 29/12/2026: 59 recursos a criar, nenhum a alterar ou apagar, e as três
+recusas. Nenhum dado sensível no log.
+
+## Falhas externas
+
+O site da Confluent, de onde vem o conversor Avro, falhou em duas rodadas e reprovou testes sem relação com ele. O
+arquivo passou a ficar no cache do CI.
