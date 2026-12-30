@@ -49,6 +49,13 @@ def test_linhas_validas_sao_aceitas(banco_serving):
         conn.rollback()
 
 
+def test_safra_com_menos_de_30_contratos_e_aceita(banco_serving):
+    # O mínimo é parâmetro da carga (`min_contratos_safra`): baixá-lo não pede migração.
+    with psycopg.connect(banco_serving) as conn:
+        _inserir(conn, "safra_mensal", SAFRA | {"qtd_contratos": 20})
+        conn.rollback()
+
+
 @pytest.mark.parametrize(
     ("campo", "valor"),
     [
@@ -56,7 +63,7 @@ def test_linhas_validas_sao_aceitas(banco_serving):
         ("safra", None),
         ("modalidade", "imobiliario"),
         ("mob", -1),
-        ("qtd_contratos", 29),
+        ("qtd_contratos", 0),
         ("saldo_inicial", "0"),
         ("over30_pct", "100.0001"),
         ("over90_pct", "-0.0001"),
@@ -152,6 +159,9 @@ def test_databricks_writer_escreve_as_tabelas_do_analitico(com_writer):
             "faixa_risco": "medio", "versao_modelo": "workspace.creditpulse.pd_contrato/1",
             "escorado_em": "2026-12-30T08:00:00Z"})
         conn.execute("DELETE FROM serving.pd_contrato WHERE contrato_id = 7")
+        # O recálculo apaga a linha que deixou de existir no grupo.
+        conn.execute("DELETE FROM serving.safra_mensal WHERE safra = '2025-07'")
+        conn.execute("DELETE FROM serving.roll_rate_mensal WHERE mes_referencia = '2025-07'")
         # Tabela de passagem: temporária, sem `CREATE` no schema.
         conn.execute("CREATE TEMP TABLE _stg_pd_contrato (LIKE serving.pd_contrato) "
                      "ON COMMIT DROP")
@@ -162,8 +172,6 @@ def test_databricks_writer_escreve_as_tabelas_do_analitico(com_writer):
     "comando",
     [
         "CREATE TABLE serving._stg_x (id INT)",
-        "DELETE FROM serving.safra_mensal",
-        "DELETE FROM serving.roll_rate_mensal",
         "DELETE FROM serving.carga_diaria",
         "SELECT * FROM serving.posicao_contrato",
         "UPDATE serving.posicao_carteira SET qtd_contratos = 0",

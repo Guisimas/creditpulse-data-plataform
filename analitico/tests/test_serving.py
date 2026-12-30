@@ -139,3 +139,41 @@ def test_sem_dia_novo_conclui_sem_mudar_linha(writer):
     linha = writer.execute("SELECT status, dia_simulado_inicio FROM serving.carga_diaria "
                            "WHERE execucao_id = 'r2'").fetchone()
     assert linha == ("concluida", None)
+
+
+def test_repetir_dia_antigo_nao_volta_o_ponto_de_partida(writer):
+    _carga(writer, "r1", {"safra_mensal": SAFRA}, dias=(date(2026, 1, 1), D), data=D)
+    # Repete um dia antigo (sem ler partição): concluída mais nova, mas de data anterior.
+    _carga(writer, "r2", {"safra_mensal": SAFRA}, dias=None, data=date(2026, 2, 15),
+           versao="workspace.creditpulse.pd_contrato/2")
+    ultima = serving.ultima_concluida(writer)
+    assert ultima.execucao_id == "r1" and ultima.data_referencia == D
+    assert ultima.ultimo_dia_lido == D and ultima.versao_modelo == V1
+
+
+def test_recalculo_apaga_a_linha_que_deixou_de_existir_no_grupo(writer):
+    outro_mes = ("2025-04", "pessoal", "em_dia", "em_dia", 50, Decimal("1000.00"),
+                 Decimal("100.0000"))
+    mob_seguinte = ("2025-04", "pessoal", 5, 120, Decimal("150000.00"), Decimal("13.0000"),
+                    Decimal("9.0000"), Decimal("6.0000"))
+    outra_safra = ("2025-03", "pessoal", 4, 80, Decimal("90000.00"), Decimal("1.0000"),
+                   Decimal("0.5000"), Decimal("0.0000"))
+    _carga(writer, "r1", {"roll_rate_mensal": [*ROLL, outro_mes],
+                          "safra_mensal": [*SAFRA, mob_seguinte, outra_safra]})
+    # O contrato que ia para 1_30 em maio foi curado: a origem em_dia de maio vai toda a em_dia.
+    curado = [("2025-05", "pessoal", "em_dia", "em_dia", 100, Decimal("89000.00"),
+               Decimal("100.0000"))]
+    _, contagens = _carga(writer, "r2", {"roll_rate_mensal": curado, "safra_mensal": SAFRA})
+    assert contagens["roll_rate_mensal"]["apagadas"] == 1
+    (soma,) = writer.execute(
+        "SELECT sum(pct) FROM serving.roll_rate_mensal WHERE mes_referencia = '2025-05' "
+        "AND modalidade = 'pessoal' AND faixa_origem = 'em_dia'").fetchone()
+    assert soma == Decimal("100.0000")
+    meses = {r[0] for r in _tudo(writer, "roll_rate_mensal")}
+    assert meses == {"2025-04", "2025-05"}  # o mês que não veio fica como estava
+    # Safra: MOBs depois do maior recalculado e outras safras não são apagados.
+    assert contagens["safra_mensal"]["apagadas"] == 0
+    assert {(r[0], r[2]) for r in _tudo(writer, "safra_mensal")} == {
+        ("2025-03", 4), ("2025-04", 4), ("2025-04", 5)}
+    _, contagens = _carga(writer, "r3", {"safra_mensal": [mob_seguinte]})
+    assert contagens["safra_mensal"]["apagadas"] == 1  # o MOB 4 da 2025-04 não veio

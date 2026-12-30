@@ -138,7 +138,9 @@ def test_bundle_do_databricks_validado_sem_segredo():
     assert "bundle deploy" not in texto
 
 
-def test_unitarios_tem_java_para_o_pyspark():
-    java = [p for p in CI["jobs"]["unitarios"]["steps"]
+@pytest.mark.parametrize("job", ["unitarios", "integracao"])
+def test_job_tem_java_17_para_o_pyspark(job):
+    # O PySpark 4 não sobe no Java padrão do runner ("getSubject is not supported").
+    java = [p for p in CI["jobs"][job]["steps"]
             if p.get("uses", "").startswith("actions/setup-java")]
     assert java and java[0]["with"]["java-version"] == "17"

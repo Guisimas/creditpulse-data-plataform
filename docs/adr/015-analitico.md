@@ -98,7 +98,12 @@ A carga grava as três tabelas diárias numa transação só: copia as linhas pa
 e faz `INSERT ... ON CONFLICT DO UPDATE ... WHERE ... IS DISTINCT FROM`. Uma linha sem valor novo não
 é tocada, e o horário dela (`calculado_em`, `escorado_em`) fica como estava. As notas da data de
 referência que não vieram na carga são apagadas (a troca de versão do modelo substitui o dia
-inteiro). As tabelas temporárias dispensam dar `CREATE` no schema ao `databricks_writer`.
+inteiro). Na safra e no roll rate, cada grupo recalculado (safra e modalidade até o maior MOB; mês e
+modalidade) é substituído por inteiro: sem isso, uma linha que deixou de existir num recálculo
+(um contrato curado que saiu de um destino) ficaria com o valor antigo, e a soma da origem
+passaria de 100. Por isso o `databricks_writer` tem `DELETE` nas três tabelas diárias, mas não no
+registro das execuções. As tabelas temporárias dispensam dar `CREATE` no schema ao
+`databricks_writer`.
 
 Cada execução tem uma linha em `serving.carga_diaria`: `em_andamento` no início, `concluida` na
 transação dos dados ou `falhou` com o motivo. Uma linha `em_andamento` com mais de 60 min vira

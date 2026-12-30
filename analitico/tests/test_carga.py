@@ -189,3 +189,33 @@ def test_argumentos_do_job(monkeypatch):
     assert carga.main(["--execucao=123", "--forcar-data-referencia="]) == 0
     assert carga.main(["--execucao=124", "--forcar-data-referencia=2025-06-30"]) == 0
     assert chamadas == [("123", None), "fechou", ("124", FIM), "fechou"]
+
+
+def test_sessao_nova_recria_o_estado_que_sobrou_de_outra(spark, conn, banco_serving, capsys):
+    # Sessão anterior: 40 contratos e calendário até setembro, no mesmo estado Delta.
+    velha = HistoricoFake(ate=date(2025, 9, 30))
+    velha.calendario(INICIO, date(2025, 9, 30))
+    for i in range(40):
+        velha.contrato(velha.cliente(uf="SP"), date(2025, 1, 1 + i % 25), prazo=6, produto_id=1)
+    lago_velho, estado = LagoFalso(), EstadoMemoria(spark)
+    _publicar(lago_velho, velha, date(2025, 9, 30))
+    carga.executar(_dep(spark, lago_velho, estado, conn), "velha")
+    # Banco do serving novo (ambiente recriado); o estado do workspace ficou.
+    with psycopg.connect(banco_serving, autocommit=True) as admin:
+        admin.execute("TRUNCATE serving.pd_contrato, serving.safra_mensal, "
+                      "serving.roll_rate_mensal, serving.carga_diaria")
+
+    historico, lago = _historico(), LagoFalso()
+    _publicar(lago, historico, MEIO)
+    resultado = carga.executar(_dep(spark, lago, estado, conn), "nova")
+    assert resultado["data_referencia"] == MEIO  # e não 30/09, da sessão anterior
+    assert resultado["dias"] == (INICIO, MEIO)
+    assert estado.ler("contrato").count() == 36
+    assert '"estado_recriado"' in capsys.readouterr().err
+
+
+def test_repetir_um_dia_sem_carga_concluida_falha(spark, conn):
+    estado = EstadoMemoria(spark)
+    with pytest.raises(ValueError, match="nenhuma carga concluída"):
+        carga.executar(_dep(spark, LagoFalso(), estado, conn), "r1", forcar=MEIO)
+    assert _execucao(conn, "r1")[0] == "falhou"

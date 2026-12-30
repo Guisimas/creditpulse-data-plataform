@@ -19,8 +19,9 @@ CREATE TABLE serving.safra_mensal (
     CONSTRAINT ck_safra_mensal_safra CHECK (safra ~ '^[0-9]{4}-[0-9]{2}$'),
     CONSTRAINT ck_safra_mensal_modalidade CHECK (modalidade IN ('consignado', 'pessoal', 'cartao')),
     CONSTRAINT ck_safra_mensal_mob CHECK (mob >= 0),
-    -- Mínimo de contratos por safra e modalidade (`min_contratos_safra` da carga).
-    CONSTRAINT ck_safra_mensal_qtd_minima CHECK (qtd_contratos >= 30),
+    -- O mínimo de contratos por safra e modalidade é da carga (`min_contratos_safra`, ajustável
+    -- sem migração); aqui, só que a linha tem contrato.
+    CONSTRAINT ck_safra_mensal_qtd_positiva CHECK (qtd_contratos > 0),
     CONSTRAINT ck_safra_mensal_saldo_positivo CHECK (saldo_inicial > 0),
     CONSTRAINT ck_safra_mensal_pct CHECK (
         over30_pct BETWEEN 0 AND 100 AND over60_pct BETWEEN 0 AND 100
@@ -98,8 +99,11 @@ CREATE INDEX ix_carga_diaria_concluida ON serving.carga_diaria (concluida_em DES
 CREATE INDEX ix_pd_contrato_data ON serving.pd_contrato (data_referencia);
 
 -- 5. Permissões. O `databricks_writer` não ganha `CREATE` no schema: as tabelas de passagem da
--- carga são temporárias (`TEMPORARY` no banco). Nada no `oltp`.
-GRANT DELETE ON serving.pd_contrato TO databricks_writer;
+-- carga são temporárias (`TEMPORARY` no banco). `DELETE` só nas tabelas que a carga substitui
+-- por grupo (a linha que deixou de existir sai); o registro das execuções não se apaga. Nada no
+-- `oltp`.
+GRANT DELETE ON serving.pd_contrato, serving.safra_mensal, serving.roll_rate_mensal
+TO databricks_writer;
 GRANT SELECT, INSERT, UPDATE ON
     serving.safra_mensal,
     serving.roll_rate_mensal,

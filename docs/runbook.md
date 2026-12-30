@@ -168,20 +168,22 @@ carga muda no painel e o alerta normaliza. Nenhuma regra `databricks-carga-*` ab
 ## Regra ampla esquecida
 
 **Sintoma**: o alerta "Regra ampla esquecida" dispara: o orquestrador registrou a regra
-`databricks-carga-*` (de `0.0.0.0` a `255.255.255.255`) como aberta há mais de 70 min. Uma carga dura
-no máximo 60 min e a regra fecha ao fim; aberta assim, o orquestrador morreu no meio.
+`databricks-carga-*` (de `0.0.0.0` a `255.255.255.255`) como aberta há mais de 70 min, ou registrou que
+não conseguiu apagá-la (`falha_ao_fechar`, alerta na hora). Uma carga dura no máximo 60 min e a regra
+fecha ao fim; aberta assim, o orquestrador morreu no meio ou o Azure recusou a exclusão.
 
 **Impacto**: o Postgres aceita conexão de qualquer IP. Ainda exige TLS e senha, e o
 `databricks_writer` só escreve nas tabelas diárias do `serving`, mas a exposição é maior que o normal.
 
 **Diagnóstico**: `make carga-status` lista as regras abertas e os runs ativos;
-`observability/.estado/firewall.json` diz qual regra e desde quando.
+`observability/.estado/firewall.json` diz qual regra, desde quando e, na falha ao fechar, o tipo do
+erro; o log da carga (`firewall_nao_fechado`) traz a mensagem.
 
 **Ação**: com nenhum run da carga ativo, `make firewall-fechar-sobra`. Com um run ativo, espere o fim
 dele (prazo de 60 min) ou cancele no Databricks, e então feche.
 
-**Confirmação**: `make carga-status` sem regra `databricks-carga-*` e o alerta normaliza na coleta
-seguinte. A próxima `make carga-diaria` também fecha qualquer sobra antes de abrir.
+**Confirmação**: `make carga-status` sem regra `databricks-carga-*`; o `make firewall-fechar-sobra`
+registra a regra como fechada no estado e o alerta normaliza na coleta seguinte. A próxima `make carga-diaria` também fecha qualquer sobra antes de abrir.
 
 **Escalada**: a regra volta a aparecer sem carga rodando, ou o comando falha com 403 (credencial do
 firewall vencida ou sem papel).

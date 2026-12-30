@@ -145,8 +145,9 @@ def test_regra_ampla_esquecida_aberta_pelo_arquivo_do_orquestrador(estado, tmp_p
     agora = datetime(2026, 12, 30, 9, 0, tzinfo=UTC)
     assert coletas.ler_firewall(agora)[0].valor == 0  # sem o arquivo
     arquivo = tmp_path / "firewall.json"
+    # Exclusão que falhou alerta na hora: a regra pode estar aberta para a internet inteira.
     for minutos, status, valor in ((30, "aberta", 0), (70, "aberta", 0), (71, "aberta", 1),
-                                   (300, "fechada", 0)):
+                                   (300, "fechada", 0), (1, "falha_ao_fechar", 1)):
         gravar_estado(arquivo, {"regra": "databricks-carga-202612300800", "status": status,
                                 "aberta_em": (agora - timedelta(minutes=minutos)).isoformat(),
                                 "fechada_em": None})

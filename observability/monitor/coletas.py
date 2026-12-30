@@ -315,11 +315,13 @@ LIMITE_REGRA_ABERTA = timedelta(minutes=70)
 
 def ler_firewall(agora: datetime) -> list[Amostra]:
     """1 se o orquestrador deixou a regra ampla aberta há mais de 70 min (inclusive quando morreu
-    sem fechar); sem o arquivo, 0. Nenhuma credencial do Azure no monitor."""
+    sem fechar) ou se a exclusão da regra falhou (na hora); sem o arquivo, 0. Nenhuma credencial
+    do Azure no monitor."""
     dados = sessao.ler_estado("firewall") or {}
     aberta_em = dados.get("aberta_em")
-    esquecida = dados.get("status") == "aberta" and aberta_em is not None and (
-        agora - datetime.fromisoformat(aberta_em) > LIMITE_REGRA_ABERTA)
+    esquecida = dados.get("status") == "falha_ao_fechar" or (
+        dados.get("status") == "aberta" and aberta_em is not None
+        and agora - datetime.fromisoformat(aberta_em) > LIMITE_REGRA_ABERTA)
     return [Amostra("creditpulse_firewall_regra_ampla_aberta", int(esquecida))]
 
 

@@ -35,6 +35,8 @@ def ler(caminho: str | Path | None = None) -> Config:
     cortes = tuple(float(c) for c in dados.get("cortes_risco", Config.cortes_risco))
     if len(cortes) != 2 or not 0 < cortes[0] < cortes[1] < 1:
         raise ConfigInvalida("cortes_risco precisa de dois valores crescentes entre 0 e 1")
+    if int(dados.get("min_contratos_safra", Config.min_contratos_safra)) < 1:
+        raise ConfigInvalida("min_contratos_safra precisa ser pelo menos 1")
     fracao = float(dados.get("fracao_datas_treino", Config.fracao_datas_treino))
     if not 0 < fracao < 1:
         raise ConfigInvalida("fracao_datas_treino precisa estar entre 0 e 1")

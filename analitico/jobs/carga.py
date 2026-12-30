@@ -3,7 +3,8 @@
 Passos:
 1. registra a execução como `em_andamento` em `serving.carga_diaria`;
 2. carrega o modelo do alias `em_uso` (sem ele, falha antes de gravar qualquer tabela);
-3. lê as partições confirmadas depois do último dia processado e aplica no estado;
+3. lê as partições confirmadas depois do último dia processado e aplica no estado (sem nenhuma
+   carga concluída no `serving`, sessão nova: recria o estado e lê tudo);
 4. calcula as três tabelas na data de referência (o último dia fechado do calendário) e grava
    tudo, com a conclusão da execução, numa transação só.
 
@@ -89,12 +90,21 @@ def executar(dep: Dependencias, execucao_id: str, forcar: date | None = None) ->
     inicio = time.monotonic()
     iniciada_em = serving.iniciar(dep.conn, execucao_id)
     anterior = serving.ultima_concluida(dep.conn)
-    ultimo = anterior.data_referencia if anterior else None
+    ultimo = (anterior.ultimo_dia_lido or anterior.data_referencia) if anterior else None
     log.info("carga_inicio", execucao_id=execucao_id,
              dia_real=iniciada_em.astimezone(BRASILIA).date().isoformat(),
              ultimo_dia_processado=ultimo.isoformat() if ultimo else None)
     try:
         em_uso = dep.registro.carregar()
+        if anterior is None and forcar is not None:
+            raise ValueError("nenhuma carga concluída nesta sessão: rode a carga normal antes de "
+                             "repetir um dia")
+        if anterior is None:
+            # Serving sem carga concluída: sessão nova. O estado Delta pode ter sobrado de uma
+            # sessão anterior (contratos de outro banco, calendário com dias que esta sessão
+            # não tem): recomeça do zero e lê todas as partições.
+            dep.estado.recriar()
+            log.info("estado_recriado", execucao_id=execucao_id)
         if forcar is not None:
             dias = None
             fechado = escoragem.data_referencia(dep.estado.ler("calendario_operacional"))

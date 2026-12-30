@@ -13,7 +13,9 @@ Uso: `python -m analitico.orquestrar <subcomando>`:
 - `agendar --hora HH:MM | --remover`: a linha do `cron` da VM, no horário de Brasília.
 
 O orquestrador não escreve no banco. O estado da regra vai para `observability/.estado/
-firewall.json`, que o monitor lê para alertar sobre regra esquecida aberta.
+firewall.json` (`aberta` antes de criar, `fechada` só depois de apagar, `falha_ao_fechar` se a
+exclusão falhou), que o monitor lê para alertar sobre regra esquecida aberta. Uma trava em
+`observability/.estado/carga.lock` impede duas cargas ao mesmo tempo nesta máquina.
 Saída: 0 sucesso, 1 o job falhou ou passou do prazo, 2 pré-condição (nada foi disparado).
 """
 
@@ -24,7 +26,8 @@ import json
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -79,10 +82,16 @@ class FirewallArm:
     """Regras do firewall do Flexible Server pela API do Azure Resource Manager."""
 
     def __init__(self, assinatura: str, servidor: str, tenant: str, cliente: str, segredo: str,
-                 grupo: str = RG_AMBIENTE) -> None:
-        from azure.identity import ClientSecretCredential
+                 grupo: str = RG_AMBIENTE, *, transporte: Any = None, credencial: Any = None,
+                 dormir: Callable[[float], None] = time.sleep, prazo_s: float = 600) -> None:
+        if credencial is None:
+            from azure.identity import ClientSecretCredential
 
-        self._credencial = ClientSecretCredential(tenant, cliente, segredo)
+            credencial = ClientSecretCredential(tenant, cliente, segredo)
+        self._credencial = credencial
+        self._transporte = transporte
+        self._dormir = dormir
+        self._prazo_s = prazo_s
         self._base = (f"https://management.azure.com/subscriptions/{assinatura}/resourceGroups/"
                       f"{grupo}/providers/Microsoft.DBforPostgreSQL/flexibleServers/{servidor}/"
                       "firewallRules")
@@ -92,25 +101,22 @@ class FirewallArm:
 
         token = self._credencial.get_token("https://management.azure.com/.default").token
         return httpx.Client(headers={"Authorization": f"Bearer {token}"}, timeout=60,
-                            params={"api-version": API_PG})
+                            params={"api-version": API_PG}, transport=self._transporte)
 
-    def _esperar(self, http: Any, resposta: Any) -> None:
-        resposta.raise_for_status()
-        operacao = resposta.headers.get("Azure-AsyncOperation") or resposta.headers.get("Location")
-        if resposta.status_code not in (201, 202) or not operacao:
-            return
-        limite = time.monotonic() + 600
-        while time.monotonic() < limite:
-            time.sleep(5)
-            estado = http.get(operacao, params={})
-            estado.raise_for_status()
-            status = (estado.json() or {}).get("status", "Succeeded") if estado.content else \
-                "Succeeded"
-            if status in ("Succeeded", "Failed", "Canceled"):
-                if status != "Succeeded":
-                    raise RuntimeError(f"operação no firewall terminou como {status}")
+    def _esperar_regra(self, http: Any, nome: str, existir: bool) -> None:
+        """Espera a própria regra aparecer (ou sumir). A operação assíncrona que o ARM devolve fica
+        no escopo da região, fora do papel do orquestrador, que só tem acesso ao servidor."""
+        limite = time.monotonic() + self._prazo_s
+        while True:
+            resposta = http.get(f"{self._base}/{nome}")
+            if resposta.status_code != 404:
+                resposta.raise_for_status()
+            if (resposta.status_code == 200) == existir:
                 return
-        raise TimeoutError("operação no firewall sem resposta em 10 min")
+            if time.monotonic() >= limite:
+                raise TimeoutError(f"regra {nome} não {'apareceu' if existir else 'sumiu'} em "
+                                   f"{int(self._prazo_s // 60)} min")
+            self._dormir(5)
 
     def listar(self) -> list[str]:
         with self._http() as http:
@@ -121,14 +127,15 @@ class FirewallArm:
     def criar(self, nome: str) -> None:
         corpo = {"properties": {"startIpAddress": "0.0.0.0", "endIpAddress": "255.255.255.255"}}
         with self._http() as http:
-            self._esperar(http, http.put(f"{self._base}/{nome}", json=corpo))
+            http.put(f"{self._base}/{nome}", json=corpo).raise_for_status()
+            self._esperar_regra(http, nome, existir=True)
 
     def apagar(self, nome: str) -> None:
         with self._http() as http:
             resposta = http.delete(f"{self._base}/{nome}")
-            if resposta.status_code == 404:
-                return
-            self._esperar(http, resposta)
+            if resposta.status_code != 404:
+                resposta.raise_for_status()
+            self._esperar_regra(http, nome, existir=False)
 
 
 class JobsDatabricks:
@@ -170,11 +177,19 @@ def gravar_estado(arquivo: Path, dados: Mapping[str, Any]) -> None:
     temporario.replace(arquivo)
 
 
-def fechar_sobra(firewall: Firewall) -> list[str]:
+def fechar_sobra(firewall: Firewall, arquivo: Path | None = None,
+                 agora: Callable[[], datetime] = lambda: datetime.now(UTC)) -> list[str]:
+    """Apaga as regras `databricks-carga-*`. Com `arquivo`, registra a regra como fechada se o
+    estado dizia aberta ou falha ao fechar (o alerta normaliza)."""
     sobras = [r for r in firewall.listar() if r.startswith(PREFIXO_REGRA)]
     for regra in sobras:
         firewall.apagar(regra)
         log.aviso("firewall_sobra_fechada", regra=regra)
+    if arquivo is not None and arquivo.exists():
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        if dados.get("status") in ("aberta", "falha_ao_fechar"):
+            gravar_estado(arquivo, {**dados, "status": "fechada", "erro": None,
+                                    "fechada_em": agora().isoformat()})
     return sobras
 
 
@@ -192,6 +207,35 @@ def esperar(jobs: Jobs, run_id: int, prazo_s: float, relogio: Callable[[], float
         dormir(INTERVALO_S)
 
 
+@contextmanager
+def trava(caminho: Path) -> Iterator[None]:
+    """Uma carga por vez nesta máquina (manual e `cron` juntos): o segundo sai com pré-condição.
+    O sistema solta a trava quando o processo termina, mesmo morto."""
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    arquivo = caminho.open("a+")
+    try:
+        try:
+            import fcntl
+
+            fcntl.flock(arquivo.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            soltar = lambda: fcntl.flock(arquivo.fileno(), fcntl.LOCK_UN)  # noqa: E731
+        except ImportError:  # Windows: só nos testes locais
+            import msvcrt
+
+            arquivo.seek(0)
+            msvcrt.locking(arquivo.fileno(), msvcrt.LK_NBLCK, 1)
+            soltar = lambda: (arquivo.seek(0), msvcrt.locking(  # noqa: E731
+                arquivo.fileno(), msvcrt.LK_UNLCK, 1))
+    except OSError as erro:
+        arquivo.close()
+        raise PreCondicao("outra carga em andamento nesta máquina: espere ela terminar") from erro
+    try:
+        yield
+    finally:
+        soltar()
+        arquivo.close()
+
+
 def _recusar_se_ativo(jobs: Jobs, job_id: int, nome: str) -> None:
     ativos = jobs.runs_ativos(job_id)
     if ativos:
@@ -206,6 +250,14 @@ def carga(env: Mapping[str, str], firewall: Firewall, jobs: Jobs, *,
     if env.get("CARGA_PAUSADA") == "1":
         log.info("carga_pausada", dia_real=agora().astimezone(BRASILIA).date().isoformat())
         return 0
+    with trava(arquivo.with_name("carga.lock")):
+        return _carga(firewall, jobs, relogio=relogio, agora=agora, dormir=dormir,
+                      arquivo=arquivo, prazo_s=prazo_s, forcar=forcar)
+
+
+def _carga(firewall: Firewall, jobs: Jobs, *, relogio: Callable[[], float],
+           agora: Callable[[], datetime], dormir: Callable[[float], None], arquivo: Path,
+           prazo_s: float, forcar: str | None) -> int:
     job_id = jobs.id_do_job(JOB_CARGA)
     _recusar_se_ativo(jobs, job_id, JOB_CARGA)
     fechar_sobra(firewall)
@@ -216,10 +268,11 @@ def carga(env: Mapping[str, str], firewall: Firewall, jobs: Jobs, *,
     fim: Fim | None = None
     restantes: list[str] = []
     try:
-        firewall.criar(regra)
+        # Gravado antes de criar: se o processo morrer no meio, o monitor ainda vê a regra.
         aberta_em = agora()
         gravar_estado(arquivo, {"regra": regra, "status": "aberta",
                                 "aberta_em": aberta_em.isoformat(), "fechada_em": None})
+        firewall.criar(regra)
         log.info("firewall_aberto", regra=regra)
         # Repetir um dia (sem ler partição nova) também escreve no banco: precisa da regra.
         run_id = jobs.disparar(job_id, {"forcar_data_referencia": forcar} if forcar else {})
@@ -231,14 +284,20 @@ def carga(env: Mapping[str, str], firewall: Firewall, jobs: Jobs, *,
             log.erro("job_cancelado", run_id=run_id)
         raise
     finally:
+        aberta = aberta_em.isoformat() if aberta_em else None
         try:
             firewall.apagar(regra)
             restantes = fechar_sobra(firewall)
-        finally:
-            segundos = round(relogio() - inicio, 1)
-            gravar_estado(arquivo, {"regra": regra, "status": "fechada",
-                                    "aberta_em": aberta_em.isoformat() if aberta_em else None,
-                                    "fechada_em": agora().isoformat()})
+        except BaseException as erro:
+            # A regra pode continuar aberta: o monitor alerta na hora por este estado.
+            gravar_estado(arquivo, {"regra": regra, "status": "falha_ao_fechar",
+                                    "aberta_em": aberta, "fechada_em": None,
+                                    "erro": type(erro).__name__})
+            log.erro("firewall_nao_fechado", f"{type(erro).__name__}: {erro}"[:300], regra=regra)
+            raise
+        segundos = round(relogio() - inicio, 1)
+        gravar_estado(arquivo, {"regra": regra, "status": "fechada", "aberta_em": aberta,
+                                "fechada_em": agora().isoformat()})
         log.info("firewall_fechado", regra=regra, segundos_aberta=segundos,
                  sobras_fechadas=len(restantes))
     ok = fim.resultado == "SUCCESS"
@@ -398,7 +457,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.comando == "treino":
             return treino(montar_jobs(env), args.confirmar)
         if args.comando == "fechar-sobra":
-            fechar_sobra(montar_firewall(env))
+            fechar_sobra(montar_firewall(env), ARQUIVO_ESTADO)
             return 0
         if args.comando == "agendar":
             agendar(args.hora, args.remover, _crontab_ler, _crontab_gravar)

@@ -4,8 +4,10 @@ Numa transação só: cada tabela recebe as linhas numa tabela temporária (`_st
 `CREATE` no schema) por `COPY`, e depois `INSERT ... ON CONFLICT DO UPDATE ... WHERE ... IS
 DISTINCT FROM`. Uma linha sem valor novo não é tocada, e o horário dela (`calculado_em`,
 `escorado_em`) fica como estava. As notas da data de referência que não vieram na carga são
-apagadas: a troca de versão do modelo substitui o dia inteiro. Por último, o registro da execução
-passa a `concluida`. Um erro no meio desfaz tudo.
+apagadas: a troca de versão do modelo substitui o dia inteiro. Na safra e no roll rate, cada grupo
+recalculado (safra e modalidade até o maior MOB; mês e modalidade) é substituído por inteiro: uma
+linha que deixou de existir é apagada, e a soma de cada origem do roll rate continua 100. Por
+último, o registro da execução passa a `concluida`. Um erro no meio desfaz tudo.
 
 O registro (`serving.carga_diaria`) tem um escritor só, o job: `em_andamento` numa transação própria
 no início, `concluida` junto com os dados, `falhou` com o motivo nas falhas tratadas. Uma execução
@@ -36,6 +38,12 @@ class TabelaDiaria:
     chave: tuple[str, ...]
     valores: tuple[str, ...]
     horario: str
+    # O recálculo cobre por inteiro cada grupo destas colunas que veio na carga: uma linha do grupo
+    # que não veio deixou de existir e é apagada.
+    escopo: tuple[str, ...] = ()
+    # Na safra, só até o maior MOB recalculado do grupo (repetir um dia antigo não apaga os
+    # MOBs seguintes).
+    ate: str | None = None
 
     @property
     def colunas(self) -> tuple[str, ...]:
@@ -49,20 +57,25 @@ TABELAS_DIARIAS = {
                      ("pd", "faixa_risco", "versao_modelo"), "escorado_em"),
         TabelaDiaria("safra_mensal", ("safra", "modalidade", "mob"),
                      ("qtd_contratos", "saldo_inicial", "over30_pct", "over60_pct", "over90_pct"),
-                     "calculado_em"),
+                     "calculado_em", escopo=("safra", "modalidade"), ate="mob"),
         TabelaDiaria("roll_rate_mensal",
                      ("mes_referencia", "modalidade", "faixa_origem", "faixa_destino"),
-                     ("qtd_contratos", "saldo", "pct"), "calculado_em"),
+                     ("qtd_contratos", "saldo", "pct"), "calculado_em",
+                     escopo=("mes_referencia", "modalidade")),
     )
 }
 
 
 @dataclass(frozen=True)
 class Concluida:
+    """A execução concluída de data de referência mais recente, e o último dia simulado já lido
+    por qualquer execução concluída (o ponto de partida da leitura seguinte)."""
+
     execucao_id: str
     data_referencia: date
     dia_simulado_fim: date | None
     versao_modelo: str | None
+    ultimo_dia_lido: date | None = None
 
 
 def conectar(host: str, banco: str, usuario: str, senha: str, porta: int = 5432,
@@ -96,10 +109,13 @@ def iniciar(conn: psycopg.Connection, execucao_id: str) -> datetime:
 
 
 def ultima_concluida(conn: psycopg.Connection) -> Concluida | None:
+    # Pela data de referência, e não pela conclusão: repetir um dia antigo não volta o ponto de
+    # partida nem a data que a carga sem dia novo mantém.
     linha = conn.execute(
-        "SELECT execucao_id, data_referencia, dia_simulado_fim, versao_modelo "
+        "SELECT execucao_id, data_referencia, dia_simulado_fim, versao_modelo, "
+        "(SELECT max(dia_simulado_fim) FROM serving.carga_diaria WHERE status = 'concluida') "
         "FROM serving.carga_diaria WHERE status = 'concluida' "
-        "ORDER BY concluida_em DESC LIMIT 1").fetchone()
+        "ORDER BY data_referencia DESC, concluida_em DESC LIMIT 1").fetchone()
     conn.commit()
     return Concluida(*linha) if linha else None
 
@@ -159,6 +175,23 @@ def _apagar_notas_ausentes(conn: psycopg.Connection, data_referencia: date) -> i
     ).rowcount
 
 
+def _apagar_ausentes_do_escopo(conn: psycopg.Connection, tabela: TabelaDiaria) -> int:
+    def iguais(colunas: Sequence[str], a: str, b: str) -> sql.Composable:
+        return sql.SQL(" AND ").join(
+            sql.SQL("{}.{} = {}.{}").format(sql.Identifier(a), sql.Identifier(c),
+                                            sql.Identifier(b), sql.Identifier(c))
+            for c in colunas)
+
+    limite = sql.SQL(" AND s.{c} >= d.{c}").format(c=sql.Identifier(tabela.ate)) \
+        if tabela.ate else sql.SQL("")
+    return conn.execute(sql.SQL(
+        "DELETE FROM {destino} AS d WHERE EXISTS (SELECT 1 FROM {stg} AS s WHERE {escopo}{limite})"
+        " AND NOT EXISTS (SELECT 1 FROM {stg} AS s WHERE {chave})"
+    ).format(destino=sql.Identifier("serving", tabela.nome),
+             stg=sql.Identifier(f"_stg_{tabela.nome}"), escopo=iguais(tabela.escopo, "s", "d"),
+             limite=limite, chave=iguais(tabela.chave, "s", "d"))).rowcount
+
+
 def gravar(
     conn: psycopg.Connection,
     execucao_id: str,
@@ -179,7 +212,8 @@ def gravar(
             tabela = TABELAS_DIARIAS[nome]
             total = _copiar(conn, tabela, dados, iniciada_em)
             inseridas, atualizadas = _mesclar(conn, tabela)
-            apagadas = _apagar_notas_ausentes(conn, data_referencia) if nome == "pd_contrato" else 0
+            apagadas = (_apagar_notas_ausentes(conn, data_referencia) if nome == "pd_contrato"
+                        else _apagar_ausentes_do_escopo(conn, tabela))
             contagens[nome] = {"inseridas": inseridas, "atualizadas": atualizadas,
                                "intactas": total - inseridas - atualizadas, "apagadas": apagadas}
         concluiu = conn.execute(
