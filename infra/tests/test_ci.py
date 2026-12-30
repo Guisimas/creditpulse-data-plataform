@@ -126,3 +126,19 @@ def test_plano_so_roda_neste_repositorio_e_com_actions_fixadas():
     assert actions and all(re.search(r"@[0-9a-f]{40}$", a) for a in actions)
     assert not any("upload-artifact" in a for a in actions)
     assert not plano.get("continue-on-error")
+
+
+def test_bundle_do_databricks_validado_sem_segredo():
+    """O CI valida o bundle contra o schema (sem login) e nunca recebe token do Databricks."""
+    passos = CI["jobs"]["unitarios"]["steps"]
+    assert "uv run python -m analitico.bundle --conferir" in [p.get("run") for p in passos]
+    assert any(p.get("uses", "").startswith("databricks/setup-cli") for p in passos)
+    texto = (RAIZ / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "DATABRICKS_TOKEN" not in texto and "DATABRICKS_HOST" not in texto
+    assert "bundle deploy" not in texto
+
+
+def test_unitarios_tem_java_para_o_pyspark():
+    java = [p for p in CI["jobs"]["unitarios"]["steps"]
+            if p.get("uses", "").startswith("actions/setup-java")]
+    assert java and java[0]["with"]["java-version"] == "17"

@@ -26,6 +26,7 @@ CONTRATO = {
     "conector_parado": ("lt", 1, "1m", "Alerting", "conector-parado"),
     "dlq_alta": ("gt", 0.5, "0s", "NoData", "dlq-crescendo"),
     "carga_diaria_atrasada": ("gte", 1, "0s", "NoData", "carga-diaria-atrasada"),
+    "regra_ampla_esquecida": ("gte", 1, "0s", "NoData", "regra-ampla-esquecida"),
     "slot_crescendo": ("gte", LIMITE_AVISO, "1m", "NoData", "slot-de-replicacao"),
     "job_fora": ("lt", len(ATIVOS), "1m", "Alerting", "job-do-flink"),
     "checkpoint_atrasado": ("gt", 60, "30s", "NoData", "job-do-flink"),
@@ -54,7 +55,7 @@ def test_alerta_segue_o_contrato(uid):
     assert ancora in _ancoras()
 
 
-def test_sao_exatamente_os_sete_alertas():
+def test_sao_exatamente_os_oito_alertas():
     assert set(regras()) == set(CONTRATO)
 
 
@@ -84,7 +85,8 @@ INFORMATIVOS = (
     "Idade de cada tabela", "Jobs do Flink", "Idade do último checkpoint", "Reinícios dos jobs",
     "Conector do Debezium", "WAL retido", "Relay dos alertas", "Metaspace", "Respondendo",
     "Coleta do monitor", "Replay", "Última gravação no oltp", "Envios da Function",
-    "Estado dos alertas",
+    "Estado dos alertas", "Horário da última carga", "Estado da última carga",
+    "Dias processados na última carga", "Regra ampla do firewall",
 )
 
 
@@ -116,7 +118,8 @@ def test_ausencia_de_dado_nunca_parece_valor_bom():
 def test_painel_e_alerta_usam_o_mesmo_numero():
     for uid, titulo in (("lag_alto", "Lag do Flink"), ("dlq_alta", "Taxa de DLQ"),
                         ("conector_parado", "Conector do Debezium"),
-                        ("carga_diaria_atrasada", "Carga diária"), ("job_fora", "Jobs no ar")):
+                        ("carga_diaria_atrasada", "Carga diária"), ("job_fora", "Jobs no ar"),
+                        ("regra_ampla_esquecida", "Regra ampla do firewall")):
         assert expressao(regras()[uid]) == painel(titulo)["targets"][0]["expr"], uid
 
 

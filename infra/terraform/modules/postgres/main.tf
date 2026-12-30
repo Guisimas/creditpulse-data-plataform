@@ -117,6 +117,15 @@ output "host" {
   value = azurerm_postgresql_flexible_server.this.fqdn
 }
 
+# Fase 6: o papel do firewall vale só neste servidor.
+output "id" {
+  value = azurerm_postgresql_flexible_server.this.id
+}
+
+output "nome" {
+  value = azurerm_postgresql_flexible_server.this.name
+}
+
 output "admin_usuario" {
   value = azurerm_postgresql_flexible_server.this.administrator_login
 }

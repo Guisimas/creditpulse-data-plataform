@@ -391,6 +391,68 @@ make chaos CASO=1                    # derruba uma parte e prova que nada se per
   operador. O pipeline tem 10 minutos para voltar sozinho, e o relatório vai para
   `docs/evidencias/fase-5/`.
 
+## Roteiro da fase 6 — Analítico
+
+Um caminho de lote ao lado do streaming: o Databricks (Free Edition, serverless) lê o histórico em
+Parquet do data lake, mantém o estado das tabelas em Delta e grava no `serving` a curva de safra
+(`safra_mensal`), o roll rate (`roll_rate_mensal`) e a probabilidade de inadimplência de cada
+contrato (`pd_contrato`). O Power BI ganha as páginas Safras, Roll rate e Risco, e a API passa a
+devolver o PD do dia. Fórmulas em [`docs/metricas.md`](docs/metricas.md); decisões no
+[ADR 015](docs/adr/015-analitico.md).
+
+> **Dados sintéticos.** Toda a carteira vem do simulador, que piora de propósito a safra de
+> abril de 2025. As métricas do modelo (AUC, Gini, calibração) medem o quanto ele reencontra os
+> padrões que o simulador criou; não dizem nada sobre crédito de verdade.
+
+### 1. Workspace e publicação
+
+`DATABRICKS_HOST` e `DATABRICKS_TOKEN` (token pessoal do workspace) vão à mão no `.env`, antes do
+bloco gerado. Depois do `make infra-up`, `make env` e `make migrate`:
+
+```sh
+make analitico-segredos    # copia do Key Vault para o secret scope `creditpulse` do workspace
+make analitico-publicar    # monta o wheel do pacote `analitico` e publica os dois jobs (bundle)
+```
+
+O CI só valida o bundle contra o schema da CLI (`make analitico-conferir-bundle`, sem login);
+nenhum token do Databricks fica no GitHub, e o deploy é por este comando local.
+
+### 2. Treinar o modelo
+
+```sh
+make treino-pd               # só as datas de treino e teste e os retratos por data
+make treino-pd CONFIRMAR=1   # treina, registra no MLflow e, se vencer, move o alias `em_uso`
+```
+
+Regressão logística (base) contra árvores com gradient boosting, divisão por data (as mais antigas
+no treino). O modelo de árvores só é promovido com AUC maior que o da base. São precisos pelo
+menos 3 fins de mês com 12 meses completos depois deles: o histórico de 2025 mais umas 2 h ao vivo.
+
+### 3. Carga diária e agendamento
+
+```sh
+make carga-diaria                    # abre a regra do firewall, roda o job, fecha a regra
+make carga-diaria FORCAR=2025-06-30  # recalcula esse dia sem ler partição nova
+make carga-status                    # últimas execuções, runs ativos, regras abertas, modelo em uso
+make carga-agendar HORA=05:00        # na VM: todo dia às 5h de Brasília pelo cron
+make carga-desagendar
+```
+
+O Postgres só aceita o Databricks durante a carga: o orquestrador cria uma regra ampla, dispara o
+job, espera até 60 min e apaga a regra no fim, inclusive em falha e Ctrl+C. Uma regra esquecida
+aberta dispara o alerta "Regra ampla esquecida"; `make firewall-fechar-sobra` apaga as sobras, e o
+`make infra-down` também. `CARGA_PAUSADA=1` no `.env` suspende as cargas; `CARGA_DIARIA_INICIO`
+liga a cobrança do alerta "Carga diária atrasada" (8h de Brasília).
+
+### 4. Conferir
+
+```sh
+make safra-conferir SAFRAS=3   # over90 de safras sorteadas, recalculado por SQL no banco transacional
+make roll-rate-conferir        # cada origem soma 100%
+make pd-conferir               # toda versão de modelo no serving está registrada no catálogo
+make analitico-retrato SAIDA=a.json && make analitico-comparar A=a.json B=b.json
+```
+
 ## Qualidade e segurança
 
 ```sh
@@ -426,6 +488,8 @@ e a varredura de segredos. Sem Docker, use `uv run pytest -m "not integracao"`. 
 | `api/` | API de risco (`/v1`), contrato OpenAPI e medição de carga |
 | `alert_relay/` | Relay dos alertas para o Event Grid, reenvio e medição do tempo de entrega |
 | `functions/alertas/` | Azure Function que envia os alertas ao canal e marca o envio |
+| `analitico/` | Caminho analítico: leitura do histórico, estado Delta, safra, roll rate, modelo de PD, jobs, orquestrador da VM e conferências |
+| `databricks/` | Bundle dos jobs (`databricks.yml`) e parâmetros da carga (`config/carga.toml`) |
 | `powerbi/` | Medidas DAX do relatório |
 | `docker/consumo/` | Imagem da API e do relay |
 | `docs/adr/` | Decisões de arquitetura |
@@ -434,6 +498,7 @@ e a varredura de segredos. Sem Docker, use `uv run pytest -m "not integracao"`. 
 | `docs/evidencias/fase-3/` | Evidências dos critérios da fase 3 |
 | `docs/evidencias/fase-4/` | Evidências dos critérios da fase 4 |
 | `docs/evidencias/fase-5/` | Evidências dos critérios da fase 5 |
+| `docs/evidencias/fase-6/` | Evidências dos critérios da fase 6 |
 | `spikes/` | Fase 0 (validação de viabilidade) |
 
 ## Fase 0 — validação de viabilidade

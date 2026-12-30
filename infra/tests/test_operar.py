@@ -26,6 +26,11 @@ SAIDAS = {
     "relay_sp_client_id": "22222222-2222-3333-4444-555555555555",
     "relay_sp_tenant_id": "00000000-0000-0000-0000-000000000001",
     "relay_sp_vencimento": "2099-01-01T00:00:00Z",
+    "pg_servidor": "psql-creditpulse-abc123",
+    "analitico_sp_client_id": "33333333-2222-3333-4444-555555555555",
+    "analitico_sp_vencimento": "2099-01-01T00:00:00Z",
+    "firewall_sp_client_id": "44444444-2222-3333-4444-555555555555",
+    "firewall_sp_vencimento": "2099-01-01T00:00:00Z",
 }
 SEGREDOS = {
     "pg-admin-senha": "Adm1n-segredo_XYZ",
@@ -38,6 +43,9 @@ SEGREDOS = {
     "pg-alerta-envio-senha": "Al3rt-segredo_XYZ",
     "api-chave-demo": "chave-demo-de-teste_XYZ",
     "relay-sp-segredo": "Relay-segredo~XYZ",
+    "pg-databricks-senha": "Dbx-segredo_XYZ",
+    "analitico-sp-segredo": "Analitico-segredo~XYZ",
+    "firewall-sp-segredo": "Firewall-segredo~XYZ",
 }
 WEBHOOK = "https://discord.com/api/webhooks/123456789/token-de-teste_abc"
 
@@ -142,6 +150,15 @@ def test_env_preserva_operador_e_grava_gerados(tmp_path: Path):
     assert valores["RELAY_SP_CLIENT_ID"] == SAIDAS["relay_sp_client_id"]
     assert valores["RELAY_SP_TENANT_ID"] == SAIDAS["relay_sp_tenant_id"]
     assert valores["RELAY_SP_CLIENT_SECRET"] == SEGREDOS["relay-sp-segredo"]
+    # Fase 6: escritor do analítico, leitura do data lake e firewall da carga.
+    assert valores["PG_SERVIDOR"] == SAIDAS["pg_servidor"]
+    assert valores["PG_DATABRICKS_SENHA"] == SEGREDOS["pg-databricks-senha"]
+    assert valores["ANALITICO_CLIENTE_ID"] == SAIDAS["analitico_sp_client_id"]
+    assert valores["ANALITICO_TENANT_ID"] == SAIDAS["flink_sp_tenant_id"]
+    assert valores["ANALITICO_SEGREDO"] == SEGREDOS["analitico-sp-segredo"]
+    assert valores["FIREWALL_CLIENTE_ID"] == SAIDAS["firewall_sp_client_id"]
+    assert valores["FIREWALL_TENANT_ID"] == SAIDAS["flink_sp_tenant_id"]
+    assert valores["FIREWALL_SEGREDO"] == SEGREDOS["firewall-sp-segredo"]
 
 
 def test_env_reescrito_duas_vezes_fica_igual(tmp_path: Path):
@@ -351,3 +368,39 @@ def test_trocar_recusa_segredo_desconhecido_e_fora_do_up(monkeypatch):
     assert operar.main(["up", "--trocar", "admin"]) == 2
     assert operar.main(["env", "--trocar", "api"]) == 2
     assert operar.alvos_troca(None) == []
+
+
+def test_down_fecha_as_regras_da_carga_antes_do_destroy(monkeypatch):
+    ordem = []
+    monkeypatch.setattr("analitico.segredos.ler_env", lambda: {"FIREWALL_SEGREDO": "x"})
+    monkeypatch.setattr("analitico.orquestrar.montar_firewall", lambda env: "firewall")
+    monkeypatch.setattr("analitico.orquestrar.fechar_sobra",
+                        lambda fw: ordem.append(("fechar", fw)))
+
+    def preparar():
+        ordem.append(("destroy",))
+        raise operar.PreCondicao("parar aqui")
+
+    monkeypatch.setattr(operar, "_preparar_ambiente", preparar)
+    with pytest.raises(operar.PreCondicao):
+        operar.down()
+    assert ordem == [("fechar", "firewall"), ("destroy",)]
+
+
+def test_down_sem_credencial_do_firewall_so_avisa(monkeypatch, capsys):
+    from analitico import orquestrar
+
+    def sem_credencial(env):
+        raise orquestrar.PreCondicao("credencial do firewall ausente")
+
+    monkeypatch.setattr("analitico.segredos.ler_env", lambda: {})
+    monkeypatch.setattr("analitico.orquestrar.montar_firewall", sem_credencial)
+    operar.fechar_regras_da_carga()
+    assert "firewall_sobra_nao_conferida" in capsys.readouterr().err
+
+
+def test_vm_validacao_fecha_as_regras_da_carga_ao_apagar():
+    script = (Path(operar.__file__).parent / "validacao_vm.sh").read_text(encoding="utf-8")
+    corpo = script.split("apagar() {", 1)[1].split("}", 1)[0]
+    assert corpo.strip().splitlines()[0].strip() == "fechar_regras_da_carga"
+    assert "analitico.orquestrar fechar-sobra" in script

@@ -241,13 +241,6 @@ def test_alerta_envio_atualiza_so_as_colunas_de_envio(banco_serving):
                             "WHERE alerta_id = %s", (alerta_id,)).fetchone() == ("enviado", "42")
 
 
-def test_databricks_writer_sem_login(banco_serving):
-    with psycopg.connect(banco_serving) as conn:
-        (pode_logar,) = conn.execute(
-            "SELECT rolcanlogin FROM pg_roles WHERE rolname = 'databricks_writer'").fetchone()
-    assert pode_logar is False
-
-
 @pytest.mark.parametrize("papel", ["api_reader", "powerbi_reader", "alerta_envio"])
 def test_papeis_novos_nao_acessam_o_oltp(banco_migrado, banco_serving, papel):
     dsn = trocar_banco(banco_migrado, conninfo_to_dict(banco_migrado)["dbname"],

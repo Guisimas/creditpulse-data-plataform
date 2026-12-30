@@ -309,8 +309,8 @@ services:
       CONNECT_URL: http://connect:8083
       FLINK_URL: http://jobmanager:8081
       MONITOR_ESTADO: /estado
-      # A partir de quando a carga diária é cobrada (AAAA-MM-DD). Vazia até a carga existir (fase 6).
-      CARGA_DIARIA_INICIO: ""
+      # A partir de quando a carga diária é cobrada (AAAA-MM-DD), do .env; vazia = sem cobrança.
+      CARGA_DIARIA_INICIO: ${CARGA_DIARIA_INICIO:-}
     volumes:
       - ./observability/.estado:/estado:ro
     ports:

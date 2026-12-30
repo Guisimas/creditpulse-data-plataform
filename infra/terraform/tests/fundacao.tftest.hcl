@@ -69,7 +69,7 @@ run "segredos_e_recursos_das_fases_seguintes" {
   command = plan
 
   assert {
-    condition     = module.keyvault.nomes_segredos == tolist(["api-chave-demo", "discord-webhook-alertas", "flink-sp-segredo", "pg-admin-senha", "pg-alerta-envio-senha", "pg-api-senha", "pg-debezium-senha", "pg-flink-senha", "pg-powerbi-senha", "pg-simulador-senha", "relay-sp-segredo"])
+    condition     = module.keyvault.nomes_segredos == tolist(["analitico-sp-segredo", "api-chave-demo", "discord-webhook-alertas", "firewall-sp-segredo", "flink-sp-segredo", "pg-admin-senha", "pg-alerta-envio-senha", "pg-api-senha", "pg-databricks-senha", "pg-debezium-senha", "pg-flink-senha", "pg-powerbi-senha", "pg-simulador-senha", "relay-sp-segredo"])
     error_message = "As senhas dos papéis, a chave da API, o webhook e as senhas dos service principals precisam ir para o cofre (fase 4)."
   }
 
@@ -310,5 +310,120 @@ run "identidade_relay_so_publica_no_topico" {
   assert {
     condition     = !contains([output.relay_sp_client_id, output.relay_sp_tenant_id, output.eventgrid_topico_endpoint], var.discord_webhook_alertas)
     error_message = "Nenhuma saída pode expor o webhook do canal."
+  }
+}
+
+# Fase 6: o caminho analítico só lê o container bronze; o service principal do firewall só mexe nas
+# regras de firewall do servidor Postgres, e nenhuma saída expõe as senhas.
+run "identidades_do_analitico_com_menor_privilegio" {
+  command = plan
+
+  override_resource {
+    target          = random_string.sufixo
+    override_during = plan
+    values = {
+      result = "teste1"
+    }
+  }
+
+  override_resource {
+    target          = module.storage.azurerm_storage_container.this["bronze"]
+    override_during = plan
+    values = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/conta/blobServices/default/containers/bronze"
+    }
+  }
+
+  override_resource {
+    target          = module.postgres.azurerm_postgresql_flexible_server.this
+    override_during = plan
+    values = {
+      id   = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-creditpulse/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-creditpulse-teste1"
+      name = "psql-creditpulse-teste1"
+    }
+  }
+
+  override_resource {
+    target          = azurerm_role_definition.firewall
+    override_during = plan
+    values = {
+      role_definition_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000003/providers/Microsoft.Authorization/roleDefinitions/77777777-0000-0000-0000-000000000000"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_analitico.azuread_application.this
+    override_during = plan
+    values = {
+      id        = "/applications/21111111-2222-3333-4444-666666666666"
+      client_id = "21111111-2222-3333-4444-555555555555"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_analitico.azuread_application_password.this
+    override_during = plan
+    values = {
+      value    = "segredo-analitico-de-teste"
+      end_date = "2099-01-01T00:00:00Z"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_firewall.azuread_application.this
+    override_during = plan
+    values = {
+      id        = "/applications/31111111-2222-3333-4444-666666666666"
+      client_id = "31111111-2222-3333-4444-555555555555"
+    }
+  }
+
+  override_resource {
+    target          = module.identidade_firewall.azuread_application_password.this
+    override_during = plan
+    values = {
+      value    = "segredo-firewall-de-teste"
+      end_date = "2099-01-01T00:00:00Z"
+    }
+  }
+
+  assert {
+    condition     = module.identidade_analitico.escopo_papel == module.storage.bronze_id
+    error_message = "A leitura do analítico precisa ter como escopo só o container bronze."
+  }
+
+  assert {
+    condition     = module.identidade_analitico.papel == "Storage Blob Data Reader"
+    error_message = "O analítico só lê o data lake (Storage Blob Data Reader)."
+  }
+
+  assert {
+    condition     = module.identidade_firewall.escopo_papel == module.postgres.id
+    error_message = "O papel do firewall vale só no servidor Postgres, nunca no grupo."
+  }
+
+  assert {
+    condition     = toset(azurerm_role_definition.firewall.permissions[0].actions) == toset(["Microsoft.DBforPostgreSQL/flexibleServers/read", "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/read", "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/write", "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/delete"])
+    error_message = "O papel do firewall só lê o servidor e lê, cria e apaga regras de firewall."
+  }
+
+  assert {
+    condition     = length(coalesce(azurerm_role_definition.firewall.permissions[0].data_actions, [])) == 0
+    error_message = "O papel do firewall não tem ação de dados."
+  }
+
+  assert {
+    condition     = azurerm_role_definition.firewall.assignable_scopes == tolist([module.postgres.id])
+    error_message = "O papel do firewall só pode ser atribuído no servidor Postgres."
+  }
+
+  assert {
+    condition     = output.pg_servidor == "psql-creditpulse-teste1"
+    error_message = "O orquestrador precisa do nome do servidor."
+  }
+
+  assert {
+    condition     = !anytrue([for s in [output.analitico_sp_client_id, output.firewall_sp_client_id, output.pg_servidor, output.adls_conta] : contains(["segredo-analitico-de-teste", "segredo-firewall-de-teste"], s)])
+    error_message = "Nenhuma saída pode expor as senhas dos service principals do analítico."
   }
 }

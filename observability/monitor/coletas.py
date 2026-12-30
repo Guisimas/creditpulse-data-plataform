@@ -168,10 +168,22 @@ def ler_serving(conn: Any, agora: datetime, inicio_da_carga: date | None) -> lis
         "GROUP BY status_envio").fetchall())
     saida += [Amostra("creditpulse_envios_alertas", contagem.get(s, 0), (s,))
               for s in SITUACOES_DE_ENVIO]
-    (carga,) = conn.execute("SELECT max(escorado_em) FROM serving.pd_contrato").fetchone()
+    # A carga do dia conta pela execução concluída, mesmo sem dia novo (nenhuma linha mudou).
+    (carga,) = conn.execute(
+        "SELECT max(concluida_em) FROM serving.carga_diaria WHERE status = 'concluida'"
+    ).fetchone()
     if carga is not None:
         saida.append(Amostra("creditpulse_carga_diaria_concluida_em", carga.timestamp(),
-                             ("pd_contrato",)))
+                             ("carga_diaria",)))
+    ultima = conn.execute(
+        "SELECT status FROM serving.carga_diaria ORDER BY iniciada_em DESC LIMIT 1").fetchone()
+    if ultima is not None:
+        saida.append(Amostra("creditpulse_carga_diaria_ultima_estado", 1, (ultima[0],)))
+    dias = conn.execute(
+        "SELECT coalesce(dia_simulado_fim - dia_simulado_inicio + 1, 0) FROM serving.carga_diaria "
+        "WHERE status = 'concluida' ORDER BY concluida_em DESC LIMIT 1").fetchone()
+    if dias is not None:
+        saida.append(Amostra("creditpulse_carga_diaria_dias_processados", dias[0]))
     saida.append(Amostra("creditpulse_carga_diaria_atrasada",
                          int(carga_atrasada(agora, inicio_da_carga, carga))))
     return saida
@@ -297,6 +309,20 @@ def ler_reconciliacao() -> list[Amostra]:
             Amostra("creditpulse_reconciliacao_duplicados", dados["duplicados"])]
 
 
+# Uma carga dura até 60 min; com folga para fechar a regra, 70 min aberta é esquecimento.
+LIMITE_REGRA_ABERTA = timedelta(minutes=70)
+
+
+def ler_firewall(agora: datetime) -> list[Amostra]:
+    """1 se o orquestrador deixou a regra ampla aberta há mais de 70 min (inclusive quando morreu
+    sem fechar); sem o arquivo, 0. Nenhuma credencial do Azure no monitor."""
+    dados = sessao.ler_estado("firewall") or {}
+    aberta_em = dados.get("aberta_em")
+    esquecida = dados.get("status") == "aberta" and aberta_em is not None and (
+        agora - datetime.fromisoformat(aberta_em) > LIMITE_REGRA_ABERTA)
+    return [Amostra("creditpulse_firewall_regra_ampla_aberta", int(esquecida))]
+
+
 def ler_replay() -> list[Amostra]:
     dados = sessao.ler_estado("replay") or {}
     return [Amostra("creditpulse_replay_em_andamento", int(bool(dados.get("em_andamento"))))]
@@ -330,4 +356,5 @@ def montar(dsn_oltp: str, dsn_serving: str, bootstrap: str, registro: str,
         Fonte("checkpoints", lambda: ler_checkpoints(flink), 5),
         Fonte("reconciliacao", ler_reconciliacao),
         Fonte("replay", ler_replay, 5),
+        Fonte("firewall", lambda: ler_firewall(datetime.now(UTC)), 30),
     ]

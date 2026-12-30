@@ -9,6 +9,13 @@ PY := uv run python -m
 TF_RAIZES := infra/bootstrap infra/terraform spikes/terraform
 GITLEAKS := MSYS_NO_PATHCONV=1 docker run --rm -v "$(CURDIR):/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0
 
+# Fase 6
+HORA ?= 05:00
+FORCAR ?=
+SAFRAS ?= 3
+SEMENTE ?=
+CONFIRMAR ?=
+
 # Fase 5
 VEZES ?= 5
 CASO ?=
@@ -63,6 +70,9 @@ DURACAO_S ?= 1800
 	alertas-entrega alertas-reenviar pagamento-marcado over90-referencia \
 	observabilidade-up observabilidade-down recarregar-jobs pagamento-isolado rajada-marcada serving-retrato serving-comparar \
 	replay replay-ponto replay-pontos chaos chaos-reiniciar-postgres \
+	analitico-segredos analitico-publicar analitico-conferir-bundle treino-pd carga-diaria \
+	carga-status firewall-fechar-sobra carga-agendar carga-desagendar safra-conferir \
+	roll-rate-conferir pd-conferir analitico-retrato analitico-comparar \
 	segredos spike-infra-up spike-acesso-amplo-on spike-acesso-amplo-off spike-excecao-privilegio \
 	spike-limpar-credenciais spike-infra-down-banco spike-infra-down spike-infra-check \
 	secrets-spike seed-spike spike-p3 spike-sonda spike-v1 spike-v2 spike-v3 spike-v4 \
@@ -304,6 +314,59 @@ chaos:
 
 chaos-reiniciar-postgres:
 	$(PY) infra.reiniciar_postgres
+
+## ---------------------------------------------------------------- Fase 6: analítico
+# Secret scope `creditpulse` no Databricks (Key Vault e .env → workspace). Depois do `make env`.
+analitico-segredos:
+	$(PY) analitico.segredos
+
+# Monta o wheel do pacote `analitico` e publica os dois jobs (DATABRICKS_HOST e DATABRICKS_TOKEN
+# do .env). O CI só valida o bundle: o deploy é por este alvo.
+analitico-publicar:
+	$(PY) analitico.bundle --empacotar
+	cd databricks && databricks bundle deploy -t validacao
+
+analitico-conferir-bundle:
+	$(PY) analitico.bundle --conferir
+
+# Sem CONFIRMAR=1, o job só mostra as datas de treino e teste e a quantidade de retratos.
+treino-pd:
+	$(PY) analitico.orquestrar treino $(if $(CONFIRMAR),--confirmar,)
+
+# Abre a regra do firewall, dispara a carga, espera (prazo de 60 min) e fecha a regra.
+# FORCAR=AAAA-MM-DD recalcula esse dia sem ler partição nova (repetir o dia não muda linha).
+carga-diaria:
+	$(PY) analitico.orquestrar carga $(if $(FORCAR),--forcar-data-referencia $(FORCAR),)
+
+carga-status:
+	$(PY) analitico.orquestrar status
+
+firewall-fechar-sobra:
+	$(PY) analitico.orquestrar fechar-sobra
+
+# Na VM: a carga no `cron`, todo dia às HORA de Brasília.
+carga-agendar:
+	$(PY) analitico.orquestrar agendar --hora $(HORA)
+
+carga-desagendar:
+	$(PY) analitico.orquestrar agendar --remover
+
+safra-conferir:
+	$(PY) analitico.conferir safra --safras $(SAFRAS) $(if $(SEMENTE),--semente $(SEMENTE),) \
+		$(if $(SAIDA),--saida $(SAIDA),)
+
+roll-rate-conferir:
+	$(PY) analitico.conferir roll-rate $(if $(SAIDA),--saida $(SAIDA),)
+
+pd-conferir:
+	$(PY) analitico.conferir pd $(if $(SAIDA),--saida $(SAIDA),)
+
+# O retrato traz os dados das tabelas diárias: arquivo de trabalho, nunca evidência.
+analitico-retrato:
+	$(PY) analitico.conferir retrato --saida $(SAIDA)
+
+analitico-comparar:
+	$(PY) analitico.conferir comparar --a $(A) --b $(B) $(if $(SAIDA),--saida $(SAIDA),)
 
 ## ---------------------------------------------------------------- Qualidade
 lint:

@@ -1,6 +1,7 @@
 # Identidade de um serviço que roda fora do Azure: aplicativo e service principal, senha com
-# validade e um único papel num escopo dado. Usado pelo Flink (data lake, fase 3) e pelo relay
-# dos alertas (Event Grid, fase 4). Menor privilégio: o escopo é o recurso, nunca o grupo.
+# validade e um único papel num escopo dado. Usado pelo Flink (data lake, fase 3), pelo relay
+# dos alertas (Event Grid, fase 4) e pelo caminho analítico (leitura do data lake e firewall do
+# Postgres, fase 6). Menor privilégio: o escopo é o recurso, nunca o grupo.
 
 terraform {
   required_providers {
@@ -28,6 +29,12 @@ variable "escopo" {
 variable "papel" {
   description = "Nome do papel atribuído no escopo."
   type        = string
+}
+
+variable "papel_id" {
+  description = "Id do papel, quando ele é personalizado e criado no mesmo plano (o nome fica só como rótulo)."
+  type        = string
+  default     = null
 }
 
 variable "descricao_senha" {
@@ -64,7 +71,8 @@ resource "azuread_application_password" "this" {
 
 resource "azurerm_role_assignment" "this" {
   scope                = var.escopo
-  role_definition_name = var.papel
+  role_definition_name = var.papel_id == null ? var.papel : null
+  role_definition_id   = var.papel_id
   principal_id         = azuread_service_principal.this.object_id
 }
 
@@ -86,5 +94,5 @@ output "escopo_papel" {
 }
 
 output "papel" {
-  value = azurerm_role_assignment.this.role_definition_name
+  value = var.papel_id == null ? azurerm_role_assignment.this.role_definition_name : var.papel
 }

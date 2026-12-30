@@ -158,7 +158,14 @@ fechar_firewall() {
     log "firewall_fechado"
 }
 
+# Regras amplas da carga diária que tenham sobrado (o orquestrador fecha no fim de cada carga).
+fechar_regras_da_carga() {
+    (cd "$RAIZ" && uv run python -m analitico.orquestrar fechar-sobra) \
+        || log "aviso: regras da carga diária não conferidas (credencial do firewall no .env?)"
+}
+
 apagar() {
+    fechar_regras_da_carga
     fechar_firewall
     if az group exists -n "$GRUPO" | grep -q true; then
         az group delete -n "$GRUPO" --yes

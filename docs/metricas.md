@@ -130,19 +130,89 @@ A API devolve os mesmos números, como texto decimal:
 ### PD do dia (`serving.pd_contrato`)
 
 A tabela guarda as notas de probabilidade de inadimplência (PD) por contrato e dia de referência,
-uma linha por `(contrato_id, data_referencia)`. Nesta fase ela fica vazia: o modelo que grava as
-notas chega numa fase posterior, sem mudar o contrato da API.
+uma linha por `(contrato_id, data_referencia)`. Quem grava é a carga diária (seção "Analítico
+diário"), sem mudar o contrato da API.
 
 | Valor | Definição |
 |---|---|
 | PD do dia de um contrato | a linha do contrato com a maior `data_referencia`; uma nota de um dia novo passa a ser a do dia assim que é gravada |
 | `pd` | probabilidade entre 0 e 1, com 6 casas, como texto decimal (`"0.083120"`) |
-| `faixa_risco` | `baixo`, `medio` ou `alto`, atribuída pelo modelo junto com a nota |
-| `versao_modelo` e `escorado_em` | a versão do modelo que deu a nota e o instante em que ela foi calculada |
+| `faixa_risco` | `baixo` (PD < 0,05), `medio` (0,05 ≤ PD < 0,20) ou `alto` (PD ≥ 0,20), calculada sobre o PD já arredondado; os cortes ficam em `databricks/config/carga.toml` |
+| `versao_modelo` e `escorado_em` | a versão do modelo que deu a nota (`workspace.creditpulse.pd_contrato/<versão>`, do Unity Catalog) e o início da carga que a gravou |
 | Sem nota | `pd: null` em `/v1/contratos/{id}` e em `contratos[]` de `/v1/clientes/{id}/risco` |
 
 Exemplo: com notas `0.010000` em 01/03 e `0.083120` em 02/03, o contrato sai com `0.083120` e
 `data_referencia` 02/03; gravada uma nota de 03/03, a resposta passa a trazer a de 03/03.
+
+## Analítico diário (fase 6)
+
+A carga diária (job `creditpulse-carga-diaria` no Databricks) recalcula três tabelas do `serving` a
+partir do histórico do data lake, na **data de referência**: o último dia fechado do calendário
+operacional que chegou ao histórico. Os dias de atraso de um contrato numa data D seguem a regra do
+caminho quente: `D − vencimento da parcela mais antiga ainda não paga em D`, com piso 0. Um contrato
+está na carteira em D se foi contratado até D e ainda não saiu (liquidação na data do último
+pagamento; baixa no primeiro dia com mais de 180 dias de atraso).
+
+### Curva de safra (`serving.safra_mensal`)
+
+Grão: `(safra, modalidade, mob)`. A safra é o mês da contratação; o MOB m termina no fim do m-ésimo
+mês depois dela (o MOB 0 é o fim do próprio mês). Só entram MOBs que já terminaram na data de
+referência, e só safras com pelo menos 30 contratos na modalidade.
+
+| Coluna | Fórmula |
+|---|---|
+| `qtd_contratos` | contratos da safra na modalidade |
+| `saldo_inicial` | Σ `valor_principal` (valor contratado) |
+| `overX_pct` | Σ `valor_principal` dos contratos que passaram de X dias de atraso alguma vez até o fim do MOB ÷ `saldo_inicial` × 100, com 4 casas; acumulada, nunca diminui, mesmo depois da cura |
+
+Exemplo: 30 contratos de R$ 1.000,00 em jan/2025, 3 deles sem pagar a parcela de 10/02: o over30
+vai a 10% no MOB 2 (passaram de 30 dias em 13/03), o over60 no MOB 3 e o over90 no MOB 4 (12/05).
+Conferência: `make safra-conferir` recalcula o over90 por SQL no OLTP.
+
+### Roll rate (`serving.roll_rate_mensal`)
+
+Grão: `(mes_referencia, modalidade, faixa_origem, faixa_destino)`. A base são os contratos na
+carteira no fim do mês anterior, com a faixa dessa data; o destino é a faixa no fim do mês, ou
+`liquidado` ou `baixado_prejuizo` se o contrato saiu da carteira no mês.
+
+| Coluna | Fórmula |
+|---|---|
+| `qtd_contratos` | contratos que foram da origem para o destino |
+| `saldo` | saldo desses contratos no fim do mês anterior (parcelas não pagas) |
+| `pct` | `qtd_contratos` ÷ contratos da origem × 100, com 4 casas; o maior percentual de cada origem recebe a diferença do arredondamento, para a soma dar 100,0000 |
+
+Exemplo: 3 contratos em dia no fim de fevereiro, um em dia, um em 1_30 e um liquidado no fim de
+março: 33,3333% + 33,3333% + 33,3334%. Conferência: `make roll-rate-conferir`.
+
+### PD por contrato (`serving.pd_contrato`)
+
+O modelo vem do alias `em_uso` no Unity Catalog (o treino só move o alias se o modelo de árvores
+tiver AUC maior que a regressão logística no teste, com divisão por data). Todo contrato na carteira
+na data de referência recebe uma nota, com as features calculadas nessa data: atraso máximo,
+propostas no dia, comprometimento da renda e saldo total do cliente; modalidade, prazo, taxa, MOB e
+dias de atraso do contrato; score, renda e região do cliente. Notas de contratos que saíram da
+carteira naquela data são apagadas; as de datas anteriores ficam. Conferência: `make pd-conferir`.
+
+### Power BI (páginas Safras, Roll rate e Risco)
+
+As três tabelas entram em Import no relatório (mudam uma vez por dia); as medidas estão em
+`powerbi/medidas.dax`. Grãos: Safras, uma linha por safra × modalidade × MOB; Roll rate, uma por
+mês × modalidade × origem × destino; Risco, uma nota por contrato e data.
+
+| Medida | Negócio | DAX | Exemplo |
+|---|---|---|---|
+| Valor contratado da safra | valor contratado no recorte | `SUM(safra_mensal[saldo_inicial])` | R$ 30.000,00 |
+| Contratos da safra | contratos no recorte | `SUM(safra_mensal[qtd_contratos])` | 30 |
+| Safra over30/60/90 % | over da curva com as modalidades somadas pelo valor contratado | `DIVIDE(SUMX(safra_mensal, safra_mensal[over90_pct] * safra_mensal[saldo_inicial]), [Valor contratado da safra], 0) / 100` | consignado 10% em R$ 30.000 e pessoal 0% em R$ 10.000: 3.000 ÷ 40.000 = 7,50% |
+| Contratos rolados | contratos da origem para o destino | `SUM(roll_rate_mensal[qtd_contratos])` | 1 |
+| Contratos na origem | contratos da faixa de origem, todos os destinos | `CALCULATE([Contratos rolados], REMOVEFILTERS(roll_rate_mensal[faixa_destino]))` | 3 |
+| Roll rate % | participação do destino na origem, pela quantidade | `DIVIDE([Contratos rolados], [Contratos na origem], 0)` | 1 ÷ 3 = 33,33% |
+| Saldo na origem | saldo no fim do mês anterior | `SUM(roll_rate_mensal[saldo])` | — |
+| Data de referência do PD | data das notas mais recentes | `MAX(pd_contrato[data_referencia])` | 30/06/2025 |
+| Contratos escorados | notas na data de referência | `CALCULATE(COUNTROWS(pd_contrato), pd_contrato[data_referencia] = d)` | 1.200 |
+| PD média | média simples das notas na data | `CALCULATE(AVERAGE(pd_contrato[pd]), pd_contrato[data_referencia] = d)` | 0,0612 |
+| Contratos de risco alto | notas `alto` na data | `CALCULATE([Contratos escorados], pd_contrato[faixa_risco] = "alto") + 0` | 84 |
+| Risco alto % | notas `alto` ÷ notas na data | `DIVIDE([Contratos de risco alto], [Contratos escorados], 0)` | 84 ÷ 1.200 = 7,00% |
 
 ## Alertas: relay e Function (fase 4)
 

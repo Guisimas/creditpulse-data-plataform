@@ -1,7 +1,7 @@
 # Ambiente de nuvem: servidor Postgres com os bancos `oltp` e `serving`, data lake, cofre de
 # segredos, tópico do Event Grid, Function App, Log Analytics e orçamento (fase 1); identidade
 # do Flink (fase 3); papéis do consumo, identidade do relay, configuração da função de envio e
-# assinatura dos alertas (fase 4).
+# assinatura dos alertas (fase 4); identidades do caminho analítico e papel do firewall (fase 6).
 
 locals {
   tags = {
@@ -26,8 +26,9 @@ resource "random_string" "sufixo" {
 
 # Senhas geradas aqui e guardadas só no cofre; nenhuma aparece nas saídas.
 # Fase 4: `api` (api_reader), `powerbi` (powerbi_reader) e `alerta_envio` (função de envio).
+# Fase 6: `databricks` (databricks_writer, caminho analítico).
 resource "random_password" "banco" {
-  for_each         = toset(["admin", "simulador", "debezium", "flink", "api", "powerbi", "alerta_envio"])
+  for_each         = toset(["admin", "simulador", "debezium", "flink", "api", "powerbi", "alerta_envio", "databricks"])
   length           = 32
   special          = true
   override_special = "-_"
@@ -102,6 +103,11 @@ module "keyvault" {
     api-chave-demo          = random_password.api_chave_demo.result
     discord-webhook-alertas = var.discord_webhook_alertas
     relay-sp-segredo        = module.identidade_relay.segredo
+    # Fase 6: escritor do caminho analítico e senhas dos service principals de leitura do data
+    # lake e do firewall.
+    pg-databricks-senha  = random_password.banco["databricks"].result
+    analitico-sp-segredo = module.identidade_analitico.segredo
+    firewall-sp-segredo  = module.identidade_firewall.segredo
   }
   tags = local.tags
 }
@@ -130,6 +136,46 @@ module "identidade_relay" {
   escopo          = module.eventgrid.id
   papel           = "EventGrid Data Sender"
   descricao_senha = "relay-eventgrid"
+}
+
+# Fase 6: o caminho analítico só lê o histórico do container bronze.
+module "identidade_analitico" {
+  source = "./modules/identidade_servico"
+
+  nome            = "sp-creditpulse-analitico-${local.s}"
+  escopo          = module.storage.bronze_id
+  papel           = "Storage Blob Data Reader"
+  descricao_senha = "analitico-adls"
+}
+
+# Fase 6: a VM abre a regra do firewall só durante a carga diária. O papel só lê o servidor e lê,
+# cria e apaga regras de firewall; nada de banco, configuração ou senha do administrador.
+resource "azurerm_role_definition" "firewall" {
+  name        = "CreditPulse firewall do Postgres ${local.s}"
+  scope       = module.postgres.id
+  description = "Lê o servidor e lê, cria e apaga regras de firewall (carga diária do analítico)."
+
+  permissions {
+    actions = [
+      "Microsoft.DBforPostgreSQL/flexibleServers/read",
+      "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/read",
+      "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/write",
+      "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/delete",
+    ]
+    not_actions = []
+  }
+
+  assignable_scopes = [module.postgres.id]
+}
+
+module "identidade_firewall" {
+  source = "./modules/identidade_servico"
+
+  nome            = "sp-creditpulse-firewall-${local.s}"
+  escopo          = module.postgres.id
+  papel           = azurerm_role_definition.firewall.name
+  papel_id        = azurerm_role_definition.firewall.role_definition_resource_id
+  descricao_senha = "firewall-postgres"
 }
 
 module "eventgrid" {
