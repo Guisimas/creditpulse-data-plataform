@@ -1,0 +1,46 @@
+{
+  "consulta": "Cost Management API (ActualCost), por resource group e serviço, em BRL",
+  "momento": "2026-12-30T02:00:43+00:00",
+  "periodo": "2026-12-28 a 2026-12-29",
+  "por_dia_brl": {
+    "20261228": {
+      "Function (grupo gerenciado do plano Flex): Azure App Service": 0.0,
+      "VM de validação: Bandwidth": 0.0,
+      "VM de validação: Storage": 3.9726,
+      "VM de validação: Virtual Machines": 15.5372,
+      "VM de validação: Virtual Network": 0.2475,
+      "ambiente: Azure App Service": 0.0,
+      "ambiente: Azure Database for PostgreSQL": 0.0,
+      "ambiente: Bandwidth": 0.0,
+      "ambiente: Event Grid": 0.0,
+      "ambiente: Functions": 0.0,
+      "ambiente: Key Vault": 0.0043,
+      "ambiente: Log Analytics": 0.0,
+      "ambiente: Storage": 1.289,
+      "state do Terraform: Bandwidth": 0.0,
+      "state do Terraform: Storage": 0.0004
+    },
+    "20261229": {
+      "Function (grupo gerenciado do plano Flex): Azure App Service": 0.0,
+      "VM de validação: Bandwidth": 0.0,
+      "VM de validação: Storage": 2.371,
+      "VM de validação: Virtual Machines": 6.4065,
+      "VM de validação: Virtual Network": 0.1467,
+      "ambiente: Azure App Service": 0.0,
+      "ambiente: Azure Database for PostgreSQL": 0.0,
+      "ambiente: Event Grid": 0.0,
+      "ambiente: Functions": 0.0,
+      "ambiente: Key Vault": 0.0018,
+      "ambiente: Log Analytics": 0.0,
+      "ambiente: Storage": 0.1395,
+      "state do Terraform: Bandwidth": 0.0,
+      "state do Terraform: Storage": 0.0001
+    }
+  },
+  "total_por_dia_brl": {
+    "20261228": 21.05,
+    "20261229": 9.07
+  },
+  "total_brl": 30.12,
+  "observacao": "Consulta repetida cerca de 22 h depois da remoção do ambiente (29/12, por volta das 3h40 UTC), com o gasto apurado. Inclui a sessão de diagnóstico de 28/12 e a validação da fase. Substitui o parcial de custo.json (R$ 7,91), que fica como estava. O Postgres aparece com custo zero no período."
+}
