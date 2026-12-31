@@ -122,8 +122,17 @@ DIVIDE (
 Contratos rolados =
 SUM ( roll_rate_mensal[qtd_contratos] )
 
+// Tira todos os filtros da tabela e devolve só estes três: com as faixas ordenadas por uma coluna
+// auxiliar ("Classificar por coluna"), ela também filtra a célula, e tirar só o filtro de
+// faixa_destino daria 100% em toda a matriz.
 Contratos na origem =
-CALCULATE ( [Contratos rolados], REMOVEFILTERS ( roll_rate_mensal[faixa_destino] ) )
+CALCULATE (
+    [Contratos rolados],
+    REMOVEFILTERS ( roll_rate_mensal ),
+    VALUES ( roll_rate_mensal[mes_referencia] ),
+    VALUES ( roll_rate_mensal[modalidade] ),
+    VALUES ( roll_rate_mensal[faixa_origem] )
+)
 
 Roll rate % =
 DIVIDE ( [Contratos rolados], [Contratos na origem], 0 )

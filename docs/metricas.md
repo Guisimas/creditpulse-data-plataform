@@ -205,7 +205,7 @@ mês × modalidade × origem × destino; Risco, uma nota por contrato e data.
 | Contratos da safra | contratos no recorte | `SUM(safra_mensal[qtd_contratos])` | 30 |
 | Safra over30/60/90 % | over da curva com as modalidades somadas pelo valor contratado | `DIVIDE(SUMX(safra_mensal, safra_mensal[over90_pct] * safra_mensal[saldo_inicial]), [Valor contratado da safra], 0) / 100` | consignado 10% em R$ 30.000 e pessoal 0% em R$ 10.000: 3.000 ÷ 40.000 = 7,50% |
 | Contratos rolados | contratos da origem para o destino | `SUM(roll_rate_mensal[qtd_contratos])` | 1 |
-| Contratos na origem | contratos da faixa de origem, todos os destinos | `CALCULATE([Contratos rolados], REMOVEFILTERS(roll_rate_mensal[faixa_destino]))` | 3 |
+| Contratos na origem | contratos da faixa de origem, todos os destinos | `CALCULATE([Contratos rolados], REMOVEFILTERS(roll_rate_mensal), VALUES(mes_referencia), VALUES(modalidade), VALUES(faixa_origem))` | 3 |
 | Roll rate % | participação do destino na origem, pela quantidade | `DIVIDE([Contratos rolados], [Contratos na origem], 0)` | 1 ÷ 3 = 33,33% |
 | Saldo na origem | saldo no fim do mês anterior | `SUM(roll_rate_mensal[saldo])` | — |
 | Data de referência do PD | data das notas mais recentes | `MAX(pd_contrato[data_referencia])` | 30/06/2025 |
