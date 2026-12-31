@@ -147,6 +147,40 @@ groups:
                     type: gte
                     params:
                       - 1
+      - uid: regra_ampla_esquecida
+        title: Regra ampla esquecida
+        condition: C
+        for: 0s
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severidade: critico
+        annotations:
+          resumo: A regra ampla do firewall do Postgres ficou aberta
+          descricao: A regra databricks-carga-* está aberta há mais de 70 min. O orquestrador fecha a regra ao fim de cada carga; aberta assim, ele morreu no meio.
+          valor: '{{ if $values.A }}{{ $values.A.Value }}{{ else }}sem dado{{ end }} (1 = esquecida)'
+          runbook: docs/runbook.md#regra-ampla-esquecida
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: max(creditpulse_firewall_regra_ampla_aberta)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gte
+                    params:
+                      - 1
       - uid: slot_crescendo
         title: Slot crescendo
         condition: C

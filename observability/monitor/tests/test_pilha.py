@@ -125,9 +125,14 @@ def test_componente_fora_dispara_e_os_demais_ficam_sem_dado(pilha_observabilidad
     atual = _esperar(
         lambda: (e := estados()) and all(e[t]["state"] == "firing" for t in fora) and e, 240,
         "os alertas de componente fora não dispararam")
+    # A regra ampla vem do arquivo do orquestrador, não de um componente: sem arquivo, nenhuma
+    # regra foi aberta, e o alerta fica normal (não sem dado) com a pilha fora.
+    locais = {"Regra ampla esquecida"}
     for titulo, regra in atual.items():
         assert regra["health"] != "error", (titulo, regra.get("lastError"))
-        if titulo not in fora:
+        if titulo in locais:
+            assert (regra["health"], regra["state"]) == ("ok", "inactive"), titulo
+        elif titulo not in fora:
             assert regra["health"] == "nodata", titulo
     (alerta,) = atual["Conector parado"]["alerts"][:1]
     assert alerta["annotations"]["valor"] == "sem dado (1 = em RUNNING)"

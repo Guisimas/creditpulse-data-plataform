@@ -202,6 +202,37 @@ class PosicaoCenariosTest {
         assertEquals(93, c.ultima().diasAtraso);
     }
 
+    /**
+     * Os fechamentos atrasados cujo tique chega antes da referência: o tique espera por ela, e a faixa
+     * muda no dia certo, não no do primeiro fechamento que por sorte chegou inteiro.
+     */
+    @Test
+    void tiqueAtrasadoEsperaAReferenciaDoFechamento() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-01");
+        c.enviar(c.contrato("r", 500L, "1000.00", "ativo"));
+        c.enviar(c.parcela("r", 500L, 10, "2025-12-01", "vencida")); // 90 dias em 01/03
+        c.marca(60_000L);
+        var primeiro = c.fecharSoComTique("2026-03-02", c.proximo());
+        var segundo = c.fecharSoComTique("2026-03-03", c.proximo());
+        c.marca(60_200L);
+        assertEquals(90, c.ultima().diasAtraso);
+        c.entregar(primeiro);
+        c.marca(60_400L);
+        assertEquals(91, c.ultima().diasAtraso);
+        c.entregar(segundo);
+        c.fechar("2026-03-04", c.proximo(), true);
+        c.marca(60_600L);
+        var transicoes = c.dominio("credito.contrato.faixa_atraso.v1");
+        assertEquals(1, transicoes.size());
+        assertEquals((int) Cenario.dia("2026-03-02"), transicoes.get(0).campos.get("data_referencia"));
+        assertEquals(Cenario.dia("2026-03-04"), c.ultima().dataReferencia);
+        assertEquals(93, c.ultima().diasAtraso);
+        int n = c.posicoes().size();
+        c.marca(60_800L);
+        assertEquals(n, c.posicoes().size());
+    }
+
     /** As linhas de uma transação podem chegar em dois pedaços, dos lados do watermark. */
     @Test
     void transacaoEmDoisPedacosFicaComOMaiorLsn() throws Exception {

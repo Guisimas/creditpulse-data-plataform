@@ -1,0 +1,80 @@
+# Bundle do caminho analítico: dois jobs serverless, sem agendamento. Quem dispara a carga é o
+# orquestrador da VM (`make carga-diaria`, agendado às 05:00), que abre o firewall só durante ela.
+# Publicação: `make analitico-publicar` (empacota o wheel em dist/ e faz o deploy).
+# O CI só valida este arquivo contra o schema do bundle (`make analitico-conferir-bundle`).
+
+bundle:
+  name: creditpulse
+
+targets:
+  validacao:
+    default: true
+    mode: production
+    workspace:
+      # Pasta compartilhada: o deploy não depende de quem publica.
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+
+resources:
+  jobs:
+    carga_diaria:
+      name: creditpulse-carga-diaria
+      description: Lê as partições novas do histórico, calcula safra, roll rate e PD e grava no serving.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        # AAAA-MM-DD: recalcula esse dia sem ler partição nova (repetir o mesmo dia).
+        - name: forcar_data_referencia
+          default: ""
+      tasks:
+        - task_key: carga
+          environment_key: analitico
+          max_retries: 0
+          timeout_seconds: 3600
+          python_wheel_task:
+            package_name: creditpulse_analitico
+            entry_point: creditpulse-carga
+            parameters:
+              - --execucao={{job.run_id}}
+              - --forcar-data-referencia={{job.parameters.forcar_data_referencia}}
+      environments:
+        - environment_key: analitico
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ./dist/*.whl
+              - azure-storage-file-datalake>=12.16
+              - azure-identity>=1.17
+              - psycopg[binary]>=3.2
+              - mlflow-skinny>=3.1,<4
+
+    treino_pd:
+      name: creditpulse-treino-pd
+      description: Treina o modelo de PD com divisão temporal e registra o vencedor no Unity Catalog.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        # planejar: só mostra as datas de treino e teste e a quantidade de retratos.
+        # treinar: treina, registra as métricas e, se o candidato vencer, a versão e o alias.
+        - name: modo
+          default: planejar
+      tasks:
+        - task_key: treino
+          environment_key: analitico
+          max_retries: 0
+          timeout_seconds: 3600
+          python_wheel_task:
+            package_name: creditpulse_analitico
+            entry_point: creditpulse-treino
+            parameters:
+              - --execucao={{job.run_id}}
+              - --modo={{job.parameters.modo}}
+      environments:
+        - environment_key: analitico
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ./dist/*.whl
+              - azure-storage-file-datalake>=12.16
+              - azure-identity>=1.17
+              - psycopg[binary]>=3.2
+              - mlflow-skinny>=3.1,<4

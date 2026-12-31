@@ -1,7 +1,9 @@
-// Medidas do relatório CreditPulse (DirectQuery sobre o banco `serving`).
-// Uma por bloco; o nome é o mesmo da seção "Power BI e API" de docs/metricas.md.
-// Tabelas do modelo: posicao_carteira, posicao_contrato, transicao_faixa, parametro_provisao e a
-// visão alerta_consumo. Percentuais ponderados pelo saldo; divisão por zero dá 0.
+// Medidas do relatório CreditPulse sobre o banco `serving`.
+// Uma por bloco; o nome é o mesmo das seções "Power BI e API" e "Analítico diário" de
+// docs/metricas.md.
+// Tabelas em DirectQuery: posicao_carteira, posicao_contrato, transicao_faixa, parametro_provisao
+// e a visão alerta_consumo. Em Import (mudam uma vez por dia): safra_mensal, roll_rate_mensal e
+// pd_contrato. Percentuais ponderados pelo saldo; divisão por zero dá 0.
 
 // ---------------------------------------------------------------- Carteira ao vivo
 
@@ -84,3 +86,70 @@ VAR mais_novos =
     )
 RETURN
     IF ( NOT ISBLANK ( atual ) && mais_novos < 50, 1, 0 )
+
+// ---------------------------------------------------------------- Safras (fase 6)
+// Os percentuais da tabela vêm de 0 a 100; as medidas devolvem fração, para o formato %.
+// Com várias modalidades no recorte, a curva soma as modalidades pelo valor contratado.
+
+Valor contratado da safra =
+SUM ( safra_mensal[saldo_inicial] )
+
+Contratos da safra =
+SUM ( safra_mensal[qtd_contratos] )
+
+Safra over30 % =
+DIVIDE (
+    SUMX ( safra_mensal, safra_mensal[over30_pct] * safra_mensal[saldo_inicial] ),
+    [Valor contratado da safra], 0
+) / 100
+
+Safra over60 % =
+DIVIDE (
+    SUMX ( safra_mensal, safra_mensal[over60_pct] * safra_mensal[saldo_inicial] ),
+    [Valor contratado da safra], 0
+) / 100
+
+Safra over90 % =
+DIVIDE (
+    SUMX ( safra_mensal, safra_mensal[over90_pct] * safra_mensal[saldo_inicial] ),
+    [Valor contratado da safra], 0
+) / 100
+
+// ---------------------------------------------------------------- Roll rate (fase 6)
+// Matriz: faixa_origem nas linhas, faixa_destino nas colunas, um mes_referencia no filtro.
+// Recalculado das quantidades, para somar modalidades sem média de percentuais.
+
+Contratos rolados =
+SUM ( roll_rate_mensal[qtd_contratos] )
+
+Contratos na origem =
+CALCULATE ( [Contratos rolados], REMOVEFILTERS ( roll_rate_mensal[faixa_destino] ) )
+
+Roll rate % =
+DIVIDE ( [Contratos rolados], [Contratos na origem], 0 )
+
+Saldo na origem =
+SUM ( roll_rate_mensal[saldo] )
+
+// ---------------------------------------------------------------- Risco (fase 6)
+// Só as notas da data de referência mais recente; contrato_id liga pd_contrato a
+// posicao_contrato (modalidade e UF do contrato). Sem CPF em nenhuma tabela do modelo.
+
+Data de referência do PD =
+MAX ( pd_contrato[data_referencia] )
+
+Contratos escorados =
+VAR d = CALCULATE ( [Data de referência do PD], REMOVEFILTERS ( pd_contrato ) )
+RETURN
+    CALCULATE ( COUNTROWS ( pd_contrato ), pd_contrato[data_referencia] = d )
+
+PD média =
+VAR d = CALCULATE ( [Data de referência do PD], REMOVEFILTERS ( pd_contrato ) )
+RETURN
+    CALCULATE ( AVERAGE ( pd_contrato[pd] ), pd_contrato[data_referencia] = d )
+
+Contratos de risco alto =
+CALCULATE ( [Contratos escorados], pd_contrato[faixa_risco] = "alto" ) + 0
+
+Risco alto % =
+DIVIDE ( [Contratos de risco alto], [Contratos escorados], 0 )

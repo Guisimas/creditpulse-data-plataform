@@ -21,7 +21,8 @@ tópicos (7 dias).
 | [Lag alto](#lag-alto) | alerta e procedimento, em [28/12](evidencias/fase-5/alertas.md) |
 | [Schema incompatível](#schema-incompativel) | do início ao fim, em [28/12](evidencias/fase-5/runbook.md) |
 | [DLQ crescendo](#dlq-crescendo) | reprocessamento na fase 3; alerta em [28/12](evidencias/fase-5/alertas.md) |
-| [Carga diária atrasada](#carga-diaria-atrasada) | **não testado até a fase 6** |
+| [Carga diária atrasada](#carga-diaria-atrasada) | **não testado** |
+| [Regra ampla esquecida](#regra-ampla-esquecida) | **não testado** |
 | [Conector parado](#conector-parado) | alerta e volta, em [28/12](evidencias/fase-5/caos.md); reinício automático, em teste |
 | [Slot de replicação](#slot-de-replicacao) | remoção e retrato novo, nos testes da fase 2 |
 | [Job do Flink](#job-do-flink) | queda e retomada, na fase 3 e em [28/12](evidencias/fase-5/caos.md) |
@@ -123,22 +124,69 @@ guardados na `dlq.cdc`, com os bytes originais. Os demais seguem normalmente.
 <a id="carga-diaria-atrasada"></a>
 ## Carga diária atrasada
 
-> **Não testado.** A carga diária é da fase 6. O alerta já existe, mas só cobra a partir da data em
-> `CARGA_DIARIA_INICIO` (`docker-compose.yml`), hoje vazia.
+> **Não testado.** O procedimento abaixo ainda não foi exercitado com o ambiente no ar; o alerta só
+> cobra a partir da data em `CARGA_DIARIA_INICIO` (`.env`).
 
-**Sintoma**: o alerta "Carga diária atrasada" dispara: passou das 8h de Brasília e não há carga do dia.
+**Sintoma**: o alerta "Carga diária atrasada" dispara: passou das 8h de Brasília e não há execução
+concluída da carga de hoje em `serving.carga_diaria`. Uma execução concluída sem dia novo conta como
+carga do dia.
 
-**Impacto**: a probabilidade de inadimplência (`pd_contrato`) fica com o valor do dia anterior. Posição,
-carteira e alertas não dependem dela.
+**Impacto**: `pd_contrato`, `safra_mensal` e `roll_rate_mensal` ficam com os valores da última carga
+concluída. Posição, carteira e alertas não dependem delas.
 
-**Diagnóstico**: a última carga aparece no painel. Confira a execução do processo que a produz e, no
-banco, `SELECT max(escorado_em) FROM serving.pd_contrato`.
+**Diagnóstico**
 
-**Ação**: rode de novo a carga do dia. A fase 6 completa este passo com o comando.
+1. `make carga-status`: as últimas 5 execuções (estado, dia de referência e motivo da falha), os runs
+   ativos dos dois jobs no Databricks, as regras `databricks-carga-*` abertas e a versão com o alias
+   `em_uso`.
+2. A linha "Última carga" do painel mostra o horário, o estado e os dias processados.
+3. Pelo motivo:
 
-**Confirmação**: a hora da última carga muda no painel e o alerta normaliza.
+| Motivo em `carga-status` | Causa |
+|---|---|
+| `sem_modelo_em_uso` | nenhum modelo promovido: a carga não grava nada sem ele |
+| `execução interrompida` | a execução passou de 60 min em andamento (prazo do job ou VM reiniciada no meio) |
+| `TIMEDOUT` no log do orquestrador (`~/val/carga-diaria.log`) | o job passou do prazo de 60 min e foi cancelado |
+| erro de conexão com o Postgres | o firewall não abriu (credencial do firewall no `.env`) ou o servidor estava fora |
+| nenhuma execução hoje | o `cron` não rodou (`crontab -l` na VM) ou `CARGA_PAUSADA=1` no `.env` |
 
-**Escalada**: duas tentativas sem sucesso.
+**Ação**
+
+1. Sem modelo em uso: `make treino-pd CONFIRMAR=1` antes (o treino não abre o firewall).
+2. `make carga-diaria`. Ela fecha a regra que tiver sobrado, abre uma nova, dispara o job e fecha a
+   regra no fim, inclusive com Ctrl+C. Com um run ainda ativo, ela recusa: espere ou cancele o run no
+   Databricks.
+3. Para recalcular um dia sem ler partição nova: dispare o job `creditpulse-carga-diaria` com
+   `forcar_data_referencia=AAAA-MM-DD`; repetir o mesmo dia não muda nenhuma linha.
+
+**Confirmação**: `make carga-status` mostra a execução de hoje como `concluida`, o horário da última
+carga muda no painel e o alerta normaliza. Nenhuma regra `databricks-carga-*` aberta.
+
+**Escalada**: duas tentativas sem sucesso, ou a mesma falha em dois dias seguidos.
+
+<a id="regra-ampla-esquecida"></a>
+## Regra ampla esquecida
+
+**Sintoma**: o alerta "Regra ampla esquecida" dispara: o orquestrador registrou a regra
+`databricks-carga-*` (de `0.0.0.0` a `255.255.255.255`) como aberta há mais de 70 min, ou registrou que
+não conseguiu apagá-la (`falha_ao_fechar`, alerta na hora). Uma carga dura no máximo 60 min e a regra
+fecha ao fim; aberta assim, o orquestrador morreu no meio ou o Azure recusou a exclusão.
+
+**Impacto**: o Postgres aceita conexão de qualquer IP. Ainda exige TLS e senha, e o
+`databricks_writer` só escreve nas tabelas diárias do `serving`, mas a exposição é maior que o normal.
+
+**Diagnóstico**: `make carga-status` lista as regras abertas e os runs ativos;
+`observability/.estado/firewall.json` diz qual regra, desde quando e, na falha ao fechar, o tipo do
+erro; o log da carga (`firewall_nao_fechado`) traz a mensagem.
+
+**Ação**: com nenhum run da carga ativo, `make firewall-fechar-sobra`. Com um run ativo, espere o fim
+dele (prazo de 60 min) ou cancele no Databricks, e então feche.
+
+**Confirmação**: `make carga-status` sem regra `databricks-carga-*`; o `make firewall-fechar-sobra`
+registra a regra como fechada no estado e o alerta normaliza na coleta seguinte. A próxima `make carga-diaria` também fecha qualquer sobra antes de abrir.
+
+**Escalada**: a regra volta a aparecer sem carga rodando, ou o comando falha com 403 (credencial do
+firewall vencida ou sem papel).
 
 ## Conector parado
 

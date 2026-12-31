@@ -35,6 +35,10 @@ METRICAS: dict[str, tuple[tuple[str, ...], str]] = {
     "creditpulse_reconciliacao_duplicados": ((), "Chaves repetidas na última reconciliação"),
     "creditpulse_carga_diaria_concluida_em": (("tabela",), "Instante da última carga diária"),
     "creditpulse_carga_diaria_atrasada": ((), "1 se passou das 8h de Brasília sem a carga do dia"),
+    "creditpulse_carga_diaria_ultima_estado": (
+        ("status",), "1 no estado da execução mais recente da carga diária"),
+    "creditpulse_carga_diaria_dias_processados": (
+        (), "Dias simulados lidos pela última carga concluída (0 sem dia novo)"),
     "creditpulse_flink_lag_mensagens": (
         ("grupo",), "Mensagens à espera há mais de 1 min por grupo, sem os marcadores"),
     "creditpulse_flink_checkpoint_em": (
@@ -44,6 +48,8 @@ METRICAS: dict[str, tuple[tuple[str, ...], str]] = {
     "creditpulse_conector_ativo": ((), "1 se o conector e a tarefa estão em RUNNING"),
     "creditpulse_conector_reinicios_total": ((), "Reinícios automáticos da tarefa do conector"),
     "creditpulse_replay_em_andamento": ((), "1 durante um replay"),
+    "creditpulse_firewall_regra_ampla_aberta": (
+        (), "1 se a regra ampla da carga diária está aberta há mais de 70 min"),
     COLETA_OK: (("fonte",), "1 se a última coleta da fonte funcionou e está no prazo"),
 }
 

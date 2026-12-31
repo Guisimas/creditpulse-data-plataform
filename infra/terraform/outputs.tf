@@ -60,3 +60,26 @@ output "relay_sp_tenant_id" {
 output "relay_sp_vencimento" {
   value = module.identidade_relay.vencimento
 }
+
+# Fase 6: identificadores dos service principals do caminho analítico (leitura do data lake) e do
+# firewall; os segredos ficam no cofre (`analitico-sp-segredo`, `firewall-sp-segredo`). O nome do
+# servidor serve ao orquestrador da carga, que abre e fecha a regra do firewall.
+output "pg_servidor" {
+  value = module.postgres.nome
+}
+
+output "analitico_sp_client_id" {
+  value = module.identidade_analitico.client_id
+}
+
+output "analitico_sp_vencimento" {
+  value = module.identidade_analitico.vencimento
+}
+
+output "firewall_sp_client_id" {
+  value = module.identidade_firewall.client_id
+}
+
+output "firewall_sp_vencimento" {
+  value = module.identidade_firewall.vencimento
+}

@@ -175,6 +175,11 @@ anterior.
   à `posicao` já atrasados. O contrato os descartava como se fossem repetição, e a transição saía no
   último dia da sequência; relida, saía no dia certo, e sobravam as duas. Agora quem descarta a
   repetição é o operador dos tiques, que guarda o último fechamento processado.
+- **O tique espera a referência.** O tique e a referência do fechamento chegam à `posicao` por caminhos
+  diferentes, e o da referência lê a provisão no banco. Num fechamento atrasado, o watermark já não
+  segura o tique: se ele passava na frente, o dia se perdia e a transição saía com a data do fechamento
+  seguinte. Relida, saía no dia certo, e sobravam as duas. Apareceu uma vez no CI, em 30/12/2026, no teste
+  que relê tudo. Agora o tique fica guardado até a referência chegar.
 - **Originação do `concentracao`.** Contratos e clientes deixam de ser duas tabelas unidas por um join
   comum, que entregava os contratos fora de ordem e fazia a janela descartá-los. É o risco que o ADR
   012 (decisão 12) deixou para esta fase.

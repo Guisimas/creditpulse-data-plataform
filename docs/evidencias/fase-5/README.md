@@ -28,7 +28,7 @@ Validada no Azure em 28 e 29/12/2026. Todos os critérios da fase aprovados. Dec
 | CPU média do Postgres B1ms nas 2 h | 19,5% ([`metricas-postgres.json`](metricas-postgres.json)) |
 | Memória usada pelos contêineres, pico | 5.221 MiB |
 | Testes na VM | 668 sem contêiner, 442 de integração e 157 do Maven ([logs](logs-testes/)) |
-| Custo de 28 e 29/12 | R$ 7,91 até a última consulta, ainda parcial ([`custo.json`](custo.json)) |
+| Custo de 28 e 29/12 | R$ 30,12 apurado (R$ 21,05 em 28/12 e R$ 9,07 em 29/12, quase todo da VM de validação; [`custo-final.json`](custo-final.json)). A consulta logo após a remoção dava R$ 7,91, ainda parcial ([`custo.json`](custo.json)) |
 
 O ambiente e a VM foram removidos em 29/12. O passo a passo com horários está em [`progresso.log`](progresso.log).
 

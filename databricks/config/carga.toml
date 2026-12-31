@@ -1,0 +1,10 @@
+# Parâmetros do caminho analítico, lidos pelos dois jobs (carga diária e treino).
+# Mudar um valor exige só `make analitico-publicar`.
+
+min_contratos_safra = 30          # safra com menos contratos na modalidade não gera linha
+cortes_risco = [0.05, 0.20]       # baixo < 0,05 <= medio < 0,20 <= alto
+horizonte_meses = 12              # rótulo do PD: mais de 90 dias de atraso em até 12 meses
+fracao_datas_treino = 0.6         # datas de observação mais antigas no treino; o resto no teste
+semente = 20261229
+prazo_minutos = 60                # prazo da carga no orquestrador e no job
+dias_baixa_prejuizo = 180         # igual ao do simulador: define o dia da baixa no histórico

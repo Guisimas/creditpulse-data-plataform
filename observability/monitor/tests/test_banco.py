@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 
 import psycopg
 import pytest
@@ -21,7 +21,7 @@ def test_serving_vazio_e_depois_com_alerta_e_carga(banco_serving):
     with coletas.conectar(dsn_papel(banco_serving, "api_reader")) as leitor:
         vazio = _por_nome(coletas.ler_serving(leitor, agora, None))
         assert not [k for k in vazio if k[0] == "creditpulse_serving_atualizado_em"]
-        assert ("creditpulse_carga_diaria_concluida_em", "pd_contrato") not in vazio
+        assert ("creditpulse_carga_diaria_concluida_em", "carga_diaria") not in vazio
         assert vazio[("creditpulse_carga_diaria_atrasada",)] == 0
         assert vazio[("creditpulse_envios_alertas", "falhou")] == 0
         with psycopg.connect(banco_serving, autocommit=True) as admin:
@@ -31,13 +31,57 @@ def test_serving_vazio_e_depois_com_alerta_e_carga(banco_serving):
                 "VALUES (%s, 'CONCENTRACAO', 'ATENCAO', 'segmento', 'pessoal/SP', 'teste', "
                 "'{}', 'v1', now())", (uuid.uuid4(),))
             admin.execute(
-                "INSERT INTO serving.pd_contrato VALUES (1, %s, 0.1, 'baixo', 'v1', now())",
-                (date(2027, 1, 1),))
+                "INSERT INTO serving.carga_diaria (execucao_id, dia_real, status, iniciada_em, "
+                "concluida_em, data_referencia) VALUES ('t1', %s, 'concluida', now(), now(), %s)",
+                (date(2027, 1, 1), date(2027, 1, 1)))
         cheio = _por_nome(coletas.ler_serving(leitor, agora, None))
     assert cheio[("creditpulse_envios_alertas", "pendente")] == 1
     for chave in (("creditpulse_serving_atualizado_em", "alerta"),
-                  ("creditpulse_carga_diaria_concluida_em", "pd_contrato")):
+                  ("creditpulse_carga_diaria_concluida_em", "carga_diaria")):
         assert abs(cheio[chave] - agora.timestamp()) < 60
+    assert cheio[("creditpulse_carga_diaria_ultima_estado", "concluida")] == 1
+    assert cheio[("creditpulse_carga_diaria_dias_processados",)] == 0  # sem dia novo
+
+
+BRT = timezone(timedelta(hours=-3))
+
+
+def _carga(admin, execucao_id, status, iniciada_em, concluida_em=None):
+    admin.execute(
+        "INSERT INTO serving.carga_diaria (execucao_id, dia_real, status, iniciada_em, "
+        "concluida_em, data_referencia, motivo) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+        (execucao_id, iniciada_em.astimezone(BRT).date(), status, iniciada_em, concluida_em,
+         date(2025, 6, 30) if status == "concluida" else None,
+         "erro" if status == "falhou" else None))
+
+
+@pytest.mark.parametrize(
+    ("cargas", "agora", "inicio", "atrasada"),
+    [
+        # Execução concluída hoje sem dia novo (nenhuma linha mudou): não dispara.
+        ([("a", "concluida", 6)], 9, date(2027, 1, 10), 0),
+        # Só falhou ou ainda em andamento hoje: dispara.
+        ([("a", "falhou", 5)], 9, date(2027, 1, 10), 1),
+        ([("a", "em_andamento", 7)], 9, date(2027, 1, 10), 1),
+        # A concluída de ontem não vale para hoje.
+        ([("a", "concluida", -18), ("b", "falhou", 5)], 9, date(2027, 1, 10), 1),
+        # Antes das 8h de Brasília, ou antes do início da cobrança: não dispara.
+        ([("a", "falhou", 5)], 7, date(2027, 1, 10), 0),
+        ([("a", "falhou", 5)], 9, date(2027, 1, 11), 0),
+        ([("a", "falhou", 5)], 9, None, 0),
+    ],
+)
+def test_carga_atrasada_pela_execucao_concluida(banco_serving, cargas, agora, inicio, atrasada):
+    dia = datetime(2027, 1, 10, tzinfo=BRT)
+    with psycopg.connect(banco_serving, autocommit=True) as admin:
+        admin.execute("TRUNCATE serving.carga_diaria")
+        for execucao_id, status, hora in cargas:
+            iniciada = dia + timedelta(hours=hora)
+            _carga(admin, execucao_id, status, iniciada,
+                   iniciada + timedelta(minutes=20) if status == "concluida" else None)
+    with coletas.conectar(dsn_papel(banco_serving, "api_reader")) as leitor:
+        amostras = _por_nome(coletas.ler_serving(leitor, dia + timedelta(hours=agora), inicio))
+    assert amostras[("creditpulse_carga_diaria_atrasada",)] == atrasada
 
 
 def test_oltp_e_sonda_com_o_papel_do_simulador(banco_migrado):

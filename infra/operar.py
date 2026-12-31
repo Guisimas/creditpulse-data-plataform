@@ -69,6 +69,15 @@ CHAVES_GERADAS = (
     "RELAY_SP_CLIENT_ID",
     "RELAY_SP_TENANT_ID",
     "RELAY_SP_CLIENT_SECRET",
+    # Fase 6: escritor do caminho analítico, leitura do data lake e firewall da carga diária.
+    "PG_SERVIDOR",
+    "PG_DATABRICKS_SENHA",
+    "ANALITICO_CLIENTE_ID",
+    "ANALITICO_TENANT_ID",
+    "ANALITICO_SEGREDO",
+    "FIREWALL_CLIENTE_ID",
+    "FIREWALL_TENANT_ID",
+    "FIREWALL_SEGREDO",
 )
 SEGREDOS_COFRE = {
     "PG_ADMIN_SENHA": "pg-admin-senha",
@@ -81,9 +90,13 @@ SEGREDOS_COFRE = {
     "PG_ALERTA_ENVIO_SENHA": "pg-alerta-envio-senha",  # fase 4: papel alerta_envio
     "API_CHAVE_DEMO": "api-chave-demo",  # fase 4: chave de demonstração da API
     "RELAY_SP_CLIENT_SECRET": "relay-sp-segredo",  # fase 4: relay no Event Grid
+    "PG_DATABRICKS_SENHA": "pg-databricks-senha",  # fase 6: papel databricks_writer
+    "ANALITICO_SEGREDO": "analitico-sp-segredo",  # fase 6: leitura do histórico
+    "FIREWALL_SEGREDO": "firewall-sp-segredo",  # fase 6: só na VM, abre e fecha a regra
 }
 # Service principals cujo vencimento da senha o `make env` avisa (saída do Terraform → nome).
-VENCIMENTOS = {"flink_sp_vencimento": "flink", "relay_sp_vencimento": "relay"}
+VENCIMENTOS = {"flink_sp_vencimento": "flink", "relay_sp_vencimento": "relay",
+               "analitico_sp_vencimento": "analitico", "firewall_sp_vencimento": "firewall"}
 ASSINATURA_ALERTAS = "module.eventgrid.azurerm_eventgrid_event_subscription.alertas[0]"
 AVISO_VENCIMENTO_DIAS = 15
 FUNCAO_DIR = RAIZ / "functions" / "alertas"
@@ -473,7 +486,20 @@ def aplicar(env_tf: Mapping[str, str], substituir: Sequence[str] = ()) -> int:
     return 0
 
 
+def fechar_regras_da_carga() -> None:
+    """Apaga as regras amplas da carga diária que tenham sobrado. O destroy remove o servidor de
+    qualquer jeito: sem credencial do firewall, só avisa."""
+    try:
+        from analitico.orquestrar import fechar_sobra, montar_firewall
+        from analitico.segredos import ler_env
+
+        fechar_sobra(montar_firewall(ler_env()))
+    except Exception as erro:
+        log.aviso("firewall_sobra_nao_conferida", f"{type(erro).__name__}: {erro}"[:300])
+
+
 def down() -> int:
+    fechar_regras_da_carga()
     env_tf = _preparar_ambiente()
     arquivo = LOGS / f"destroy-{_momento()}.log"
     inicio = time.monotonic()
@@ -564,6 +590,12 @@ def montar_env(saidas: Mapping[str, str], segredo) -> dict[str, str]:
         # Fase 4: identidade do relay dos alertas no Event Grid.
         "RELAY_SP_CLIENT_ID": saidas["relay_sp_client_id"],
         "RELAY_SP_TENANT_ID": saidas["relay_sp_tenant_id"],
+        # Fase 6: caminho analítico. O tenant é o mesmo das outras identidades.
+        "PG_SERVIDOR": saidas["pg_servidor"],
+        "ANALITICO_CLIENTE_ID": saidas["analitico_sp_client_id"],
+        "ANALITICO_TENANT_ID": saidas["flink_sp_tenant_id"],
+        "FIREWALL_CLIENTE_ID": saidas["firewall_sp_client_id"],
+        "FIREWALL_TENANT_ID": saidas["flink_sp_tenant_id"],
     }
     for chave, nome in SEGREDOS_COFRE.items():
         gerados[chave] = segredo(saidas["key_vault_uri"], nome)

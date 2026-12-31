@@ -288,3 +288,34 @@ def test_carga_amostra_ids_do_serving(cliente, banco_serving):
     assert len(clientes) == 2 and set(clientes) <= {10, 11}
     assert len(contratos) == 2 and set(contratos) <= {1, 2, 3}
     assert sorted(ufs) == ["BA", "SP"]
+
+
+def test_pd_gravada_pela_carga_diaria(cliente, banco_serving):
+    """As notas como a carga diária grava (papel `databricks_writer`, versão do Unity Catalog):
+    a API devolve a da data mais recente, no mesmo formato, e `pd` nulo para quem não tem nota."""
+    from datetime import date
+
+    from analitico import serving as escrita
+
+    versao = "workspace.creditpulse.pd_contrato/3"
+    with psycopg.connect(dsn_papel(banco_serving, "databricks_writer")) as writer:
+        for execucao_id, dia, pd in (("t-1", date(2026, 3, 4), Decimal("0.041234")),
+                                     ("t-2", date(2026, 3, 5), Decimal("0.250000"))):
+            inicio = escrita.iniciar(writer, execucao_id)
+            escrita.gravar(writer, execucao_id, inicio,
+                           {"pd_contrato": [(3, dia, pd, "alto" if pd >= Decimal("0.2")
+                                             else "baixo", versao)]},
+                           dia, versao, (dia, dia))
+    try:
+        corpo = _get(cliente, "/v1/contratos/3").json()
+        validar("/v1/contratos/{contrato_id}", 200, corpo)
+        assert corpo["pd"]["pd"] == "0.250000" and corpo["pd"]["faixa_risco"] == "alto"
+        assert (corpo["pd"]["versao_modelo"], corpo["pd"]["data_referencia"]) == (
+            versao, "2026-03-05")
+        risco = _get(cliente, "/v1/clientes/11/risco").json()
+        validar("/v1/clientes/{cliente_id}/risco", 200, risco)
+        assert risco["contratos"][0]["pd"]["versao_modelo"] == versao
+        assert _get(cliente, "/v1/contratos/2").json()["pd"] is None
+    finally:
+        cliente.admin.execute("DELETE FROM serving.pd_contrato WHERE contrato_id = 3")
+        cliente.admin.execute("DELETE FROM serving.carga_diaria WHERE execucao_id LIKE 't-%'")

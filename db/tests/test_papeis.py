@@ -52,19 +52,21 @@ def test_main_le_o_env_e_nao_loga_senha(migrado, serving_migrado, monkeypatch, c
     monkeypatch.setenv("PG_API_SENHA", "senha-secreta-api")
     monkeypatch.setenv("PG_POWERBI_SENHA", "senha-secreta-powerbi")
     monkeypatch.setenv("PG_ALERTA_ENVIO_SENHA", "senha-secreta-alerta")
+    monkeypatch.setenv("PG_DATABRICKS_SENHA", "senha-secreta-databricks")
 
     assert papeis.main([]) == 0
 
     saida = capsys.readouterr()
     senhas = ("senha-secreta-simulador", "senha-secreta-debezium", "senha-secreta-flink",
               "senha-secreta-api", "senha-secreta-powerbi", "senha-secreta-alerta",
-              partes["password"])
+              "senha-secreta-databricks", partes["password"])
     for senha in senhas:
         assert senha not in saida.out + saida.err
     for papel, senha in (("flink_writer", "senha-secreta-flink"),
                          ("api_reader", "senha-secreta-api"),
                          ("powerbi_reader", "senha-secreta-powerbi"),
-                         ("alerta_envio", "senha-secreta-alerta")):
+                         ("alerta_envio", "senha-secreta-alerta"),
+                         ("databricks_writer", "senha-secreta-databricks")):
         dsn = trocar_banco(migrado, serving_migrado, user=papel, password=senha)
         with psycopg.connect(dsn) as conn:
             assert conn.execute("SELECT current_user").fetchone()[0] == papel

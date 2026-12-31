@@ -31,16 +31,29 @@ dev = [
     "testcontainers[postgres,kafka]>=4.8",
     # Fase 4: o runtime da Function traz o pacote; localmente só para os testes
     "azure-functions>=1.20",
+    # Fase 6: validação do bundle do Databricks contra o schema
+    "check-jsonschema>=0.29",
+]
+# Fase 6: caminho analítico. No Databricks o PySpark, o scikit-learn e o MLflow vêm do ambiente;
+# aqui servem aos testes locais e ao CI.
+analitico = [
+    "pyspark>=4.0,<4.1",
+    "scikit-learn>=1.5",
+    "mlflow-skinny>=2.17",
+    "databricks-sdk>=0.40",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
 ]
 
 [tool.uv]
 package = false
+default-groups = ["dev", "analitico"]
 
 [tool.pytest.ini_options]
 testpaths = [
     "spikes/tests", "db/tests", "simulator/tests", "infra/tests", "connect/tests", "contracts/tests",
     "flink/tests", "api/tests", "alert_relay/tests", "functions/tests",
-    "observability/monitor/tests", "tests/caos/tests",
+    "observability/monitor/tests", "tests/caos/tests", "analitico/tests",
 ]
 markers = [
     "lento: testes de integração com cargas maiores",

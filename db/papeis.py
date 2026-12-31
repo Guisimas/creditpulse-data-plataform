@@ -5,7 +5,8 @@ Uso: `python -m db.papeis` (depois de `python -m db.migrar` nos dois bancos).
 `simulador` e `debezium` são criados pelas migrações do `oltp`. No `serving`, `flink_writer` vem
 da S002; `api_reader` (API), `powerbi_reader` (relatório) e `alerta_envio` (função de envio dos
 alertas) vêm da S003, e são ativados com a conexão do administrador nesse banco. O
-`databricks_writer`, também da S003, continua sem login até a fase do caminho analítico.
+`databricks_writer` (S003), escritor do caminho analítico, ganha login na fase 6; o job do
+Databricks se conecta com ele só por TLS (`sslmode=require`).
 
 Os papéis são criados sem LOGIN pelas migrações; as senhas vêm do `.env` (copiadas do Key Vault
 por `make env`) e nunca ficam em arquivo versionado nem em log. Idempotente.
@@ -28,6 +29,7 @@ PAPEIS_SERVING = {
     "api_reader": "PG_API_SENHA",
     "powerbi_reader": "PG_POWERBI_SENHA",
     "alerta_envio": "PG_ALERTA_ENVIO_SENHA",
+    "databricks_writer": "PG_DATABRICKS_SENHA",
 }
 
 log = Log()
