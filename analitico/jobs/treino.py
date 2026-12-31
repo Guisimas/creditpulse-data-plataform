@@ -6,7 +6,10 @@ Modos (`--modo`):
 - `treinar`: treina os dois modelos, registra os runs no experimento e, se o candidato vencer,
   registra a versão no Unity Catalog com assinatura e move o alias `em_uso` para ela.
 
-O treino lê só o estado Delta: não precisa do firewall do Postgres.
+O treino lê o histórico inteiro do data lake para um estado Delta só dele
+(`workspace.creditpulse_treino`), recriado a cada execução. Assim roda antes da primeira carga da
+sessão, que só grava com um modelo em uso, e não toca no estado da carga. Não precisa do firewall
+do Postgres.
 """
 
 from __future__ import annotations
@@ -19,13 +22,24 @@ from typing import Any
 from analitico import escoragem, features, modelo
 from analitico.config import Config
 from analitico.config import ler as ler_config
+from analitico.estado import Estado
+from analitico.historico import ClienteLago
+from analitico.jobs.carga import lago_do_workspace, ler_novas
 from analitico.log_json import Log
 from analitico.tabelas import TABELAS
 
+CATALOGO_TREINO = "workspace.creditpulse_treino"
 EXPERIMENTO = "/Shared/creditpulse/pd_contrato"
 MODOS = ("planejar", "treinar")
 
 log = Log()
+
+
+def preparar_estado(spark: Any, lago: ClienteLago, estado: Estado) -> dict[str, Any]:
+    """Recria o estado do treino com todas as partições confirmadas do data lake."""
+    estado.recriar()
+    ler_novas(spark, lago, estado, None)
+    return {t: estado.ler(t) for t in TABELAS}
 
 
 def datas(estado: dict[str, Any], cfg: Config) -> tuple[list[date], date]:
@@ -35,7 +49,7 @@ def datas(estado: dict[str, Any], cfg: Config) -> tuple[list[date], date]:
     primeiro, ultimo = calendario.agg(F.min("data_referencia"),
                                       F.max("data_referencia")).first()
     if ultimo is None:
-        raise modelo.TreinoImpossivel("estado vazio: rode a carga diária antes do treino")
+        raise modelo.TreinoImpossivel("nenhum dia confirmado no data lake: rode o simulador antes")
     return features.datas_observacao(primeiro, ultimo, cfg.horizonte_meses), ultimo
 
 
@@ -100,15 +114,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
 
     import mlflow
+    from databricks.sdk.runtime import dbutils
     from pyspark.sql import SparkSession
 
     from analitico.estado import EstadoDelta
 
     spark = SparkSession.builder.getOrCreate()
-    estado_delta = EstadoDelta(spark)
-    estado = {t: estado_delta.ler(t) for t in TABELAS}
     cfg = ler_config()
     log.info("treino_inicio", execucao_id=args.execucao, modo=args.modo)
+    estado = preparar_estado(spark, lago_do_workspace(dbutils),
+                             EstadoDelta(spark, CATALOGO_TREINO))
     retratos = montar_retratos(estado, cfg)
     if args.modo == "planejar":
         planejar(retratos, cfg)

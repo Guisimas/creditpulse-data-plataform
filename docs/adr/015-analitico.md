@@ -82,6 +82,11 @@ versão nova. AUC, Gini, Brier, erro de calibração e a curva de calibração d
 
 ### 7. Treino por comando e nota só no último dia
 
+O treino lê o histórico inteiro do data lake para um estado Delta só dele
+(`workspace.creditpulse_treino`), recriado a cada execução. A versão anterior lia o estado da carga e
+criava um impasse num workspace novo: a carga só roda com um modelo em uso, e o treino dependia de uma
+carga anterior. Achado na preparação da validação na nuvem, em 31/12/2026.
+
 O treino é um job separado, disparado por comando (`make treino-pd`), uma vez por sessão, depois de
 pelo menos 2 h de simulador. A carga diária só escora, com a versão do alias `em_uso`; sem ela, a
 carga falha antes de gravar qualquer tabela. A nota é dada só para a data de referência da carga (o

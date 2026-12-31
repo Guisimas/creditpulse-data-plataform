@@ -8,8 +8,10 @@ import pytest
 
 from analitico import escoragem, modelo
 from analitico.config import Config
+from analitico.estado import EstadoMemoria
 from analitico.jobs import treino
 from analitico.tests.conftest import HistoricoFake
+from analitico.tests.test_historico import LagoFalso
 from analitico.tests.test_modelo import _retratos
 
 
@@ -36,6 +38,31 @@ def test_sem_fim_de_mes_com_horizonte_e_sessao_curta(spark):
     historico.contrato(historico.cliente(), date(2025, 1, 5))
     with pytest.raises(modelo.TreinoImpossivel, match="sessão ao vivo curta"):
         treino.montar_retratos(historico.estado(spark), Config())
+
+
+def test_treino_le_o_data_lake_sem_nenhuma_carga_antes(spark):
+    historico = HistoricoFake(ate=date(2025, 1, 31))
+    historico.calendario(date(2025, 1, 1), date(2025, 1, 31))
+    historico.contrato(historico.cliente(), date(2025, 1, 5))
+    lago = LagoFalso()
+    for tabela, linhas in historico.linhas.items():
+        for dia in {r["dia_simulado"] for r in linhas}:
+            if dia <= historico.ate:
+                lago.particao(tabela, dia, [r for r in linhas if r["dia_simulado"] == dia])
+    estado = EstadoMemoria(spark)
+    # Sobra de outra sessão: o treino recomeça do zero.
+    outra = HistoricoFake(ate=date(2027, 1, 1))
+    outra.calendario(date(2027, 1, 1), date(2027, 1, 1))
+    estado.aplicar("calendario_operacional", outra.arquivo(spark, "calendario_operacional"))
+    lidas = treino.preparar_estado(spark, lago, estado)
+    assert lidas["contrato"].count() == 1
+    assert treino.datas(lidas, Config())[1] == date(2025, 1, 31)
+
+
+def test_data_lake_vazio_para_o_treino(spark):
+    lidas = treino.preparar_estado(spark, LagoFalso(), EstadoMemoria(spark))
+    with pytest.raises(modelo.TreinoImpossivel, match="nenhum dia confirmado"):
+        treino.montar_retratos(lidas, Config())
 
 
 class ClienteRegistro:
