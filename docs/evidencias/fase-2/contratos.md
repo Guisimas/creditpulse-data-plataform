@@ -5,8 +5,8 @@ existem) e fechados sem merge em 2026-12-13.
 
 | PR | Mudança | Job `contratos` | Execução |
 |---|---|---|---|
-| [#2](https://github.com/Guisimas/creditpulse-data-plataform/pull/2) | remove o campo obrigatório `saldo_devedor` do registro `Value` de `contracts/cdc/cdc.core.contrato-value.avsc` | **vermelho** | [run 49066920802](https://github.com/Guisimas/creditpulse-data-plataform/actions/runs/49066920802) |
-| [#3](https://github.com/Guisimas/creditpulse-data-plataform/pull/3) | adiciona `canal_notificacao` (`["null","string"]`, `default: null`) a `contracts/dominio/credito.alerta.v1-value.avsc` | **verde** | [run 49066932797](https://github.com/Guisimas/creditpulse-data-plataform/actions/runs/49066932797) |
+| [#2](https://github.com/Guisimas/creditpulse-data-platform/pull/2) | remove o campo obrigatório `saldo_devedor` do registro `Value` de `contracts/cdc/cdc.core.contrato-value.avsc` | **vermelho** | [run 49066920802](https://github.com/Guisimas/creditpulse-data-platform/actions/runs/49066920802) |
+| [#3](https://github.com/Guisimas/creditpulse-data-platform/pull/3) | adiciona `canal_notificacao` (`["null","string"]`, `default: null`) a `contracts/dominio/credito.alerta.v1-value.avsc` | **verde** | [run 49066932797](https://github.com/Guisimas/creditpulse-data-platform/actions/runs/49066932797) |
 
 Mensagem do CI no PR #2:
 
@@ -33,6 +33,6 @@ Na sessão de validação, `make contratos-exportar` gravou os 16 contratos de c
 
 ## CI do PR principal
 
-[PR #1](https://github.com/Guisimas/creditpulse-data-plataform/pull/1), [run 49066881768](https://github.com/Guisimas/creditpulse-data-plataform/actions/runs/49066881768):
+[PR #1](https://github.com/Guisimas/creditpulse-data-platform/pull/1), [run 49066881768](https://github.com/Guisimas/creditpulse-data-platform/actions/runs/49066881768):
 todos os jobs verdes (`python` com os testes de integração da captura, `contratos`,
 `terraform` nas três raízes e `segredos`), em ~12 min.

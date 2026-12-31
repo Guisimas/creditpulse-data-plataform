@@ -67,8 +67,8 @@ run "identidade_do_ci_so_le_o_state_do_ambiente" {
 
   assert {
     condition = toset([for c in azuread_application_federated_identity_credential.ci : c.subject]) == toset([
-      "repo:Guisimas@69769098/creditpulse-data-plataform@1493166220:pull_request",
-      "repo:Guisimas@69769098/creditpulse-data-plataform@1493166220:ref:refs/heads/main",
+      "repo:Guisimas@69769098/creditpulse-data-platform@1493166220:pull_request",
+      "repo:Guisimas@69769098/creditpulse-data-platform@1493166220:ref:refs/heads/main",
     ])
     error_message = "Só os PRs e a main deste repositório podem usar a identidade."
   }
