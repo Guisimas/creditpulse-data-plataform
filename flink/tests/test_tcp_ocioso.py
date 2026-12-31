@@ -67,9 +67,18 @@ def test_pagamento_chega_em_60_s_depois_do_corte_silencioso(streaming):
             "WHERE contrato_id = %s AND gravado_em > %s",
             (contrato["contrato_id"], commit_em)).fetchall()
     assert transicoes == [(contrato["faixa_antes"], contrato["faixa_esperada"])]
-    oltp_mod, oltp_status = reconciliar.ler_oltp(s.captura.dsn_admin)
-    serv_mod, serv_status, duplicidades = reconciliar.ler_serving(s.dsn_serving_admin)
-    assert not reconciliar.diferencas({
-        "por_modalidade": reconciliar.comparar_modalidades(oltp_mod, serv_mod),
-        "por_status": reconciliar.comparar_status(oltp_status, serv_status),
-        "duplicidades": duplicidades})
+
+    def diferencas() -> list:
+        oltp_mod, oltp_status = reconciliar.ler_oltp(s.captura.dsn_admin)
+        serv_mod, serv_status, duplicidades = reconciliar.ler_serving(s.dsn_serving_admin)
+        return reconciliar.diferencas({
+            "por_modalidade": reconciliar.comparar_modalidades(oltp_mod, serv_mod),
+            "por_status": reconciliar.comparar_status(oltp_status, serv_status),
+            "duplicidades": duplicidades})
+
+    # O pagamento muda a parcela e o contrato, em tópicos diferentes: a carteira pode chegar com a
+    # faixa nova e o saldo antigo, e acertar no lote seguinte.
+    try:
+        esperar_ate(lambda: not diferencas(), timeout_s=60, passo_s=2)
+    except TimeoutError:
+        raise AssertionError(f"serving não reconciliou: {diferencas()}") from None

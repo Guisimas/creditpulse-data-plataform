@@ -94,6 +94,22 @@ final class Cenario {
         }
     }
 
+    /**
+     * O tique antes da referência: os dois vêm por caminhos diferentes, e o da referência lê a
+     * provisão no banco. Devolve a referência, para o teste entregar depois.
+     */
+    Referencia fecharSoComTique(String iso, long commit) throws Exception {
+        Evento cal = evento("calendario_operacional", "c", commit, Map.of("data_referencia", iso));
+        tiques.processElement(new StreamRecord<>(cal, commit));
+        Referencia r = new Referencia(dia(iso), commit, false);
+        percentuais.forEach((k, v) -> r.percentuais.put(k, v.toPlainString()));
+        return r;
+    }
+
+    void entregar(Referencia r) throws Exception {
+        h.processBroadcastElement(r, r.commitEm);
+    }
+
     void fecharRetrato(String iso) throws Exception {
         h.processBroadcastElement(new Referencia(dia(iso), 0L, true), 0L);
     }

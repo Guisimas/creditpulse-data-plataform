@@ -80,6 +80,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
     private transient ValueState<Long> ultimoGrupo;
     /** O maior {@code lsn} aplicado nesse grupo. */
     private transient ValueState<Long> lsnDoGrupo;
+    /** Fechamentos com tique já recebido e referência ainda não (quase sempre vazio). */
+    private transient ListState<Long> tiquesSemReferencia;
 
     public EstadoContrato(FonteProvisao fonteProvisao, String faixaAlerta) {
         this.fonteProvisao = fonteProvisao;
@@ -105,6 +107,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
                 new ValueStateDescriptor<>("ultimo-grupo", Types.LONG));
         lsnDoGrupo = getRuntimeContext().getState(
                 new ValueStateDescriptor<>("lsn-do-grupo", Types.LONG));
+        tiquesSemReferencia = getRuntimeContext().getListState(
+                new ListStateDescriptor<>("tiques-sem-referencia", Types.LONG));
     }
 
     @Override
@@ -115,6 +119,16 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             // mesmo instante é o mesmo temporizador. Os disparos seguem a ordem dos instantes, então
             // ele recalcula depois dos eventos anteriores ao fechamento e antes dos seguintes. O que
             // chega atrasado também vale: com o fluxo parado, o watermark já passou do fechamento.
+            long watermark = ctx.timerService().currentWatermark();
+            if (e.commitEm <= watermark
+                    && !referenciaChegou(e.commitEm, ctx.getBroadcastState(FECHAMENTOS))) {
+                // Atrasado, o tique não é mais segurado pelo watermark, e a referência do fechamento
+                // vem por outro caminho, que lê a provisão no banco. Sem esperar por ela, o dia se
+                // perderia e a transição sairia com a data do fechamento seguinte (ADR 014).
+                tiquesSemReferencia.add(e.commitEm);
+                ctx.timerService().registerEventTimeTimer(watermark + 1);
+                return;
+            }
             ctx.timerService().registerEventTimeTimer(e.commitEm);
             return;
         }
@@ -157,10 +171,47 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             buffer.update(restantes);
             aplicarProntos(prontos, ctx, saida);
         }
+        recalcularEsperados(ctx, saida);
         // Tique: recalcula no instante do fechamento. Sem mudança de faixa nem de campo do
         // carteira, nada é gravado.
         if (tiqueVale(instante, ctx)) {
             recalcular(instante, false, null, 0L, ctx, saida);
+        }
+    }
+
+    /**
+     * Se a referência do fechamento gravado em {@code commitEm} já passou por aqui. As referências
+     * chegam na ordem do banco: uma igual ou mais nova basta, e um tique sem par não espera sempre.
+     */
+    private static boolean referenciaChegou(long commitEm, ReadOnlyBroadcastState<Long, Long> fechamentos)
+            throws Exception {
+        for (Map.Entry<Long, Long> f : fechamentos.immutableEntries()) {
+            if (f.getValue() >= commitEm) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Os tiques que esperavam a referência, em ordem; os que ainda esperam, no próximo watermark. */
+    private void recalcularEsperados(OnTimerContext ctx, Collector<Posicao> saida) throws Exception {
+        List<Long> esperando = new ArrayList<>();
+        tiquesSemReferencia.get().forEach(esperando::add);
+        if (esperando.isEmpty()) {
+            return;
+        }
+        esperando.sort(Comparator.naturalOrder());
+        List<Long> restantes = new ArrayList<>();
+        for (long commitEm : esperando) {
+            if (!referenciaChegou(commitEm, ctx.getBroadcastState(FECHAMENTOS))) {
+                restantes.add(commitEm);
+            } else if (tiqueVale(commitEm, ctx)) {
+                recalcular(commitEm, false, null, 0L, ctx, saida);
+            }
+        }
+        tiquesSemReferencia.update(restantes);
+        if (!restantes.isEmpty()) {
+            ctx.timerService().registerEventTimeTimer(ctx.timerService().currentWatermark() + 1);
         }
     }
 
