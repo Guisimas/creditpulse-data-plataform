@@ -1,6 +1,6 @@
 # CreditPulse
 
-![CI](https://github.com/Guisimas/lakehouse-compras-publicas/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Guisimas/creditpulse-data-platform/actions/workflows/ci.yml/badge.svg)
 
 Plataforma de dados de crédito em tempo real: captura de mudanças do banco transacional,
 processamento em streaming e camada analítica.
