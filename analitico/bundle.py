@@ -73,8 +73,8 @@ def conferir_regras(bundle: dict[str, Any]) -> list[str]:
             if tarefa.get("max_retries", 0) != 0:
                 erros.append(f"{chave}: sem nova tentativa automática")
             if tarefa.get("disable_auto_optimization") is not True:
-                erros.append(f"{chave}: sem disable_auto_optimization, o serverless repete a tarefa "
-                             "que falhou")
+                erros.append(f"{chave}: sem disable_auto_optimization, o serverless repete "
+                             "a tarefa que falhou")
             if tarefa.get("timeout_seconds") != PRAZO_S:
                 erros.append(f"{chave}: a tarefa também tem prazo de {PRAZO_S} s")
             if "new_cluster" in tarefa or "existing_cluster_id" in tarefa or "job_cluster_key" \
