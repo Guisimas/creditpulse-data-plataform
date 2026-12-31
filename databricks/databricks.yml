@@ -29,6 +29,8 @@ resources:
         - task_key: carga
           environment_key: analitico
           max_retries: 0
+          # Sem isto, o serverless repete a tarefa que falhou mesmo com `max_retries: 0`.
+          disable_auto_optimization: true
           timeout_seconds: 3600
           python_wheel_task:
             package_name: creditpulse_analitico
@@ -61,6 +63,8 @@ resources:
         - task_key: treino
           environment_key: analitico
           max_retries: 0
+          # Sem isto, o serverless repete a tarefa que falhou mesmo com `max_retries: 0`.
+          disable_auto_optimization: true
           timeout_seconds: 3600
           python_wheel_task:
             package_name: creditpulse_analitico

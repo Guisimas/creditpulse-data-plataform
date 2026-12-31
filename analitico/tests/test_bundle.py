@@ -31,6 +31,8 @@ def test_bundle_versionado_segue_as_regras():
          "timeout_seconds"),
         (lambda b: b["resources"]["jobs"]["carga_diaria"]["tasks"][0].update(max_retries=3),
          "nova tentativa"),
+        (lambda b: b["resources"]["jobs"]["carga_diaria"]["tasks"][0].pop(
+            "disable_auto_optimization"), "disable_auto_optimization"),
         (lambda b: b["resources"]["jobs"]["carga_diaria"]["environments"][0]["spec"].update(
             environment_version="2"), "ambiente serverless"),
         (lambda b: b["resources"]["jobs"]["carga_diaria"]["tasks"][0].update(
