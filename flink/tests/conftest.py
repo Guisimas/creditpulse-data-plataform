@@ -115,7 +115,6 @@ def pilha_flink(captura: Pilha) -> Iterator[Streaming]:  # noqa: F811
         "state.savepoints.dir: file:///tmp/savepoints",
         # Somadas ao env.java.opts.all da imagem (os --add-opens do Java 17), sem substituí-lo.
         "env.java.opts.jobmanager: -Duser.timezone=UTC",
-        "env.java.opts.taskmanager: -Duser.timezone=UTC",
     ])
     ambiente = {
         "FLINK_PROPERTIES": propriedades,

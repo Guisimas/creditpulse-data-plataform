@@ -1,0 +1,36 @@
+{
+  "sessao": "20261231T234450Z",
+  "arquivo": {
+    "cliente": {
+      "linhas": 24680,
+      "mensagens": 24680,
+      "diferenca": 0
+    },
+    "proposta": {
+      "linhas": 64525,
+      "mensagens": 64525,
+      "diferenca": 0
+    },
+    "contrato": {
+      "linhas": 149536,
+      "mensagens": 149536,
+      "diferenca": 0
+    },
+    "parcela": {
+      "linhas": 834408,
+      "mensagens": 834408,
+      "diferenca": 0
+    },
+    "pagamento": {
+      "linhas": 255409,
+      "mensagens": 255409,
+      "diferenca": 0
+    },
+    "calendario_operacional": {
+      "linhas": 490,
+      "mensagens": 490,
+      "diferenca": 0
+    }
+  },
+  "ok": true
+}

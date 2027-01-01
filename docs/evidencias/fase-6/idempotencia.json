@@ -1,0 +1,27 @@
+{
+  "conferencia": "comparar",
+  "tabelas": {
+    "pd_contrato": {
+      "linhas_a": 28543,
+      "linhas_b": 28543,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0
+    },
+    "safra_mensal": {
+      "linhas_a": 408,
+      "linhas_b": 408,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0
+    },
+    "roll_rate_mensal": {
+      "linhas_a": 470,
+      "linhas_b": 470,
+      "so_em_a": 0,
+      "so_em_b": 0,
+      "diferentes": 0
+    }
+  },
+  "confere": true
+}

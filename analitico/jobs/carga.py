@@ -51,8 +51,10 @@ def _linhas(df: Any, colunas: Sequence[str]) -> list[tuple]:
     return [tuple(linha[c] for c in colunas) for linha in df.collect()]
 
 
-def _ler_novas(dep: Dependencias, depois_de: date | None) -> tuple[date, date] | None:
-    plano = historico.planejar(dep.lago, depois_de)
+def ler_novas(spark: Any, lago: historico.ClienteLago, estado: Estado,
+              depois_de: date | None) -> tuple[date, date] | None:
+    """Aplica no estado as partições confirmadas depois de `depois_de`; devolve os dias lidos."""
+    plano = historico.planejar(lago, depois_de)
     if plano.parado_em:
         log.aviso("particao_pendente", dia=plano.parado_em.isoformat())
     if not plano.dias:
@@ -60,12 +62,12 @@ def _ler_novas(dep: Dependencias, depois_de: date | None) -> tuple[date, date] |
                  ultimo_dia_processado=depois_de.isoformat() if depois_de else None)
         return None
     inicio = time.monotonic()
-    novas = historico.ler(dep.spark, dep.lago, plano)
+    novas = historico.ler(spark, lago, plano)
     for tabela in TABELAS:
         log.info("particoes_lidas", tabela=tabela, dias=len(plano.dias),
                  arquivos=len(plano.arquivos[tabela]),
                  duracao_s=round(time.monotonic() - inicio, 1))
-        contagens = dep.estado.aplicar(tabela, novas[tabela])
+        contagens = estado.aplicar(tabela, novas[tabela])
         log.info("estado_atualizado", tabela=tabela, **contagens)
     return plano.dias[0], plano.dias[-1]
 
@@ -113,7 +115,7 @@ def executar(dep: Dependencias, execucao_id: str, forcar: date | None = None) ->
                                  f"estado ({fechado})")
             data_ref = forcar
         else:
-            dias = _ler_novas(dep, ultimo)
+            dias = ler_novas(dep.spark, dep.lago, dep.estado, ultimo)
             data_ref = escoragem.data_referencia(dep.estado.ler("calendario_operacional"))
             if data_ref is None:
                 raise ValueError("estado vazio: nenhum dia fechado no histórico")
@@ -142,6 +144,12 @@ def _segredo(dbutils: Any, chave: str) -> str:
     return dbutils.secrets.get(scope=ESCOPO, key=chave)
 
 
+def lago_do_workspace(dbutils: Any) -> historico.ClienteAdls:
+    """O data lake com a credencial de leitura do secret scope."""
+    return historico.ClienteAdls(*(_segredo(dbutils, c) for c in (
+        "adls_conta", "adls_tenant", "adls_cliente", "adls_segredo")))
+
+
 def dependencias_do_workspace() -> Dependencias:
     """Spark, segredos e clientes do ambiente serverless."""
     from databricks.sdk.runtime import dbutils
@@ -150,12 +158,9 @@ def dependencias_do_workspace() -> Dependencias:
     from analitico.estado import EstadoDelta
 
     spark = SparkSession.builder.getOrCreate()
-    s = {c: _segredo(dbutils, c) for c in ("adls_conta", "adls_tenant", "adls_cliente",
-                                           "adls_segredo", "pg_host", "pg_banco", "pg_usuario",
-                                           "pg_senha")}
-    lago = historico.ClienteAdls(s["adls_conta"], s["adls_tenant"], s["adls_cliente"],
-                                 s["adls_segredo"])
-    conn = serving.conectar(s["pg_host"], s["pg_banco"], s["pg_usuario"], s["pg_senha"])
+    lago = lago_do_workspace(dbutils)
+    conn = serving.conectar(*(_segredo(dbutils, c) for c in ("pg_host", "pg_banco", "pg_usuario",
+                                                             "pg_senha")))
     return Dependencias(spark, lago, EstadoDelta(spark), conn, escoragem.RegistroMlflow(),
                         ler_config())
 

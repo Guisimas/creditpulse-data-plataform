@@ -2690,8 +2690,8 @@
           },
           "expr": "max by (status) (creditpulse_carga_diaria_ultima_estado)",
           "legendFormat": "{{status}}",
-          "instant": false,
-          "range": true
+          "instant": true,
+          "range": false
         }
       ],
       "gridPos": {

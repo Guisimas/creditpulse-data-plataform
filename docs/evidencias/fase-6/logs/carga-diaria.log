@@ -1,0 +1,5 @@
+uv run python -m analitico.orquestrar carga 
+{"momento": "2027-01-01T03:05:14.262+00:00", "nivel": "info", "componente": "analitico", "evento": "firewall_aberto", "mensagem": "", "regra": "databricks-carga-202701010305"}
+{"momento": "2027-01-01T03:05:14.717+00:00", "nivel": "info", "componente": "analitico", "evento": "job_disparado", "mensagem": "", "job": "creditpulse-carga-diaria", "run_id": 765662124766321, "forcar_data_referencia": null}
+{"momento": "2027-01-01T03:08:47.514+00:00", "nivel": "info", "componente": "analitico", "evento": "firewall_fechado", "mensagem": "", "regra": "databricks-carga-202701010305", "segundos_aberta": 220.5, "sobras_fechadas": 0}
+{"momento": "2027-01-01T03:08:47.514+00:00", "nivel": "info", "componente": "analitico", "evento": "carga_resultado", "mensagem": "", "run_id": 765662124766321, "resultado": "SUCCESS"}

@@ -1,0 +1,15 @@
+{
+  "consulta": "Cost Management API (ActualCost), por resource group e serviço, em BRL",
+  "momento": "2027-01-01T06:41:17+00:00",
+  "periodo": "2026-12-31 a 2027-01-01",
+  "por_dia_brl": {
+    "20261231": {
+      "state do Terraform: Bandwidth": 0.0,
+      "state do Terraform: Storage": 0.0001
+    }
+  },
+  "total_brl": 0.0,
+  "completo": false,
+  "estimativa_brl": 19,
+  "observacao": "Parcial: consulta feita no dia da remoção, antes de a Azure apurar o ambiente e a VM. A estimativa não é medida: são cerca de 8 h 40 min de VM, de 21:26 a 06:06 UTC, a cerca de R$ 2,2 por hora, sem contar os minutos da criação nem o ambiente."
+}

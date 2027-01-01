@@ -1,0 +1,12 @@
+        medidas = [(c["metaspace_bytes"], c["classes"], c["coleta_forcada"],
+E       AssertionError: (['metaspace_bytes: +11.9% da segunda para a última carga', 'classes: +11.1% da segunda para a última carga'], [(18869...8, 8, 8, ...]), (163735784, 26344, True, [7, 7, 7, 7, 7, 7, ...]), (179586656, 28702, True, [14, 8, 8, 8, 8, 8, ...])])
+flink/tests/test_vazamento_recarga.py:32: AssertionError
+{"momento": "2027-01-01T04:49:02.852+00:00", "nivel": "info", "componente": "flink", "evento": "carga_medida", "mensagem": "", "carga": 1, "pid": 342527, "metaspace_bytes": 188694064, "classes": 29834, "carregadores": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]}
+{"momento": "2027-01-01T04:55:19.900+00:00", "nivel": "info", "componente": "flink", "evento": "carga_medida", "mensagem": "", "carga": 2, "pid": 342527, "metaspace_bytes": 160536464, "classes": 25838, "carregadores": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]}
+{"momento": "2027-01-01T05:01:25.861+00:00", "nivel": "info", "componente": "flink", "evento": "carga_medida", "mensagem": "", "carga": 3, "pid": 342527, "metaspace_bytes": 177815304, "classes": 28501, "carregadores": [14, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]}
+{"momento": "2027-01-01T05:07:38.247+00:00", "nivel": "info", "componente": "flink", "evento": "carga_medida", "mensagem": "", "carga": 4, "pid": 342527, "metaspace_bytes": 178355224, "classes": 28511, "carregadores": [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]}
+{"momento": "2027-01-01T05:13:50.369+00:00", "nivel": "info", "componente": "flink", "evento": "carga_medida", "mensagem": "", "carga": 5, "pid": 342527, "metaspace_bytes": 163735784, "classes": 26344, "carregadores": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]}
+{"momento": "2027-01-01T05:20:01.791+00:00", "nivel": "info", "componente": "flink", "evento": "carga_medida", "mensagem": "", "carga": 6, "pid": 342527, "metaspace_bytes": 179586656, "classes": 28702, "carregadores": [14, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]}
+FAILED flink/tests/test_vazamento_recarga.py::test_cinco_recargas_nao_acumulam_classes
+======================== 1 failed in 2104.03s (0:35:04) ========================
+== partes com falha: recarga

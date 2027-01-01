@@ -1,0 +1,7 @@
+## ruff
+All checks passed!
+## bundle
+uv run python -m analitico.bundle --conferir
+{"momento": "2027-01-01T02:29:03.551+00:00", "nivel": "info", "componente": "analitico", "evento": "bundle_valido", "mensagem": "databricks/databricks.yml", "jobs": ["carga_diaria", "treino_pd"]}
+## observability
+====================== 58 passed, 16 deselected in 1.33s =======================

@@ -1,0 +1,55 @@
+## operacao
+flink/tests/test_replay_igualdade.py .                                   [ 33%]
+flink/tests/test_evento_repetido.py .                                    [ 66%]
+flink/tests/test_tcp_ocioso.py .                                         [100%]
+======================== 3 passed in 2191.84s (0:36:31) ========================
+== partes com falha: nenhuma
+
+## captura-e-consumo
+db/tests/test_cdc.py ...........                                         [  2%]
+db/tests/test_constraints.py ........................................... [ 10%]
+db/tests/test_consultas.py ...                                           [ 40%]
+db/tests/test_migrar.py ...........                                      [ 42%]
+db/tests/test_papeis.py ..                                               [ 43%]
+db/tests/test_serving.py ................................                [ 49%]
+db/tests/test_serving_analitico.py ..................................... [ 56%]
+db/tests/test_serving_consumo.py ....................................... [ 66%]
+simulator/tests/test_ao_vivo.py .....                                    [ 70%]
+simulator/tests/test_determinismo.py .                                   [ 70%]
+simulator/tests/test_dominio.py .                                        [ 70%]
+simulator/tests/test_padroes.py ..........                               [ 72%]
+simulator/tests/test_pagamento_marcado.py ....                           [ 73%]
+simulator/tests/test_rajada_marcada.py .......                           [ 75%]
+simulator/tests/test_retomada_ao_vivo.py ..                              [ 75%]
+simulator/tests/test_retomada_historico.py ....                          [ 76%]
+connect/tests/test_captura.py ..................                         [ 79%]
+connect/tests/test_leitura_transacional.py .                             [ 79%]
+contracts/tests/test_checar.py ....                                      [ 80%]
+api/tests/test_respostas.py ........................                     [ 85%]
+alert_relay/tests/test_integracao_alertas.py ..                          [ 85%]
+alert_relay/tests/test_reenviar.py ........                              [ 87%]
+functions/tests/test_envio.py .......................                    [ 92%]
+observability/monitor/tests/test_banco.py ...........                    [ 94%]
+observability/monitor/tests/test_pilha.py .....                          [ 95%]
+analitico/tests/test_carga.py .....                                      [ 96%]
+analitico/tests/test_conferir.py ......                                  [ 97%]
+analitico/tests/test_serving.py ..........                               [ 99%]
+flink/tests/test_alertas.py .                                            [ 99%]
+flink/tests/test_comparar.py .                                           [ 99%]
+flink/tests/test_pagamento_isolado.py .                                  [100%]
+analitico/tests/test_carga.py: 122 warnings
+analitico/tests/test_carga.py: 60 warnings
+analitico/tests/test_carga.py::test_cargas_sucessivas_sem_dia_novo_e_dia_repetido
+analitico/tests/test_carga.py::test_cargas_sucessivas_sem_dia_novo_e_dia_repetido
+  /home/cp/CreditPulse/.venv/lib/python3.12/site-packages/pyspark/sql/pandas/conversion.py:425: UserWarning: createDataFrame attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+======== 504 passed, 640 deselected, 184 warnings in 1485.88s (0:24:45) ========
+== partes com falha: nenhuma
+
+## jobs
+flink/tests/test_streaming.py .....                                      [ 45%]
+flink/tests/test_streaming_arquivo.py ..                                 [ 63%]
+flink/tests/test_streaming_dlq.py ...                                    [ 90%]
+flink/tests/test_streaming_velocity.py .                                 [100%]
+======================= 11 passed in 1622.01s (0:27:02) ========================
+== partes com falha: nenhuma
+

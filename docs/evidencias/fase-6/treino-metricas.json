@@ -1,0 +1,194 @@
+{
+ "experimento": "/Shared/creditpulse/pd_contrato",
+ "runs": [
+  {
+   "run_id": "43e19e4a806f43a3a4e81d10693863ae",
+   "nome": "candidato_arvores",
+   "status": "FINISHED",
+   "metricas": {
+    "auc_teste": 0.7937056688512294,
+    "brier_teste": 0.06173493651726316,
+    "ece_teste": 0.010185797498433792,
+    "gini_teste": 0.5874113377024588,
+    "taxa_evento_teste": 0.0858089714759143,
+    "taxa_evento_treino": 0.0730593607305936
+   },
+   "parametros": {
+    "datas_teste": "2025-03-31,2025-04-30",
+    "datas_treino": "2025-01-31,2025-02-28",
+    "modelo_class_weight": "None",
+    "modelo_early_stopping": "False",
+    "modelo_interaction_cst": "None",
+    "modelo_l2_regularization": "1.0",
+    "modelo_learning_rate": "0.05",
+    "modelo_loss": "log_loss",
+    "modelo_max_bins": "255",
+    "modelo_max_depth": "None",
+    "modelo_max_features": "1.0",
+    "modelo_max_iter": "200",
+    "modelo_max_leaf_nodes": "15",
+    "modelo_min_samples_leaf": "40",
+    "modelo_monotonic_cst": "None",
+    "modelo_n_iter_no_change": "10",
+    "modelo_random_state": "20261229",
+    "modelo_scoring": "loss",
+    "modelo_tol": "1e-07",
+    "modelo_validation_fraction": "0.1",
+    "modelo_verbose": "0",
+    "modelo_warm_start": "False",
+    "retratos_teste": "16898",
+    "retratos_treino": "7227",
+    "semente": "20261229"
+   }
+  },
+  {
+   "run_id": "248b3d8c81064b01bf1788a081f30280",
+   "nome": "base_logistica",
+   "status": "FINISHED",
+   "metricas": {
+    "taxa_evento_treino": 0.0730593607305936,
+    "gini_teste": 0.5431817532455936,
+    "ece_teste": 0.012351458865135133,
+    "brier_teste": 0.06426148026997007,
+    "auc_teste": 0.7715908766227968,
+    "taxa_evento_teste": 0.0858089714759143
+   },
+   "parametros": {
+    "datas_teste": "2025-03-31,2025-04-30",
+    "datas_treino": "2025-01-31,2025-02-28",
+    "modelo_C": "1.0",
+    "modelo_class_weight": "None",
+    "modelo_dual": "False",
+    "modelo_fit_intercept": "True",
+    "modelo_intercept_scaling": "1",
+    "modelo_l1_ratio": "None",
+    "modelo_max_iter": "2000",
+    "modelo_multi_class": "deprecated",
+    "modelo_n_jobs": "None",
+    "modelo_penalty": "l2",
+    "modelo_random_state": "20261229",
+    "modelo_solver": "lbfgs",
+    "modelo_tol": "0.0001",
+    "modelo_verbose": "0",
+    "modelo_warm_start": "False",
+    "retratos_teste": "16898",
+    "retratos_treino": "7227",
+    "semente": "20261229"
+   }
+  },
+  {
+   "run_id": "1987552eb16b4fd4a02b7fdb441bb8f4",
+   "nome": "treino_pd",
+   "status": "FINISHED",
+   "metricas": {
+    "auc_candidato": 0.7937056688512294,
+    "auc_base": 0.7715908766227968
+   },
+   "parametros": {
+    "datas_teste": "2025-03-31,2025-04-30",
+    "datas_treino": "2025-01-31,2025-02-28",
+    "retratos_teste": "16898",
+    "retratos_treino": "7227",
+    "semente": "20261229"
+   }
+  },
+  {
+   "run_id": "06c5fce97806446b8f3b970ffb1c2b36",
+   "nome": "candidato_arvores",
+   "status": "FAILED",
+   "metricas": {
+    "taxa_evento_treino": 0.0730593607305936,
+    "taxa_evento_teste": 0.0858089714759143,
+    "gini_teste": 0.5874113377024588,
+    "ece_teste": 0.010185797498433792,
+    "brier_teste": 0.06173493651726316,
+    "auc_teste": 0.7937056688512294
+   },
+   "parametros": {
+    "datas_teste": "2025-03-31,2025-04-30",
+    "datas_treino": "2025-01-31,2025-02-28",
+    "modelo_class_weight": "None",
+    "modelo_early_stopping": "False",
+    "modelo_interaction_cst": "None",
+    "modelo_l2_regularization": "1.0",
+    "modelo_learning_rate": "0.05",
+    "modelo_loss": "log_loss",
+    "modelo_max_bins": "255",
+    "modelo_max_depth": "None",
+    "modelo_max_features": "1.0",
+    "modelo_max_iter": "200",
+    "modelo_max_leaf_nodes": "15",
+    "modelo_min_samples_leaf": "40",
+    "modelo_monotonic_cst": "None",
+    "modelo_n_iter_no_change": "10",
+    "modelo_random_state": "20261229",
+    "modelo_scoring": "loss",
+    "modelo_tol": "1e-07",
+    "modelo_validation_fraction": "0.1",
+    "modelo_verbose": "0",
+    "modelo_warm_start": "False",
+    "retratos_teste": "16898",
+    "retratos_treino": "7227",
+    "semente": "20261229"
+   }
+  },
+  {
+   "run_id": "e7bae0e7d2f24b0c8047bf18fbfffc7b",
+   "nome": "base_logistica",
+   "status": "FINISHED",
+   "metricas": {
+    "auc_teste": 0.7715908766227968,
+    "brier_teste": 0.06426148026997007,
+    "ece_teste": 0.012351458865135133,
+    "gini_teste": 0.5431817532455936,
+    "taxa_evento_teste": 0.0858089714759143,
+    "taxa_evento_treino": 0.0730593607305936
+   },
+   "parametros": {
+    "datas_teste": "2025-03-31,2025-04-30",
+    "datas_treino": "2025-01-31,2025-02-28",
+    "modelo_C": "1.0",
+    "modelo_class_weight": "None",
+    "modelo_dual": "False",
+    "modelo_fit_intercept": "True",
+    "modelo_intercept_scaling": "1",
+    "modelo_l1_ratio": "None",
+    "modelo_max_iter": "2000",
+    "modelo_multi_class": "deprecated",
+    "modelo_n_jobs": "None",
+    "modelo_penalty": "l2",
+    "modelo_random_state": "20261229",
+    "modelo_solver": "lbfgs",
+    "modelo_tol": "0.0001",
+    "modelo_verbose": "0",
+    "modelo_warm_start": "False",
+    "retratos_teste": "16898",
+    "retratos_treino": "7227",
+    "semente": "20261229"
+   }
+  },
+  {
+   "run_id": "223aba4541b04a9b887ca28380d8ac7c",
+   "nome": "treino_pd",
+   "status": "FINISHED",
+   "metricas": {
+    "auc_candidato": 0.7937056688512294,
+    "auc_base": 0.7715908766227968
+   },
+   "parametros": {
+    "datas_teste": "2025-03-31,2025-04-30",
+    "datas_treino": "2025-01-31,2025-02-28",
+    "retratos_teste": "16898",
+    "retratos_treino": "7227",
+    "semente": "20261229"
+   }
+  }
+ ],
+ "versoes": [
+  {
+   "version": 1,
+   "status": "READY",
+   "run_id": "43e19e4a806f43a3a4e81d10693863ae"
+  }
+ ]
+}

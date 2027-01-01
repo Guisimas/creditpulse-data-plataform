@@ -1,0 +1,81 @@
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+            spark configuration passed to spark-submit
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[0-em_dia]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[1-1_30]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[30-1_30]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[31-31_60]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[60-31_60]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[61-61_90]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[90-61_90]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[91-mais_90]
+ERROR analitico/tests/test_calendario.py::test_fronteiras_das_faixas_iguais_as_do_streaming[-3-em_dia]
+ERROR analitico/tests/test_calendario.py::test_dias_de_atraso_numa_data_passada
+ERROR analitico/tests/test_calendario.py::test_parcela_paga_antes_do_vencimento_nao_atrasa
+ERROR analitico/tests/test_calendario.py::test_presenca_na_carteira - pyspark...
+ERROR analitico/tests/test_calendario.py::test_saidas_da_carteira - pyspark.e...
+ERROR analitico/tests/test_calendario.py::test_saldo_numa_data_passada - pysp...
+ERROR analitico/tests/test_calendario.py::test_primeiro_dia_acima_de_x_dias
+ERROR analitico/tests/test_escoragem.py::test_data_de_referencia_e_o_ultimo_dia_fechado
+ERROR analitico/tests/test_escoragem.py::test_escora_so_contratos_na_carteira_na_data
+ERROR analitico/tests/test_estado.py::test_fica_a_versao_de_maior_commit_e_lsn
+ERROR analitico/tests/test_estado.py::test_op_d_apaga - pyspark.errors.except...
+ERROR analitico/tests/test_estado.py::test_retrato_repetido_conta_uma_vez - p...
+ERROR analitico/tests/test_estado.py::test_sessao_nova_recria_o_estado - pysp...
+ERROR analitico/tests/test_estado.py::test_estado_do_cliente_sem_cpf_nem_nome
+ERROR analitico/tests/test_features.py::test_rotulo_pelo_atraso_acima_de_90_no_horizonte
+ERROR analitico/tests/test_features.py::test_contrato_ja_em_mais_90_fica_fora
+ERROR analitico/tests/test_features.py::test_definicoes_das_features - pyspar...
+ERROR analitico/tests/test_features.py::test_nenhuma_feature_muda_com_eventos_depois_de_t
+ERROR analitico/tests/test_features.py::test_escoragem_usa_todos_os_contratos_na_carteira
+ERROR analitico/tests/test_historico.py::test_le_parquet_para_dataframe_sem_dados_pessoais
+ERROR analitico/tests/test_roll_rate.py::test_base_no_fim_do_mes_anterior_e_destinos_de_saida
+ERROR analitico/tests/test_roll_rate.py::test_baixa_no_mes_vira_destino_baixado
+ERROR analitico/tests/test_roll_rate.py::test_so_meses_terminados - pyspark.e...
+ERROR analitico/tests/test_roll_rate.py::test_soma_exatamente_100_por_origem_mes_e_modalidade
+ERROR analitico/tests/test_safra.py::test_mob_zero_e_o_fim_do_mes_da_safra_e_so_mobs_terminados
+ERROR analitico/tests/test_safra.py::test_ponderada_pelo_valor_contratado_e_acumulada
+ERROR analitico/tests/test_safra.py::test_safra_com_poucos_contratos_na_modalidade_nao_gera_linha
+ERROR analitico/tests/test_safra.py::test_safra_piorada_e_a_pior_curva_a_partir_do_mob_4
+ERROR analitico/tests/test_treino.py::test_plano_pelas_datas_do_estado - pysp...
+ERROR analitico/tests/test_treino.py::test_sem_fim_de_mes_com_horizonte_e_sessao_curta
+ERROR analitico/tests/test_treino.py::test_treino_le_o_data_lake_sem_nenhuma_carga_antes
+ERROR analitico/tests/test_treino.py::test_data_lake_vazio_para_o_treino - py...
+========== 750 passed, 519 deselected, 40 errors in 829.40s (0:13:49) ==========

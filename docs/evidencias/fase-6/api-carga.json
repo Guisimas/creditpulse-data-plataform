@@ -1,0 +1,151 @@
+{
+  "inicio": "2026-12-31T21:53:57+00:00",
+  "fim": "2026-12-31T23:33:57+00:00",
+  "parametros": {
+    "minutos": 100.0,
+    "rps": 2.0,
+    "semente": 7,
+    "mistura": {
+      "risco": 40,
+      "contrato": 25,
+      "carteira": 15,
+      "alertas": 15,
+      "saude": 5
+    },
+    "amostra_clientes": 1000,
+    "amostra_contratos": 1000
+  },
+  "meta": {
+    "p95_ms": 100.0,
+    "disponibilidade": 0.99
+  },
+  "cliente": {
+    "total": {
+      "qtd": 12000,
+      "p50_ms": 9.99,
+      "p95_ms": 22.41,
+      "p99_ms": 35.21,
+      "max_ms": 1034.64,
+      "disponibilidade": 1.0,
+      "codigos": {
+        "200": 12000
+      }
+    },
+    "por_rota": {
+      "/health": {
+        "qtd": 604,
+        "p50_ms": 4.74,
+        "p95_ms": 8.65,
+        "p99_ms": 15.3,
+        "max_ms": 83.79,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 604
+        }
+      },
+      "/v1/alertas": {
+        "qtd": 1799,
+        "p50_ms": 7.0,
+        "p95_ms": 12.83,
+        "p99_ms": 21.17,
+        "max_ms": 175.89,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 1799
+        }
+      },
+      "/v1/carteira": {
+        "qtd": 1773,
+        "p50_ms": 7.0,
+        "p95_ms": 12.25,
+        "p99_ms": 17.9,
+        "max_ms": 183.14,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 1773
+        }
+      },
+      "/v1/clientes/{cliente_id}/risco": {
+        "qtd": 4867,
+        "p50_ms": 15.32,
+        "p95_ms": 26.84,
+        "p99_ms": 44.75,
+        "max_ms": 842.53,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 4867
+        }
+      },
+      "/v1/contratos/{contrato_id}": {
+        "qtd": 2957,
+        "p50_ms": 8.21,
+        "p95_ms": 14.88,
+        "p99_ms": 26.79,
+        "max_ms": 1034.64,
+        "disponibilidade": 1.0,
+        "codigos": {
+          "200": 2957
+        }
+      }
+    }
+  },
+  "prometheus_p95_ms": {
+    "/v1/clientes/{cliente_id}/risco": 24.84,
+    "/v1/contratos/{contrato_id}": 15.83,
+    "/v1/carteira": 9.7,
+    "/v1/alertas": 9.79,
+    "/health": 5.39
+  },
+  "sem_chave": [
+    {
+      "rota": "/v1/clientes/{cliente_id}/risco",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/clientes/{cliente_id}/risco",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/contratos/{contrato_id}",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/contratos/{contrato_id}",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/carteira",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/carteira",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/alertas",
+      "caso": "sem chave",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "rota": "/v1/alertas",
+      "caso": "chave errada",
+      "status": 401,
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "falhas": []
+}

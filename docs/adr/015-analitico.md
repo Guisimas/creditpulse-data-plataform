@@ -1,7 +1,6 @@
 # ADR 015 — Caminho analítico, PD e fluxo de volta (fase 6)
 
-- **Status**: aceito; implementado e testado localmente. A validação na nuvem completa este registro
-  com os valores medidos.
+- **Status**: aceito; validado na nuvem em 31/12/2026 e 01/01/2027
 - **Data**: 2026-12-29
 
 ## Contexto
@@ -82,6 +81,13 @@ versão nova. AUC, Gini, Brier, erro de calibração e a curva de calibração d
 
 ### 7. Treino por comando e nota só no último dia
 
+O treino lê o histórico inteiro do data lake para um estado Delta só dele
+(`workspace.creditpulse_treino`), recriado a cada execução. A versão anterior lia o estado da carga e
+criava um impasse num workspace novo: a carga só roda com um modelo em uso, e o treino dependia de uma
+carga anterior. Achado na preparação da validação na nuvem, em 31/12/2026.
+O treino também cria o schema do modelo (`workspace.creditpulse`) antes de ler o data lake. Na primeira
+execução na nuvem ele ainda não existia, e o registro da versão falhou depois do treino inteiro.
+
 O treino é um job separado, disparado por comando (`make treino-pd`), uma vez por sessão, depois de
 pelo menos 2 h de simulador. A carga diária só escora, com a versão do alias `em_uso`; sem ela, a
 carga falha antes de gravar qualquer tabela. A nota é dada só para a data de referência da carga (o
@@ -90,7 +96,8 @@ carga falha antes de gravar qualquer tabela. A nota é dada só para a data de r
 ### 8. Faixa de risco por cortes fixos
 
 `baixo` abaixo de 0,05, `medio` de 0,05 a 0,20 e `alto` a partir de 0,20 (`databricks/config/
-carga.toml`). Os cortes finais são registrados aqui depois de ver a distribuição do teste.
+carga.toml`). Os cortes foram mantidos depois de ver a distribuição na nuvem: 64,6% dos contratos em
+`baixo`, 29,3% em `medio` e 6,1% em `alto`, com PD médio crescente (0,021, 0,089 e 0,486).
 
 ### 9. Escrita que não toca linha igual
 
@@ -154,5 +161,42 @@ não é aceito. Quando houver identidade federada, o deploy pode ir para o CI.
 
 ## Valores medidos
 
-Completados depois da validação na nuvem: AUC dos dois modelos, distribuição do PD e cortes finais,
-duração das cargas, tempo da regra aberta e as tentativas que falharam.
+Validação de 31/12/2026 e 01/01/2027, com evidências em `docs/evidencias/fase-6/`.
+
+**Configuração**: Postgres Flexible B1ms e data lake na região Brazil South; VM temporária
+`Standard_D4s_v4` (4 vCPU, 16 GB) com a pilha inteira; Databricks Free serverless, ambiente 4.
+
+| Medida | Valor |
+|---|---|
+| AUC no teste temporal: árvores e regressão logística | 0,7937 e 0,7716 |
+| Gini, Brier e erro de calibração do modelo em uso | 0,5874, 0,0617 e 0,0102 |
+| Retratos de treino e de teste | 7.227 e 16.898, de 2 datas cada |
+| Duração do treino, com a leitura do data lake | cerca de 7 min |
+| Primeira carga (125 dias) | 352 s no job; firewall aberto por 401 s |
+| Repetir um dia | nenhuma linha mudou; firewall aberto por 70 s |
+| Carga agendada, incremental (10 dias) | 155 s no job; firewall aberto por 220 s |
+| Contratos com nota | 28.543 em 05/05/2026 e 28.617 em 15/05/2026 |
+| Latência ponta a ponta em 2 h ao vivo, p95 | 8,9 s (meta: 15 s) |
+| CPU média do Postgres nas 2 h | 15,7% |
+
+A maior parte do tempo da primeira carga e do treino é a leitura dos arquivos do data lake no driver.
+
+**Teste do agendamento às 00:05.** O horário do projeto continua 05:00. Na validação, o responsável pelo projeto
+decidiu não esperar a madrugada, e o `cron` foi criado para 00:05. A carga terminou às 00:08, antes das 8h do dia
+real. Uma execução às 05:00 em si não foi observada.
+
+**Tentativas que falharam**
+
+1. O treino dependia do estado de uma carga, e a carga, de um modelo em uso (decisão 7). Corrigido antes de
+   criar o ambiente.
+2. O registro do modelo falhou porque o schema dele não existia (decisão 7). Corrigido, e o treino, repetido.
+3. O serverless repetia a tarefa que falhava, apesar de `max_retries: 0`. Os jobs agora desligam a otimização
+   automática (`disable_auto_optimization`).
+4. `databricks bundle deploy` usa o perfil salvo em `~/.databrickscfg` mesmo com o token no ambiente; com o
+   login desse perfil vencido, ele falha. Contorno: `DATABRICKS_CONFIG_FILE` apontando para um arquivo vazio.
+
+**Limitações**
+
+- Os dados são sintéticos, e o teste temporal tem só duas datas de observação: o AUC mostra que o caminho
+  funciona, não o desempenho numa carteira real.
+- Com a VM desligada não há carga agendada: o `cron` vive nela.

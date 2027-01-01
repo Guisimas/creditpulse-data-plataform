@@ -31,6 +31,10 @@ COPY --from=build /src/flink/target/creditpulse-flink.jar /opt/flink/usrlib/cred
 # O driver do Postgres fica no carregador do Flink, e não no jar: registrado uma vez só, não segura as
 # classes dos jobs encerrados.
 COPY --from=build /src/extra/ /opt/flink/lib/
+# A thread de limpeza do driver vive 30 s sem conexões e segura as classes do job que a criou. Com 1 s, ela
+# termina entre parar e religar os jobs. As opções vão por variável: no `FLINK_PROPERTIES`, o
+# `docker-entrypoint` tira os espaços e duas opções chegam à JVM coladas numa só.
+ENV FLINK_ENV_JAVA_OPTS_TM="-Duser.timezone=UTC -Dpgjdbc.config.cleanup.thread.ttl=1000"
 RUN mkdir -p /opt/flink/plugins/azure-fs-hadoop \
     && cp /opt/flink/opt/flink-azure-fs-hadoop-1.20.2.jar /opt/flink/plugins/azure-fs-hadoop/ \
     && mkdir -p /opt/flink/checkpoints /opt/flink/creditpulse \

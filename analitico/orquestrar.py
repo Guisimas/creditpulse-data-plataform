@@ -6,7 +6,7 @@ Uso: `python -m analitico.orquestrar <subcomando>`:
   aquele dia sem ler partição nova), espera o fim (prazo de 60 min, depois cancela) e fecha a regra
   em `finally`, inclusive com Ctrl+C. Com `CARGA_PAUSADA=1`, sai com 0 sem disparar;
 - `treino [--confirmar]`: dispara o `creditpulse-treino-pd` (sem `--confirmar`, só o plano das
-  datas) e espera; não abre o firewall, porque o treino lê só o estado Delta;
+  datas) e espera; não abre o firewall, porque o treino lê só o data lake;
 - `status`: últimas execuções (`serving.carga_diaria`, papel `api_reader`), runs ativos, regras
   abertas e a versão com o alias `em_uso`;
 - `fechar-sobra`: apaga as regras `databricks-carga-*` (chamado antes de remover o ambiente);

@@ -24,6 +24,10 @@ def test_cinco_recargas_nao_acumulam_classes(streaming, tmp_path, monkeypatch):
         lambda jobs, sem_savepoint, flink: operar.submeter(
             flink, operar.ATIVOS, lambda: s.jar(tmp_path), operar.ler_savepoints()))
 
+    # As opções da JVM já chegaram coladas numa só, sem nenhum aviso.
+    propriedades = recarga.jcmd("VM.system_properties").splitlines()
+    assert {"user.timezone=UTC", "pgjdbc.config.cleanup.thread.ttl=1000"} <= set(propriedades)
+
     resultado = recarga.executar(s.api(), recarga.MINIMO_RECARGAS, estabilizar_s=5)
 
     medidas = [(c["metaspace_bytes"], c["classes"], c["coleta_forcada"],

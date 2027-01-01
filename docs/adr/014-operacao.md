@@ -151,6 +151,11 @@ As duas causas foram confirmadas na nuvem (`docs/evidencias/fase-5/pagamento-iso
 - **Driver**: dentro do jar, cada job registrava o seu driver no `DriverManager` da JVM, que prendia as
   classes do job depois de encerrado. O driver passa para `/opt/flink/lib`, um só para todos. Subir o
   teto do Metaspace foi descartado, porque só adiaria a queda.
+- **Thread de limpeza do driver** (01/01/2027): ela vive 30 s sem conexões e segura as classes do job que a
+  criou. Conforme a recarga demorasse mais ou menos que isso, sobravam 7 ou 8 carregadores de classes, e o
+  teste da recarga reprovava ao comparar os dois patamares (+11,9%), sem acúmulo. O prazo passa a 1 s, e a
+  thread termina entre parar e religar os jobs. O critério de 5% não mudou. A opção vai na imagem, por
+  `FLINK_ENV_JAVA_OPTS_TM`: no `FLINK_PROPERTIES`, duas opções chegam à JVM coladas numa só.
 - **Medição da recarga**: o Flink guarda por 5 minutos as classes geradas dos jobs SQL. Recarregar a
   cada minuto empilhava gerações ainda válidas e parecia vazamento. Cada carga passa a ficar mais de 5
   minutos no ar antes da seguinte. O limite de 5% não mudou.
@@ -180,6 +185,11 @@ anterior.
   segura o tique: se ele passava na frente, o dia se perdia e a transição saía com a data do fechamento
   seguinte. Relida, saía no dia certo, e sobravam as duas. Apareceu uma vez no CI, em 30/12/2026, no teste
   que relê tudo. Agora o tique fica guardado até a referência chegar.
+- **Atrasado não é repetição.** A `posicao` descartava o evento com offset menor que o último aplicado da
+  mesma partição. As parcelas de um contrato novo podem chegar em dois pedaços, com o segundo de offset
+  menor: a parcela se perdia, e o `comprometimento_renda` do cliente saía menor até ela mudar de status.
+  Apareceu uma vez no CI, em 01/01/2027, no teste que compara o replay. A repetição agora é reconhecida
+  só pelo `lsn` guardado em cada linha, e a parcela apagada deixa uma marca com o `lsn` dela.
 - **Originação do `concentracao`.** Contratos e clientes deixam de ser duas tabelas unidas por um join
   comum, que entregava os contratos fora de ordem e fazia a janela descartá-los. É o risco que o ADR
   012 (decisão 12) deixou para esta fase.
