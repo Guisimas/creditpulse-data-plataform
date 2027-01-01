@@ -35,6 +35,11 @@ MODOS = ("planejar", "treinar")
 log = Log()
 
 
+def garantir_schema_do_modelo(spark: Any, nome: str = escoragem.NOME_MODELO) -> None:
+    """Cria o schema onde o modelo é registrado: num workspace novo, só a carga o criaria."""
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {nome.rpartition('.')[0]}")
+
+
 def preparar_estado(spark: Any, lago: ClienteLago, estado: Estado) -> dict[str, Any]:
     """Recria o estado do treino com todas as partições confirmadas do data lake."""
     estado.recriar()
@@ -122,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     spark = SparkSession.builder.getOrCreate()
     cfg = ler_config()
     log.info("treino_inicio", execucao_id=args.execucao, modo=args.modo)
+    garantir_schema_do_modelo(spark)
     estado = preparar_estado(spark, lago_do_workspace(dbutils),
                              EstadoDelta(spark, CATALOGO_TREINO))
     retratos = montar_retratos(estado, cfg)

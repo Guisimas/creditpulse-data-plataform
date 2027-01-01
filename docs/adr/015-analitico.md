@@ -86,6 +86,8 @@ O treino lê o histórico inteiro do data lake para um estado Delta só dele
 (`workspace.creditpulse_treino`), recriado a cada execução. A versão anterior lia o estado da carga e
 criava um impasse num workspace novo: a carga só roda com um modelo em uso, e o treino dependia de uma
 carga anterior. Achado na preparação da validação na nuvem, em 31/12/2026.
+O treino também cria o schema do modelo (`workspace.creditpulse`) antes de ler o data lake. Na primeira
+execução na nuvem ele ainda não existia, e o registro da versão falhou depois do treino inteiro.
 
 O treino é um job separado, disparado por comando (`make treino-pd`), uma vez por sessão, depois de
 pelo menos 2 h de simulador. A carga diária só escora, com a versão do alias `em_uso`; sem ela, a

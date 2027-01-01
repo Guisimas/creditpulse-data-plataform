@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+import types
 from datetime import date
 
 import pytest
@@ -63,6 +65,41 @@ def test_data_lake_vazio_para_o_treino(spark):
     lidas = treino.preparar_estado(spark, LagoFalso(), EstadoMemoria(spark))
     with pytest.raises(modelo.TreinoImpossivel, match="nenhum dia confirmado"):
         treino.montar_retratos(lidas, Config())
+
+
+def test_treino_cria_o_schema_do_modelo_antes_de_ler_o_data_lake(monkeypatch):
+    # Workspace novo: sem o schema, o registro falhava depois do treino inteiro.
+    passos = []
+
+    class SparkFalso:
+        builder = property(lambda self: self)
+
+        def getOrCreate(self):
+            return self
+
+        def sql(self, comando):
+            passos.append(comando)
+
+    class Parar(Exception):
+        pass
+
+    def preparar(*_):
+        passos.append("ler")
+        raise Parar
+
+    modulos = {"mlflow": {}, "databricks": {}, "databricks.sdk": {},
+               "databricks.sdk.runtime": {"dbutils": None},
+               "pyspark.sql": {"SparkSession": SparkFalso()}}
+    for nome, atributos in modulos.items():
+        modulo = types.ModuleType(nome)
+        vars(modulo).update(atributos)
+        monkeypatch.setitem(sys.modules, nome, modulo)
+    monkeypatch.setattr(treino, "lago_do_workspace", lambda _: None)
+    monkeypatch.setattr("analitico.estado.EstadoDelta", lambda *_: None)
+    monkeypatch.setattr(treino, "preparar_estado", preparar)
+    with pytest.raises(Parar):
+        treino.main(["--execucao", "1", "--modo", "treinar"])
+    assert passos == ["CREATE SCHEMA IF NOT EXISTS workspace.creditpulse", "ler"]
 
 
 class ClienteRegistro:
