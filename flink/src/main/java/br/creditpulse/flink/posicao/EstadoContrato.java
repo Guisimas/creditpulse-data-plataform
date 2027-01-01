@@ -32,8 +32,8 @@ import org.apache.flink.util.OutputTag;
  * <ul>
  *   <li>os eventos esperam no buffer até o watermark passar o {@code commit_em} e são aplicados em
  *       ordem ({@code commit_em}, {@code lsn}, tópico, offset);
- *   <li>uma repetição é descartada: a do validador, pelo offset já aplicado por tópico e partição; a
- *       da captura, que ao retomar grava de novo com outro offset, pelo {@code lsn} da linha;
+ *   <li>uma repetição, do validador ou da captura, é descartada pelo {@code lsn} da linha. O offset não
+ *       serve: um evento atrasado tem offset menor que o último aplicado e não é repetição (ADR 014);
  *   <li>a posição só é recalculada depois de cada grupo de mesmo {@code commit_em} (uma transação);
  *   <li>a transição de faixa sai quando a faixa do grupo difere da última; o primeiro cálculo e o
  *       retrato só gravam a linha de base.
@@ -58,6 +58,8 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
     private static final long RETRATO = -1L;
     /** Coluna do estado do contrato com o {@code lsn} da versão guardada. */
     private static final String LSN = "_lsn";
+    /** Marca da parcela apagada: guarda o {@code lsn}, para a repetição de uma versão antiga não voltar. */
+    private static final String APAGADA = "apagada";
 
     private final FonteProvisao fonteProvisao;
     private final String faixaAlerta;
@@ -69,7 +71,6 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
     private transient ValueState<String> ultimaFaixa;
     private transient ValueState<String> ultimaInterna;
     private transient ListState<Evento> buffer;
-    private transient MapState<String, Long> offsets;
     /** O único temporizador ativo do contrato: o menor commit_em no buffer (ADR 012, decisão 12). */
     private transient ValueState<Long> proximo;
     /**
@@ -100,8 +101,6 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
         ultimaInterna = getRuntimeContext().getState(
                 new ValueStateDescriptor<>("ultima-interna", String.class));
         buffer = getRuntimeContext().getListState(new ListStateDescriptor<>("buffer", Evento.class));
-        offsets = getRuntimeContext().getMapState(
-                new MapStateDescriptor<>("offsets", Types.STRING, Types.LONG));
         proximo = getRuntimeContext().getState(new ValueStateDescriptor<>("proximo", Types.LONG));
         ultimoGrupo = getRuntimeContext().getState(
                 new ValueStateDescriptor<>("ultimo-grupo", Types.LONG));
@@ -246,22 +245,15 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             boolean aplicou = false;
             boolean soRetrato = true;
             Evento ultimo = null;
-            // Dentro de um grupo, a ordem dos offsets numa partição não segue o lsn: a repetição é
-            // reconhecida pelo offset exato; entre grupos, pelo maior offset já aplicado.
-            Map<String, Long> maiores = new HashMap<>();
-            java.util.Set<String> noGrupo = new java.util.HashSet<>();
             while (i < prontos.size() && prontos.get(i).commitEm == grupo) {
                 Evento e = prontos.get(i++);
-                if (aplicar(e, noGrupo, maiores)) {
+                if (aplicar(e)) {
                     aplicou = true;
                     soRetrato &= "r".equals(e.op);
                     if (!Tiques.TABELA.equals(e.tabela)) {
                         ultimo = e;
                     }
                 }
-            }
-            for (Map.Entry<String, Long> m : maiores.entrySet()) {
-                offsets.put(m.getKey(), m.getValue());
             }
             if (aplicou) {
                 // As linhas de uma transação podem chegar em dois pedaços, e um evento, depois de outro
@@ -316,20 +308,13 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
     }
 
     /** Aplica um evento ao estado; devolve {@code false} para uma repetição. */
-    private boolean aplicar(Evento e, java.util.Set<String> noGrupo, Map<String, Long> maiores)
-            throws Exception {
+    private boolean aplicar(Evento e) throws Exception {
         if (Tiques.TABELA.equals(e.tabela)) {
             // O tique nasce no próprio job, com estado consistente após um reinício: não precisa
-            // da deduplicação por offset (que existe para a entrega "pelo menos uma vez" do
-            // validador). Um tique repetido só recalcula a mesma posição, sem transição nova.
+            // da deduplicação (que existe para a entrega "pelo menos uma vez" do validador e da
+            // captura). Um tique repetido só recalcula a mesma posição, sem transição nova.
             return true;
         }
-        String origem = e.origemTopico + "|" + e.origemParticao;
-        Long visto = offsets.get(origem);
-        if ((visto != null && e.origemOffset <= visto) || !noGrupo.add(origem + "@" + e.origemOffset)) {
-            return false;
-        }
-        maiores.merge(origem, e.origemOffset, Math::max);
         if (versaoVelha(e)) {
             return false;
         }
@@ -348,7 +333,9 @@ public class EstadoContrato extends KeyedBroadcastProcessFunction<Long, Evento, 
             case "parcela" -> {
                 long id = e.longo("parcela_id");
                 if ("d".equals(e.op)) {
-                    parcelas.remove(id);
+                    Parcela apagada = new Parcela(0L, APAGADA, BigDecimal.ZERO, BigDecimal.ZERO);
+                    apagada.lsn = e.lsn;
+                    parcelas.put(id, apagada);
                 } else {
                     Parcela p = new Parcela(LocalDate.parse(e.col("data_vencimento")).toEpochDay(),
                             e.col("status"), new BigDecimal(e.col("valor_parcela")),

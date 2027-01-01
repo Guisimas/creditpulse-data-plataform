@@ -274,6 +274,47 @@ class PosicaoCenariosTest {
         assertEquals(contrato.lsn, c.ultima().lsn);
     }
 
+    /** As parcelas de um contrato novo em dois pedaços: a atrasada tem offset menor e vale igual. */
+    @Test
+    void parcelaAtrasadaComOffsetMenorEntraNoEstado() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        long t = c.proximo();
+        var contrato = c.contrato("c", t, "200.00", "ativo");
+        var primeira = c.parcela("c", t, 10, "2026-04-10", "aberta");
+        var segunda = c.parcela("c", t, 11, "2026-05-10", "aberta");
+        c.enviar(contrato);
+        c.enviar(segunda);
+        c.marca(t);
+        c.enviar(primeira);
+        c.marca(t + 200L);
+        assertEquals(new BigDecimal("200.00"), c.ultima().qtdParcelasAbertasValor);
+        assertEquals(new BigDecimal("200.00"),
+                c.internas().get(c.internas().size() - 1).qtdParcelasAbertasValor);
+    }
+
+    @Test
+    void repeticaoDeParcelaApagadaNaoAVoltaParaOEstado() throws Exception {
+        Cenario c = new Cenario();
+        c.fecharRetrato("2026-03-10");
+        long t = c.proximo();
+        c.enviar(c.contrato("c", t, "200.00", "ativo"));
+        c.enviar(c.parcela("c", t, 10, "2026-04-10", "aberta"));
+        var criada = c.parcela("c", t, 11, "2026-05-10", "aberta");
+        c.enviar(criada.copia());
+        c.marca(t);
+        c.enviar(c.parcela("d", c.proximo(), 11, "2026-05-10", "aberta"));
+        c.marca(c.proximo());
+        assertEquals(new BigDecimal("100.00"), c.ultima().qtdParcelasAbertasValor);
+        int n = c.posicoes().size();
+        var repetida = criada.copia();
+        repetida.origemOffset = 1_000L;
+        c.enviar(repetida);
+        c.marca(c.proximo());
+        assertEquals(n, c.posicoes().size());
+        assertEquals(new BigDecimal("100.00"), c.ultima().qtdParcelasAbertasValor);
+    }
+
     /** Ao retomar, a captura grava de novo o que já tinha gravado, com offsets novos. */
     @Test
     void repeticaoDaCapturaComOutroOffsetNaoMudaNada() throws Exception {

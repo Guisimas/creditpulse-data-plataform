@@ -180,6 +180,11 @@ anterior.
   segura o tique: se ele passava na frente, o dia se perdia e a transição saía com a data do fechamento
   seguinte. Relida, saía no dia certo, e sobravam as duas. Apareceu uma vez no CI, em 30/12/2026, no teste
   que relê tudo. Agora o tique fica guardado até a referência chegar.
+- **Atrasado não é repetição.** A `posicao` descartava o evento com offset menor que o último aplicado da
+  mesma partição. As parcelas de um contrato novo podem chegar em dois pedaços, com o segundo de offset
+  menor: a parcela se perdia, e o `comprometimento_renda` do cliente saía menor até ela mudar de status.
+  Apareceu uma vez no CI, em 01/01/2027, no teste que compara o replay. A repetição agora é reconhecida
+  só pelo `lsn` guardado em cada linha, e a parcela apagada deixa uma marca com o `lsn` dela.
 - **Originação do `concentracao`.** Contratos e clientes deixam de ser duas tabelas unidas por um join
   comum, que entregava os contratos fora de ordem e fazia a janela descartá-los. É o risco que o ADR
   012 (decisão 12) deixou para esta fase.
