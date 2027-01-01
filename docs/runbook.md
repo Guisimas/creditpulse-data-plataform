@@ -21,7 +21,7 @@ tópicos (7 dias).
 | [Lag alto](#lag-alto) | alerta e procedimento, em [28/12](evidencias/fase-5/alertas.md) |
 | [Schema incompatível](#schema-incompativel) | do início ao fim, em [28/12](evidencias/fase-5/runbook.md) |
 | [DLQ crescendo](#dlq-crescendo) | reprocessamento na fase 3; alerta em [28/12](evidencias/fase-5/alertas.md) |
-| [Carga diária atrasada](#carga-diaria-atrasada) | **não testado** |
+| [Carga diária atrasada](#carga-diaria-atrasada) | do início ao fim, em [31/12](evidencias/fase-6/carga-atrasada.md) |
 | [Regra ampla esquecida](#regra-ampla-esquecida) | **não testado** |
 | [Conector parado](#conector-parado) | alerta e volta, em [28/12](evidencias/fase-5/caos.md); reinício automático, em teste |
 | [Slot de replicação](#slot-de-replicacao) | remoção e retrato novo, nos testes da fase 2 |
@@ -124,8 +124,7 @@ guardados na `dlq.cdc`, com os bytes originais. Os demais seguem normalmente.
 <a id="carga-diaria-atrasada"></a>
 ## Carga diária atrasada
 
-> **Não testado.** O procedimento abaixo ainda não foi exercitado com o ambiente no ar; o alerta só
-> cobra a partir da data em `CARGA_DIARIA_INICIO` (`.env`).
+> O alerta só cobra a partir da data em `CARGA_DIARIA_INICIO` (`.env`).
 
 **Sintoma**: o alerta "Carga diária atrasada" dispara: passou das 8h de Brasília e não há execução
 concluída da carga de hoje em `serving.carga_diaria`. Uma execução concluída sem dia novo conta como

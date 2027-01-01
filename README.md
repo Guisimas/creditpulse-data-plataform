@@ -336,6 +336,10 @@ Postgres só aceita o IP de `IP_LOCAL`. As medidas estão em `powerbi/medidas.da
 cada número está em [`docs/metricas.md`](docs/metricas.md). As páginas "Carteira ao vivo" e
 "Atraso e alertas" atualizam sozinhas a cada 5 s.
 
+Cada ambiente novo tem outro servidor. Antes de atualizar o relatório, troque-o em **Transformar dados →
+Configurações da fonte de dados → Alterar Fonte**, em todas as fontes listadas. Tabela que ficar no servidor
+antigo deixa os visuais dela vazios.
+
 Para conferir o relatório contra o banco:
 
 ```sh

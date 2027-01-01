@@ -9,13 +9,13 @@ Validada no Azure e no Databricks Free em 31/12/2026 e 01/01/2027. Decisões em
 |---|---|---|
 | `safra_mensal`: o over90 de três safras sorteadas bate com o cálculo direto no OLTP | aprovado: todos os MOBs iguais, a 4 casas, em dois sorteios | [`saidas.md`](saidas.md), [`carga-agendada.md`](carga-agendada.md) |
 | `roll_rate_mensal`: para cada faixa de origem e mês, os percentuais somam 100% | aprovado: 193 grupos, todos com 100,0000 | [`roll-rate-conferir.json`](roll-rate-conferir.json) |
-| A safra piorada de propósito aparece como a pior curva no Power BI | pendente: nos dados do `serving` a 2025-04 é a pior a partir do MOB 4; falta a página | [`saidas.md`](saidas.md) |
+| A safra piorada de propósito aparece como a pior curva no Power BI | aprovado: a 2025-04 é a curva mais alta na página Safras (9,79% no MOB 8, contra 6,36% da segunda) | [`safras.png`](../../../powerbi/prints/safras.png), [`saidas.md`](saidas.md) |
 | O modelo de PD supera a regressão logística base no teste temporal, e AUC, Gini e calibração ficam registrados no MLflow | aprovado: AUC de 0,7937 contra 0,7716 | [`treino.md`](treino.md) |
 | Toda linha de `pd_contrato` tem `versao_modelo` igual a uma versão registrada no Unity Catalog | aprovado: uma versão usada, a mesma registrada | [`pd-conferir.json`](pd-conferir.json) |
 | Rodar o job duas vezes para o mesmo dia não muda nenhuma linha do serving | aprovado: nenhuma diferença em 28.543, 408 e 470 linhas | [`idempotencia.json`](idempotencia.json) |
 | A carga termina antes das 8h do dia real | aprovado: concluída às 00:08, pelo `cron`. O teste foi às 00:05, e não às 05:00 do projeto | [`carga-agendada.md`](carga-agendada.md) |
 | Carga diária atrasada: com o job atrasado de propósito, o alerta do Grafana dispara, e o procedimento do runbook, seguido passo a passo, normaliza a carga | aprovado: normalizada 7 min 11 s depois do comando | [`carga-atrasada.md`](carga-atrasada.md) |
-| As páginas Safras, Roll rate e Risco (PD) estão no Power BI, e o endpoint de risco do cliente devolve o PD do dia | pendente: o endpoint está aprovado; faltam as páginas | [`consumo.md`](consumo.md) |
+| As páginas Safras, Roll rate e Risco (PD) estão no Power BI, e o endpoint de risco do cliente devolve o PD do dia | aprovado: três páginas montadas, e o endpoint devolve a nota do `serving` | [`safras.png`](../../../powerbi/prints/safras.png), [`roll-rate.png`](../../../powerbi/prints/roll-rate.png), [`risco.png`](../../../powerbi/prints/risco.png), [`consumo.md`](consumo.md) |
 
 ## Complementares
 
@@ -34,9 +34,9 @@ Validada no Azure e no Databricks Free em 31/12/2026 e 01/01/2027. Decisões em
 | Memória usada pelos contêineres, pico | 5.076 MiB ([`memoria.json`](memoria.json)) |
 | API sob carga, p95 | 22,4 ms, com 12.000 respostas 200 ([`api-carga.json`](api-carga.json)) |
 | Testes na VM | 790 sem contêiner, 519 de integração e 160 do Maven |
-| Custo | em apuração |
+| Custo | ainda não apurado pela Azure no dia da remoção ([`custo.json`](custo.json)). Estimativa: cerca de R$ 19, pelas 8 h 40 min de VM |
 
-O passo a passo com horários (UTC) está em [`progresso.log`](progresso.log).
+O ambiente e a VM foram removidos em 01/01/2027. O passo a passo com horários (UTC) está em [`progresso.log`](progresso.log).
 
 ## Defeitos encontrados e corrigidos
 
