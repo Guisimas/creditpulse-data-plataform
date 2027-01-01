@@ -88,8 +88,20 @@ def _por_chave(mensagens, chave):
 
 
 def test_retrato_com_contagem_igual(captura):
-    relatorio = reconciliar_retrato(captura.dsn_debezium, captura.bootstrap, captura.registro)
-    assert relatorio["ok"], relatorio
+    relatorio: dict = {}
+
+    def bate() -> bool:
+        # A métrica do Debezium avisa o fim da leitura das tabelas, e as últimas linhas ainda
+        # podem estar na fila do Connect, a caminho do tópico.
+        relatorio.update(
+            reconciliar_retrato(captura.dsn_debezium, captura.bootstrap, captura.registro)
+        )
+        return relatorio["ok"]
+
+    try:
+        esperar_ate(bate, timeout_s=120, passo_s=2)
+    except TimeoutError:
+        _sem_diferenca(relatorio)
     assert all(t["repetidos"] == 0 for t in relatorio["tabelas"])
 
 
