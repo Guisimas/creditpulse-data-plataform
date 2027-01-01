@@ -101,7 +101,11 @@ criar_vm() {
 preparar() {
     ssh_vm 'set -e
         sudo apt-get update -qq >/dev/null
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq make git ca-certificates curl tmux >/dev/null
+        # O Java 17 é do PySpark nos testes do analítico; a CLI do Databricks valida o bundle.
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq make git ca-certificates curl tmux \
+            unzip openjdk-17-jre-headless >/dev/null
+        command -v databricks >/dev/null || curl -fsSL \
+            https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sudo sh >/dev/null
         command -v docker >/dev/null || curl -fsSL https://get.docker.com | sudo sh >/dev/null 2>&1
         sudo usermod -aG docker "$USER"
         command -v ~/.local/bin/uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null 2>&1
