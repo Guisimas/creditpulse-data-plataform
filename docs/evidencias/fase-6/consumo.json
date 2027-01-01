@@ -1,0 +1,433 @@
+{
+ "safra_piorada": {
+  "total": [
+   {
+    "modalidade": "todas",
+    "mob": 4,
+    "safras": 12,
+    "pior": "2025-04",
+    "over90_2025_04": 1.9686,
+    "segunda": "2025-06",
+    "over90_segunda": 1.4602,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 5,
+    "safras": 11,
+    "pior": "2025-04",
+    "over90_2025_04": 3.9605,
+    "segunda": "2025-03",
+    "over90_segunda": 2.722,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 6,
+    "safras": 10,
+    "pior": "2025-04",
+    "over90_2025_04": 5.8627,
+    "segunda": "2025-03",
+    "over90_segunda": 3.8627,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 7,
+    "safras": 9,
+    "pior": "2025-04",
+    "over90_2025_04": 7.7417,
+    "segunda": "2025-03",
+    "over90_segunda": 5.06,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 8,
+    "safras": 8,
+    "pior": "2025-04",
+    "over90_2025_04": 9.7859,
+    "segunda": "2025-03",
+    "over90_segunda": 6.3628,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 9,
+    "safras": 7,
+    "pior": "2025-04",
+    "over90_2025_04": 9.7859,
+    "segunda": "2025-03",
+    "over90_segunda": 6.3628,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 10,
+    "safras": 6,
+    "pior": "2025-04",
+    "over90_2025_04": 9.7859,
+    "segunda": "2025-03",
+    "over90_segunda": 6.3628,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 11,
+    "safras": 5,
+    "pior": "2025-04",
+    "over90_2025_04": 9.7859,
+    "segunda": "2025-03",
+    "over90_segunda": 6.3628,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "todas",
+    "mob": 12,
+    "safras": 4,
+    "pior": "2025-04",
+    "over90_2025_04": 9.7859,
+    "segunda": "2025-03",
+    "over90_segunda": 6.3628,
+    "piorada_e_a_pior": true
+   }
+  ],
+  "por_modalidade": [
+   {
+    "modalidade": "cartao",
+    "mob": 4,
+    "safras": 12,
+    "pior": "2025-04",
+    "over90_2025_04": 3.6582,
+    "segunda": "2025-06",
+    "over90_segunda": 3.2967,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 5,
+    "safras": 11,
+    "pior": "2025-04",
+    "over90_2025_04": 8.4155,
+    "segunda": "2025-01",
+    "over90_segunda": 6.1145,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 6,
+    "safras": 10,
+    "pior": "2025-04",
+    "over90_2025_04": 13.8747,
+    "segunda": "2025-01",
+    "over90_segunda": 8.5909,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 7,
+    "safras": 9,
+    "pior": "2025-04",
+    "over90_2025_04": 17.1402,
+    "segunda": "2025-01",
+    "over90_segunda": 11.0393,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 8,
+    "safras": 8,
+    "pior": "2025-04",
+    "over90_2025_04": 21.0557,
+    "segunda": "2025-01",
+    "over90_segunda": 12.3303,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 9,
+    "safras": 7,
+    "pior": "2025-04",
+    "over90_2025_04": 21.0557,
+    "segunda": "2025-01",
+    "over90_segunda": 12.3303,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 10,
+    "safras": 6,
+    "pior": "2025-04",
+    "over90_2025_04": 21.0557,
+    "segunda": "2025-01",
+    "over90_segunda": 12.3303,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 11,
+    "safras": 5,
+    "pior": "2025-04",
+    "over90_2025_04": 21.0557,
+    "segunda": "2025-01",
+    "over90_segunda": 12.3303,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "cartao",
+    "mob": 12,
+    "safras": 4,
+    "pior": "2025-04",
+    "over90_2025_04": 21.0557,
+    "segunda": "2025-01",
+    "over90_segunda": 12.3303,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 4,
+    "safras": 12,
+    "pior": "2025-03",
+    "over90_2025_04": 0.4046,
+    "segunda": "2025-03",
+    "over90_segunda": 0.8196,
+    "piorada_e_a_pior": false
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 5,
+    "safras": 11,
+    "pior": "2025-04",
+    "over90_2025_04": 1.5635,
+    "segunda": "2025-03",
+    "over90_segunda": 0.9828,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 6,
+    "safras": 10,
+    "pior": "2025-04",
+    "over90_2025_04": 1.9981,
+    "segunda": "2025-10",
+    "over90_segunda": 1.7902,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 7,
+    "safras": 9,
+    "pior": "2025-04",
+    "over90_2025_04": 2.3762,
+    "segunda": "2025-03",
+    "over90_segunda": 2.3275,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 8,
+    "safras": 8,
+    "pior": "2025-04",
+    "over90_2025_04": 3.2806,
+    "segunda": "2025-03",
+    "over90_segunda": 2.8149,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 9,
+    "safras": 7,
+    "pior": "2025-04",
+    "over90_2025_04": 3.2806,
+    "segunda": "2025-03",
+    "over90_segunda": 2.8149,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 10,
+    "safras": 6,
+    "pior": "2025-04",
+    "over90_2025_04": 3.2806,
+    "segunda": "2025-03",
+    "over90_segunda": 2.8149,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 11,
+    "safras": 5,
+    "pior": "2025-04",
+    "over90_2025_04": 3.2806,
+    "segunda": "2025-03",
+    "over90_segunda": 2.8149,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "consignado",
+    "mob": 12,
+    "safras": 4,
+    "pior": "2025-04",
+    "over90_2025_04": 3.2806,
+    "segunda": "2025-03",
+    "over90_segunda": 2.8149,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 4,
+    "safras": 12,
+    "pior": "2025-04",
+    "over90_2025_04": 3.0958,
+    "segunda": "2025-06",
+    "over90_segunda": 1.9806,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 5,
+    "safras": 11,
+    "pior": "2025-04",
+    "over90_2025_04": 5.2783,
+    "segunda": "2025-03",
+    "over90_segunda": 3.9493,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 6,
+    "safras": 10,
+    "pior": "2025-04",
+    "over90_2025_04": 7.8052,
+    "segunda": "2025-06",
+    "over90_segunda": 5.3275,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 7,
+    "safras": 9,
+    "pior": "2025-04",
+    "over90_2025_04": 10.8173,
+    "segunda": "2025-06",
+    "over90_segunda": 7.1103,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 8,
+    "safras": 8,
+    "pior": "2025-04",
+    "over90_2025_04": 13.5424,
+    "segunda": "2025-03",
+    "over90_segunda": 8.4075,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 9,
+    "safras": 7,
+    "pior": "2025-04",
+    "over90_2025_04": 13.5424,
+    "segunda": "2025-03",
+    "over90_segunda": 8.4075,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 10,
+    "safras": 6,
+    "pior": "2025-04",
+    "over90_2025_04": 13.5424,
+    "segunda": "2025-03",
+    "over90_segunda": 8.4075,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 11,
+    "safras": 5,
+    "pior": "2025-04",
+    "over90_2025_04": 13.5424,
+    "segunda": "2025-03",
+    "over90_segunda": 8.4075,
+    "piorada_e_a_pior": true
+   },
+   {
+    "modalidade": "pessoal",
+    "mob": 12,
+    "safras": 4,
+    "pior": "2025-04",
+    "over90_2025_04": 13.5424,
+    "segunda": "2025-03",
+    "over90_segunda": 8.4075,
+    "piorada_e_a_pior": true
+   }
+  ]
+ },
+ "api": {
+  "casos": [
+   {
+    "faixa": "alto",
+    "status": 200,
+    "serving": [
+     "0.201935",
+     "workspace.creditpulse.pd_contrato/1",
+     "2026-05-05"
+    ],
+    "api": {
+     "pd": "0.201935",
+     "faixa_risco": "alto",
+     "versao_modelo": "workspace.creditpulse.pd_contrato/1",
+     "data_referencia": "2026-05-05",
+     "escorado_em": "2027-01-01T01:55:45.071847Z"
+    },
+    "confere": true
+   },
+   {
+    "faixa": "baixo",
+    "status": 200,
+    "serving": [
+     "0.032158",
+     "workspace.creditpulse.pd_contrato/1",
+     "2026-05-05"
+    ],
+    "api": {
+     "pd": "0.032158",
+     "faixa_risco": "baixo",
+     "versao_modelo": "workspace.creditpulse.pd_contrato/1",
+     "data_referencia": "2026-05-05",
+     "escorado_em": "2027-01-01T01:55:45.071847Z"
+    },
+    "confere": true
+   },
+   {
+    "faixa": "medio",
+    "status": 200,
+    "serving": [
+     "0.121217",
+     "workspace.creditpulse.pd_contrato/1",
+     "2026-05-05"
+    ],
+    "api": {
+     "pd": "0.121217",
+     "faixa_risco": "medio",
+     "versao_modelo": "workspace.creditpulse.pd_contrato/1",
+     "data_referencia": "2026-05-05",
+     "escorado_em": "2027-01-01T01:55:45.071847Z"
+    },
+    "confere": true
+   },
+   {
+    "faixa": "sem nota",
+    "status": 200,
+    "api": null,
+    "confere": true
+   }
+  ],
+  "sem_chave": 401,
+  "cliente_inexistente": 404,
+  "carteira": 200,
+  "alertas": 200
+ }
+}

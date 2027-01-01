@@ -1,0 +1,22 @@
+analitico/tests/test_bundle.py ............                              [ 10%]
+analitico/tests/test_calendario.py ................                      [ 24%]
+analitico/tests/test_carga.py .                                          [ 25%]
+analitico/tests/test_config.py ......                                    [ 30%]
+analitico/tests/test_escoragem.py ............                           [ 41%]
+analitico/tests/test_estado.py ......                                    [ 46%]
+analitico/tests/test_features.py ......                                  [ 51%]
+analitico/tests/test_historico.py .......                                [ 57%]
+analitico/tests/test_modelo.py ......                                    [ 63%]
+analitico/tests/test_orquestrar.py .......................               [ 83%]
+analitico/tests/test_roll_rate.py ....                                   [ 86%]
+analitico/tests/test_safra.py ....                                       [ 90%]
+analitico/tests/test_segredos.py ....                                    [ 93%]
+analitico/tests/test_treino.py .......                                   [100%]
+analitico/tests/test_escoragem.py: 2 warnings
+analitico/tests/test_estado.py: 11 warnings
+analitico/tests/test_treino.py: 25 warnings
+analitico/tests/test_escoragem.py: 10 warnings
+analitico/tests/test_treino.py: 11 warnings
+analitico/tests/test_treino.py::test_treino_le_o_data_lake_sem_nenhuma_carga_antes
+analitico/tests/test_treino.py::test_treino_le_o_data_lake_sem_nenhuma_carga_antes
+========== 114 passed, 21 deselected, 61 warnings in 80.53s (0:01:20) ==========

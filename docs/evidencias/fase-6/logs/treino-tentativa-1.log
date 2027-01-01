@@ -1,0 +1,14 @@
+{"momento": "2027-01-01T01:36:02.788+00:00", "nivel": "info", "componente": "analitico", "evento": "treino_inicio", "mensagem": "", "execucao_id": "428347528233449", "modo": "treinar"}
+{"momento": "2027-01-01T01:41:05.358+00:00", "nivel": "info", "componente": "analitico", "evento": "particoes_lidas", "mensagem": "", "tabela": "cliente", "dias": 125, "arquivos": 319, "duracao_s": 288.8}
+{"momento": "2027-01-01T01:41:08.230+00:00", "nivel": "info", "componente": "analitico", "evento": "estado_atualizado", "mensagem": "", "tabela": "cliente", "inseridas": 24680, "atualizadas": 0, "apagadas": 0}
+{"momento": "2027-01-01T01:41:08.230+00:00", "nivel": "info", "componente": "analitico", "evento": "particoes_lidas", "mensagem": "", "tabela": "proposta", "dias": 125, "arquivos": 356, "duracao_s": 291.7}
+{"momento": "2027-01-01T01:41:10.953+00:00", "nivel": "info", "componente": "analitico", "evento": "estado_atualizado", "mensagem": "", "tabela": "proposta", "inseridas": 55040, "atualizadas": 0, "apagadas": 0}
+{"momento": "2027-01-01T01:41:10.954+00:00", "nivel": "info", "componente": "analitico", "evento": "particoes_lidas", "mensagem": "", "tabela": "contrato", "dias": 125, "arquivos": 377, "duracao_s": 294.4}
+{"momento": "2027-01-01T01:41:14.294+00:00", "nivel": "info", "componente": "analitico", "evento": "estado_atualizado", "mensagem": "", "tabela": "contrato", "inseridas": 36215, "atualizadas": 0, "apagadas": 0}
+{"momento": "2027-01-01T01:41:14.295+00:00", "nivel": "info", "componente": "analitico", "evento": "particoes_lidas", "mensagem": "", "tabela": "parcela", "dias": 125, "arquivos": 377, "duracao_s": 297.7}
+{"momento": "2027-01-01T01:41:20.294+00:00", "nivel": "info", "componente": "analitico", "evento": "estado_atualizado", "mensagem": "", "tabela": "parcela", "inseridas": 707459, "atualizadas": 0, "apagadas": 0}
+{"momento": "2027-01-01T01:41:20.295+00:00", "nivel": "info", "componente": "analitico", "evento": "particoes_lidas", "mensagem": "", "tabela": "pagamento", "dias": 125, "arquivos": 377, "duracao_s": 303.7}
+{"momento": "2027-01-01T01:41:23.576+00:00", "nivel": "info", "componente": "analitico", "evento": "estado_atualizado", "mensagem": "", "tabela": "pagamento", "inseridas": 255409, "atualizadas": 0, "apagadas": 0}
+{"momento": "2027-01-01T01:41:23.577+00:00", "nivel": "info", "componente": "analitico", "evento": "particoes_lidas", "mensagem": "", "tabela": "calendario_operacional", "dias": 125, "arquivos": 130, "duracao_s": 307.0}
+{"momento": "2027-01-01T01:41:25.624+00:00", "nivel": "info", "componente": "analitico", "evento": "estado_atualizado", "mensagem": "", "tabela": "calendario_operacional", "inseridas": 490, "atualizadas": 0, "apagadas": 0}
+ERRO RestException: SCHEMA_DOES_NOT_EXIST: Schema 'workspace.creditpulse' does not exist.

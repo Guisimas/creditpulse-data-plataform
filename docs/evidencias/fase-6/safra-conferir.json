@@ -1,0 +1,417 @@
+{
+  "conferencia": "safra",
+  "semente": null,
+  "safras": [
+    [
+      "2025-03",
+      "pessoal"
+    ],
+    [
+      "2025-04",
+      "cartao"
+    ],
+    [
+      "2025-08",
+      "cartao"
+    ]
+  ],
+  "linhas": [
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 0,
+      "fim_mob": "2025-03-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 1,
+      "fim_mob": "2025-04-30",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 2,
+      "fim_mob": "2025-05-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 3,
+      "fim_mob": "2025-06-30",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 4,
+      "fim_mob": "2025-07-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "1.4763",
+      "over90_oltp": "1.4763",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 5,
+      "fim_mob": "2025-08-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "3.9493",
+      "over90_oltp": "3.9493",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 6,
+      "fim_mob": "2025-09-30",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "5.2236",
+      "over90_oltp": "5.2236",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 7,
+      "fim_mob": "2025-10-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "6.4448",
+      "over90_oltp": "6.4448",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 8,
+      "fim_mob": "2025-11-30",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "8.4075",
+      "over90_oltp": "8.4075",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 9,
+      "fim_mob": "2025-12-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "8.4075",
+      "over90_oltp": "8.4075",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 10,
+      "fim_mob": "2026-01-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "8.4075",
+      "over90_oltp": "8.4075",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 11,
+      "fim_mob": "2026-02-28",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "8.4075",
+      "over90_oltp": "8.4075",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 12,
+      "fim_mob": "2026-03-31",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "8.4075",
+      "over90_oltp": "8.4075",
+      "confere": true
+    },
+    {
+      "safra": "2025-03",
+      "modalidade": "pessoal",
+      "mob": 13,
+      "fim_mob": "2026-04-30",
+      "qtd_serving": 983,
+      "qtd_oltp": 983,
+      "over90_serving": "8.4075",
+      "over90_oltp": "8.4075",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 0,
+      "fim_mob": "2025-04-30",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 1,
+      "fim_mob": "2025-05-31",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 2,
+      "fim_mob": "2025-06-30",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 3,
+      "fim_mob": "2025-07-31",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "0.1174",
+      "over90_oltp": "0.1174",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 4,
+      "fim_mob": "2025-08-31",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "3.6582",
+      "over90_oltp": "3.6582",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 5,
+      "fim_mob": "2025-09-30",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "8.4155",
+      "over90_oltp": "8.4155",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 6,
+      "fim_mob": "2025-10-31",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "13.8747",
+      "over90_oltp": "13.8747",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 7,
+      "fim_mob": "2025-11-30",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "17.1402",
+      "over90_oltp": "17.1402",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 8,
+      "fim_mob": "2025-12-31",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "21.0557",
+      "over90_oltp": "21.0557",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 9,
+      "fim_mob": "2026-01-31",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "21.0557",
+      "over90_oltp": "21.0557",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 10,
+      "fim_mob": "2026-02-28",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "21.0557",
+      "over90_oltp": "21.0557",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 11,
+      "fim_mob": "2026-03-31",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "21.0557",
+      "over90_oltp": "21.0557",
+      "confere": true
+    },
+    {
+      "safra": "2025-04",
+      "modalidade": "cartao",
+      "mob": 12,
+      "fim_mob": "2026-04-30",
+      "qtd_serving": 871,
+      "qtd_oltp": 871,
+      "over90_serving": "21.0557",
+      "over90_oltp": "21.0557",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 0,
+      "fim_mob": "2025-08-31",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 1,
+      "fim_mob": "2025-09-30",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 2,
+      "fim_mob": "2025-10-31",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 3,
+      "fim_mob": "2025-11-30",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "0.0000",
+      "over90_oltp": "0.0000",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 4,
+      "fim_mob": "2025-12-31",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "2.4548",
+      "over90_oltp": "2.4548",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 5,
+      "fim_mob": "2026-01-31",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "3.5114",
+      "over90_oltp": "3.5114",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 6,
+      "fim_mob": "2026-02-28",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "5.5787",
+      "over90_oltp": "5.5787",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 7,
+      "fim_mob": "2026-03-31",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "8.3831",
+      "over90_oltp": "8.3831",
+      "confere": true
+    },
+    {
+      "safra": "2025-08",
+      "modalidade": "cartao",
+      "mob": 8,
+      "fim_mob": "2026-04-30",
+      "qtd_serving": 936,
+      "qtd_oltp": 936,
+      "over90_serving": "9.7593",
+      "over90_oltp": "9.7593",
+      "confere": true
+    }
+  ],
+  "confere": true
+}

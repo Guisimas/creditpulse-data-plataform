@@ -1,0 +1,146 @@
+2026-12-31T21:26:14Z == carga histórica, captura, jobs, consumo e observabilidade
+2026-12-31T21:26:14Z inicio seed
+2026-12-31T21:32:19Z fim seed rc=0
+2026-12-31T21:32:19Z inicio flink-build
+2026-12-31T21:33:47Z fim flink-build rc=0
+2026-12-31T21:33:47Z inicio up
+2026-12-31T21:35:12Z fim up rc=0
+2026-12-31T21:35:24Z inicio cdc-up
+2026-12-31T21:35:55Z fim cdc-up rc=0
+2026-12-31T21:35:55Z inicio streaming-up
+2026-12-31T21:37:27Z fim streaming-up rc=0
+2026-12-31T21:37:27Z inicio streaming-status
+2026-12-31T21:37:28Z fim streaming-status rc=0
+2026-12-31T21:37:28Z inicio consumo-build
+2026-12-31T21:37:33Z fim consumo-build rc=0
+2026-12-31T21:37:33Z inicio consumo-up
+2026-12-31T21:37:34Z fim consumo-up rc=0
+2026-12-31T21:37:37Z inicio observabilidade-up
+2026-12-31T21:38:04Z fim observabilidade-up rc=0
+2026-12-31T21:38:07Z inicio carga-status-inicial
+2026-12-31T21:38:22Z fim carga-status-inicial rc=0
+2026-12-31T21:38:22Z == etapa concluída (subir); confira os rc no progresso
+2026-12-31T21:38:41Z == 2 h ao vivo
+2026-12-31T21:38:41Z inicio live
+2026-12-31T23:43:45Z fim live rc=0
+2026-12-31T23:44:49Z atraso_zero
+2026-12-31T23:44:49Z inicio arquivo-conferir
+2026-12-31T23:45:52Z fim arquivo-conferir rc=0
+2026-12-31T23:45:52Z == etapa concluída (aovivo); confira os rc no progresso
+2027-01-01T01:28:28Z == treino do PD
+2027-01-01T01:28:28Z inicio treino-plano
+2027-01-01T01:30:00Z == carga atrasada de propósito: cobrança a partir de hoje, sem carga hoje
+2027-01-01T01:30:00Z inicio monitor-recriado
+2027-01-01T01:30:14Z fim monitor-recriado rc=0
+2027-01-01T01:30:14Z inicio regras-antes
+2027-01-01T01:30:21Z fim regras-antes rc=0
+2027-01-01T01:30:21Z em até 5 min o alerta 'Carga diária atrasada' dispara: print e histórico no Grafana
+2027-01-01T01:30:21Z seguir docs/runbook.md#carga-diaria-atrasada e registrar em docs/evidencias/fase-6/carga-atrasada.md
+2027-01-01T01:30:21Z == etapa concluída (atrasada); confira os rc no progresso
+2027-01-01T01:35:35Z fim treino-plano rc=0
+2027-01-01T01:35:35Z inicio treino
+2027-01-01T01:42:42Z fim treino rc=2
+2027-01-01T01:42:42Z == etapa interrompida em treino
+2027-01-01T01:42:44Z == runbook não iniciado: o treino falhou
+2027-01-01T01:47:39Z == treino do PD, tentativa 2 (schema do modelo criado pelo próprio treino)
+2027-01-01T01:47:39Z inicio treino-2
+2027-01-01T01:54:46Z fim treino-2 rc=0
+2027-01-01T01:54:46Z inicio carga-status-treino
+2027-01-01T01:54:53Z fim carga-status-treino rc=0
+2027-01-01T01:54:53Z == runbook: carga diária atrasada
+2027-01-01T01:54:53Z inicio runbook-1-status
+2027-01-01T01:54:59Z fim runbook-1-status rc=0
+2027-01-01T01:54:59Z inicio runbook-2-carga
+2027-01-01T02:01:45Z fim runbook-2-carga rc=0
+2027-01-01T02:01:45Z inicio runbook-3-status
+2027-01-01T02:01:51Z fim runbook-3-status rc=0
+2027-01-01T02:01:51Z == runbook concluído
+2027-01-01T02:01:51Z == conferências da carga, idempotência e agenda
+2027-01-01T02:01:51Z inicio safra-conferir
+2027-01-01T02:01:53Z fim safra-conferir rc=0
+2027-01-01T02:01:53Z inicio roll-rate-conferir
+2027-01-01T02:01:53Z fim roll-rate-conferir rc=0
+2027-01-01T02:01:53Z inicio pd-conferir
+2027-01-01T02:01:57Z fim pd-conferir rc=0
+2027-01-01T02:01:57Z inicio retrato-antes
+2027-01-01T02:01:58Z fim retrato-antes rc=0
+2027-01-01T02:01:58Z inicio repetir-dia
+2027-01-01T02:03:13Z fim repetir-dia rc=0
+2027-01-01T02:03:13Z inicio retrato-depois
+2027-01-01T02:03:14Z fim retrato-depois rc=0
+2027-01-01T02:03:14Z inicio comparar
+2027-01-01T02:03:14Z fim comparar rc=0
+2027-01-01T02:03:14Z inicio agendar
+2027-01-01T02:03:15Z fim agendar rc=0
+2027-01-01T02:03:15Z inicio crontab
+2027-01-01T02:03:15Z fim crontab rc=0
+2027-01-01T02:03:15Z == etapa concluída (conferir); confira os rc no progresso
+2027-01-01T02:03:15Z == sequencia concluída
+2027-01-01T02:04:00Z == sessão curta do simulador, para a carga agendada ter dia novo
+2027-01-01T02:04:00Z inicio live-2
+2027-01-01T02:14:04Z fim live-2 rc=0
+2027-01-01T02:14:04Z == testes sem contêiner e Maven, em ~/suite
+2027-01-01T02:14:15Z inicio ruff
+2027-01-01T02:14:15Z fim ruff rc=0
+2027-01-01T02:14:15Z inicio bundle
+2027-01-01T02:14:15Z fim bundle rc=2
+2027-01-01T02:14:15Z inicio unitarios
+2027-01-01T02:14:15Z inicio mvn
+2027-01-01T02:17:39Z fim mvn rc=0
+2027-01-01T02:28:08Z fim unitarios rc=1
+2027-01-01T02:28:08Z == noite concluída
+2027-01-01T02:29:02Z == bundle e testes do analítico de novo, com Java 17 e a CLI do Databricks na VM
+2027-01-01T02:29:02Z inicio bundle-2
+2027-01-01T02:29:03Z fim bundle-2 rc=0
+2027-01-01T02:29:03Z inicio unitarios-analitico
+2027-01-01T02:30:25Z fim unitarios-analitico rc=0
+2027-01-01T02:30:25Z == refeito
+2027-01-01T03:08:52Z inicio madrugada
+2027-01-01T03:08:52Z == a carga agendada da madrugada
+2027-01-01T03:08:52Z inicio carga-status-madrugada
+2027-01-01T03:08:58Z fim carga-status-madrugada rc=0
+2027-01-01T03:08:58Z inicio crontab-madrugada
+2027-01-01T03:08:58Z fim crontab-madrugada rc=0
+2027-01-01T03:08:58Z inicio log-cron
+2027-01-01T03:08:58Z fim log-cron rc=0
+2027-01-01T03:08:58Z registrar em docs/evidencias/fase-6/carga-agendada.md: conclusão antes das 8h e o tempo com a regra aberta
+2027-01-01T03:08:58Z == etapa concluída (madrugada); confira os rc no progresso
+2027-01-01T03:08:58Z fim madrugada rc=0
+2027-01-01T03:08:58Z inicio safra-conferir-2
+2027-01-01T03:08:59Z fim safra-conferir-2 rc=0
+2027-01-01T03:08:59Z inicio roll-rate-conferir-2
+2027-01-01T03:09:00Z fim roll-rate-conferir-2 rc=0
+2027-01-01T03:09:00Z inicio pd-conferir-2
+2027-01-01T03:09:03Z fim pd-conferir-2 rc=0
+2027-01-01T03:09:03Z == carga agendada conferida
+2027-01-01T03:10:34Z inicio desagendar
+2027-01-01T03:10:34Z fim desagendar rc=0
+2027-01-01T03:10:34Z inicio down-final
+2027-01-01T03:10:46Z fim down-final rc=0
+2027-01-01T03:10:46Z inicio integracao
+2027-01-01T03:11:48Z fim integracao rc=130
+2027-01-01T03:11:48Z == fim concluído
+2027-01-01T03:11:54Z == integração interrompida pelo operador: o job posicao vai mudar (parcela atrasada descartada)
+2027-01-01T03:13:58Z == suíte com a correção da parcela atrasada
+2027-01-01T03:13:58Z inicio ruff-2
+2027-01-01T03:13:58Z inicio mvn-2
+2027-01-01T03:13:58Z fim ruff-2 rc=0
+2027-01-01T03:13:58Z inicio observabilidade-2
+2027-01-01T03:14:01Z fim observabilidade-2 rc=0
+2027-01-01T03:16:36Z fim mvn-2 rc=0
+2027-01-01T03:16:36Z inicio integracao-operacao
+2027-01-01T03:53:09Z fim integracao-operacao rc=0
+2027-01-01T03:53:09Z inicio integracao-captura-e-consumo
+2027-01-01T04:17:57Z fim integracao-captura-e-consumo rc=0
+2027-01-01T04:17:57Z inicio integracao-jobs
+2027-01-01T04:45:00Z fim integracao-jobs rc=0
+2027-01-01T04:45:00Z inicio integracao-recarga
+2027-01-01T05:20:05Z fim integracao-recarga rc=1
+2027-01-01T05:20:05Z == suíte concluída
+2027-01-01T05:24:16Z == recarga com a thread de limpeza do driver em 1 s
+2027-01-01T05:24:16Z inicio integracao-recarga-2
+2027-01-01T05:25:40Z == recarga-2 interrompida: as opções da JVM chegaram coladas numa só
+2027-01-01T05:25:44Z fim integracao-recarga-2 rc=2
+2027-01-01T05:27:10Z == recarga com a thread de limpeza do driver em 1 s
+2027-01-01T05:27:10Z inicio integracao-recarga-3
+2027-01-01T06:02:26Z fim integracao-recarga-3 rc=0
